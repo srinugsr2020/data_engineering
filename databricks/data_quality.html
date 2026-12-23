@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 11 — Data quality</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 11</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 11 of 27 — Data quality</h1>
+<p>Rules, monitors and alerts that catch bad data before users do: Lakeflow expectations, constraints, anomaly detection and data profiling on Databricks; Knowledge Catalog data quality and profile scans, Dataform assertions and data insights on Google Cloud; plus Great Expectations and dbt tests.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for rules and scans, <b>medium</b> for anomaly detection release status · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Data quality means data is <b>complete</b> (rows and values present), <b>valid</b> (in the allowed range and format), <b>unique</b>, <b>consistent</b> across tables, and
+<b>fresh</b> (updated on time). When it fails, dashboards show wrong numbers, ML models drift, and AI agents answer confidently with bad facts.</p>
+<p>There are three kinds of checks, and you need all three:</p>
+<ul>
+<li><b>Rules you write</b> (&quot;amount &gt; 0&quot;, &quot;order_id unique&quot;): run in the pipeline, block or quarantine bad rows.</li>
+<li><b>Monitors that learn</b> (anomaly detection): flag a table that didn&#39;t update or got half the usual rows, without you writing a rule.</li>
+<li><b>Profiles</b>: statistics per column over time (nulls, distinct counts, distributions) used to explore, set thresholds and spot drift.</li></ul>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: rules live <b>inside the pipeline</b> (Lakeflow expectations) and on <b>tables</b> (CHECK and NOT NULL constraints). <b>Data quality monitoring</b> in Unity Catalog adds
+<b>anomaly detection</b> per schema and <b>data profiling</b> (formerly Lakehouse Monitoring) per table. Results land in system tables and Delta metric tables; SQL alerts notify.</li>
+<li><b>Google Cloud</b>: rules live mostly <b>outside the pipeline</b> as <b>Knowledge Catalog</b> (formerly Dataplex) <b>data quality scans</b> on BigQuery tables, plus <b>Dataform assertions</b> inside SQL workflows.
+<b>Data profile scans</b> compute statistics; <b>data insights</b> use Gemini to suggest queries. Results export to BigQuery and alert through Cloud Logging/Monitoring.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: constraints and expectations</h3>
+<ul>
+<li><b>Table constraints</b> <a class="cite" href="sources.html#t11-3">[3]</a>: <code>NOT NULL</code> and <code>CHECK (expr)</code> are enforced on every write to a Delta table; a violating write fails as a whole.
+CHECK expressions can&#39;t use UDFs, aggregates or window functions. Use them for invariants that must never break.</li>
+<li><b>Expectations</b> <a class="cite" href="sources.html#t11-1">[1]</a> <span class="badge b-lvl">no release label</span>: quality rules declared on Lakeflow Spark Declarative Pipelines datasets (Topic 8), and also on standalone streaming tables and materialized views.
+SQL: <code>CONSTRAINT name EXPECT (expr) [ON VIOLATION DROP ROW | FAIL UPDATE]</code>. Python: <code>@dp.expect</code>, <code>@dp.expect_or_drop</code>, <code>@dp.expect_or_fail</code>, and <code>expect_all*</code> for groups of rules.
+<ul><li><b>warn</b> (default): keep invalid rows, record counts.</li><li><b>drop</b>: drop invalid rows before writing, record counts.</li><li><b>fail</b>: stop the update; the transaction rolls back.</li></ul></li>
+<li><b>Expectation metrics</b> <a class="cite" href="sources.html#t11-2">[2]</a>: every <code>flow_progress</code> event in the pipeline <b>event log</b> carries <code>data_quality.dropped_records</code> and an <code>expectations</code> array
+(name, dataset, passed_records, failed_records). The pipeline UI shows them per dataset.</li>
+</ul>
+<h3>Intermediate: quarantine and alerts</h3>
+<ul>
+<li><b>Quarantine pattern</b>: instead of dropping rows silently, write them to a separate table by inverting the rule, so someone can fix and replay them.</li>
+<li><b>SQL alerts</b> <a class="cite" href="sources.html#t11-8">[8]</a>: a scheduled query plus a condition (for example failed_records &gt; 0) that notifies email, Slack, Teams, webhooks or PagerDuty. Alerts can be built on event-log queries,
+profile metric tables, anomaly detection results and metric views.</li>
+</ul>
+<h3>Advanced: data quality monitoring in Unity Catalog</h3>
+<p>Data quality monitoring <a class="cite" href="sources.html#t11-4">[4]</a> has two parts. The health summary appears in Catalog Explorer and Governance Hub.</p>
+<ul>
+<li><b>Anomaly detection</b> <a class="cite" href="sources.html#t11-5">[5]</a>: enabled per <b>schema</b> (Catalog Explorer → schema → Details → Data Quality Monitoring → Enable) or for several schemas at catalog level; needs MANAGE.
+No rules to write: it learns history and checks every table for
+<ul><li><b>Freshness</b>: is the table updated later than its learned commit pattern predicts?</li>
+<li><b>Completeness</b>: is the last 24 hours&#39; row count inside the predicted range? Slicing works only for columns with ≤50 distinct values.</li>
+<li><b>Percent null</b> <span class="badge b-beta">Beta</span>.</li></ul>
+Intelligent scanning focuses on popular tables; you can exclude tables. Results go to the system table <code>system.data_quality_monitoring.table_results</code>.
+Billed as serverless DBUs under the <code>DATA_QUALITY_MONITORING</code> billing product. The docs page has no release label; the February 2026 blog <a class="cite" href="sources.html#t11-17">[17]</a> announced <b>Public Preview</b>,
+and in March 2026 UI alerts for anomaly detection were <span class="badge b-beta">Beta</span> and table health indicators were <span class="badge b-beta">Preview</span> <a class="cite" href="sources.html#t11-20">[20]</a>.</li>
+<li><b>Data profiling</b> <a class="cite" href="sources.html#t11-6">[6]</a> <span class="badge b-lvl">no release label</span> (formerly <b>Lakehouse Monitoring</b>): per table, choose a profile type — <b>TimeSeries</b>, <b>Snapshot</b> (max 4 TB) or <b>InferenceLog</b> (ML predictions, Topic 20).
+It creates a <b>profile metrics</b> table and a <b>drift metrics</b> table (Delta, in a schema you choose) plus an auto-generated dashboard; supports custom metrics, slicing, an optional baseline table and alerts.
+TimeSeries and InferenceLog profiles compute only the last 30 days. Runs on serverless jobs compute.</li>
+<li><b>API</b> <a class="cite" href="sources.html#t11-7">[7]</a>: the newer <code>w.data_quality</code> SDK API (databricks-sdk ≥ 0.68.0) replaces the deprecated <code>quality_monitors</code> API.</li>
+</ul>
+<div class="callout tip"><b class="t">Which tool when</b><p>Constraint = must never happen. Expectation = check while transforming, decide warn/drop/fail. Anomaly detection = catch the things you didn&#39;t think to write rules for (late or missing data) across whole schemas. Profiling = understand distributions and drift for your most important tables.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Knowledge Catalog data quality scans</h3>
+<ul>
+<li><b>Knowledge Catalog</b> (formerly <b>Dataplex Universal Catalog</b>; the API, CLI and IAM names still use <code>dataplex</code>) runs <b>data scans</b> as a serverless service.</li>
+<li><b>Auto data quality</b> <a class="cite" href="sources.html#t11-9">[9]</a> <span class="badge b-lvl">no release label</span>: a <b>data quality scan</b> runs rules against a table — BigQuery, plus BigLake Iceberg/REST catalog tables and some external tables. Rule types:
+<ul><li>Row-level: <code>rangeExpectation</code>, <code>nonNullExpectation</code>, <code>setExpectation</code>, <code>regexExpectation</code>, and SQL <b>row condition</b>.</li>
+<li>Aggregate: <code>uniquenessExpectation</code>, <code>statisticRangeExpectation</code>, SQL <b>table condition</b>, and <b>SQL assertion</b> (fails if the query returns rows).</li></ul>
+Each rule has a <b>dimension</b> (COMPLETENESS, VALIDITY, UNIQUENESS…) and a pass <b>threshold</b>; the scan reports rule results, dimension scores and an overall score. Some features, such as debug queries, are <span class="badge b-beta">Preview</span>.</li>
+<li><b>Scope and scheduling</b> <a class="cite" href="sources.html#t11-10">[10]</a>: run on demand or on a schedule; full or incremental (based on a timestamp/date column); optional <code>rowFilter</code> and <code>samplingPercent</code> to cut cost.</li>
+</ul>
+<h3>Intermediate: results, alerts and profiling</h3>
+<ul>
+<li><b>Export and publish</b> <a class="cite" href="sources.html#t11-10">[10]</a>: <code>postScanActions.bigqueryExport</code> writes results to a BigQuery table you can dashboard; <b>catalog publishing</b> shows scores on the table&#39;s entry in Knowledge Catalog and BigQuery.</li>
+<li><b>Notifications</b>: <code>notificationReport</code> emails recipients on score below threshold, job failure or job end; scan events also go to <b>Cloud Logging</b>, so you can build log-based alerts in Cloud Monitoring.</li>
+<li><b>Data profile scans</b> <a class="cite" href="sources.html#t11-11">[11]</a> <span class="badge b-lvl">no release label</span>: per-column statistics (null %, distinct %, min/max/quartiles, top values). <b>Standard</b> mode, and a <b>Lightweight</b> mode <span class="badge b-beta">Preview</span> (not for views or external tables).
+Profiles can <b>recommend data quality rules</b>, turning observed stats into a starting rule set.</li>
+</ul>
+<h3>Advanced: in-pipeline tests and AI help</h3>
+<ul>
+<li><b>Dataform assertions</b> <a class="cite" href="sources.html#t11-12">[12]</a> <span class="badge b-lvl">no release label</span>: built-in in the SQLX <code>config</code> block — <code>nonNull</code>, <code>uniqueKey</code>/<code>uniqueKeys</code>, <code>rowConditions</code> — or manual
+assertion files (<code>type: "assertion"</code>). An assertion is a query that <b>fails if it returns rows</b>; downstream actions that depend on it don&#39;t run. Dataform also has <b>unit tests</b>
+for SQL logic on fixed inputs, and assertion metadata can be synced to Knowledge Catalog.</li>
+<li><b>BigQuery data insights</b> <a class="cite" href="sources.html#t11-13">[13]</a> <span class="badge b-lvl">no release label</span>: Gemini generates table/column descriptions, relationship graphs and natural-language questions with SQL, grounded in profile results when available —
+useful for finding anomalies and outliers to turn into rules. Needs Gemini in BigQuery set up.</li>
+</ul>
+<h3>Open source on both platforms</h3>
+<ul>
+<li><b>dbt data tests</b> <a class="cite" href="sources.html#t11-15">[15]</a>: <code>unique</code>, <code>not_null</code>, <code>accepted_values</code>, <code>relationships</code> plus custom SQL tests; a test fails when its query returns rows. Works on both via dbt-databricks and dbt-bigquery.</li>
+<li><b>Great Expectations</b> (GX Core 1.x) <a class="cite" href="sources.html#t11-16">[16]</a>: Python library of &quot;Expectations&quot; run against Spark or BigQuery (via SQLAlchemy), with validation results and data docs. Use it when you need one rule format across many engines.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Anomaly detection</b> is ML-driven and positioned as agentic: it learns patterns per table and prioritizes popular tables, with no rules to write <a class="cite" href="sources.html#t11-5">[5]</a><a class="cite" href="sources.html#t11-17">[17]</a>.</li>
+<li><b>Genie Code</b> can write expectations and explain failed checks; health status helps Genie Agents and users judge whether a table is trustworthy.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Data insights</b> and profile-based <b>rule recommendations</b> use Gemini/statistics to suggest checks <a class="cite" href="sources.html#t11-11">[11]</a><a class="cite" href="sources.html#t11-13">[13]</a>.</li>
+<li>The <b>Data Engineering Agent</b> and Gemini in BigQuery can generate Dataform assertions and data quality rules (Topic 6).</li></ul></div></div>
+<div class="callout pain"><b class="t">AI suggests, humans own</b><p>Suggested rules are guesses from historical data. If history is already wrong, the &quot;learned&quot; normal is wrong too. Review suggested rules with the table owner, and give every check an owner and a runbook before it pages anyone.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: rules in the pipeline and on tables, learned monitors on schemas, alerts on results</div><pre class="mermaid">flowchart LR
+  SRC[&quot;Sources&quot;] --&gt; BR[&quot;Bronze&quot;]
+  BR --&gt; SV[&quot;Silver&lt;br/&gt;expectations: warn / drop / fail&quot;]
+  SV --&gt; GD[&quot;Gold tables&lt;br/&gt;NOT NULL + CHECK constraints&quot;]
+  SV -.-&gt; Q[&quot;Quarantine table&quot;]
+  SV --&gt; EL[&quot;Pipeline event log&lt;br/&gt;passed / failed records&quot;]
+  GD --&gt; AD[&quot;Anomaly detection&lt;br/&gt;per schema: freshness, completeness&quot;]
+  GD --&gt; DP[&quot;Data profiling&lt;br/&gt;profile + drift metric tables, dashboard&quot;]
+  AD --&gt; ST[&quot;system.data_quality_monitoring.table_results&quot;]
+  EL --&gt; AL[&quot;SQL alerts&quot;]
+  ST --&gt; AL
+  DP --&gt; AL
+  AL --&gt; N[&quot;Email, Slack, PagerDuty&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[&quot;Sources&quot;] --&gt; BR[&quot;Bronze&quot;]
+  BR --&gt; SV[&quot;Silver&lt;br/&gt;expectations: warn / drop / fail&quot;]
+  SV --&gt; GD[&quot;Gold tables&lt;br/&gt;NOT NULL + CHECK constraints&quot;]
+  SV -.-&gt; Q[&quot;Quarantine table&quot;]
+  SV --&gt; EL[&quot;Pipeline event log&lt;br/&gt;passed / failed records&quot;]
+  GD --&gt; AD[&quot;Anomaly detection&lt;br/&gt;per schema: freshness, completeness&quot;]
+  GD --&gt; DP[&quot;Data profiling&lt;br/&gt;profile + drift metric tables, dashboard&quot;]
+  AD --&gt; ST[&quot;system.data_quality_monitoring.table_results&quot;]
+  EL --&gt; AL[&quot;SQL alerts&quot;]
+  ST --&gt; AL
+  DP --&gt; AL
+  AL --&gt; N[&quot;Email, Slack, PagerDuty&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: in-pipeline assertions plus scheduled scans with exported results and alerts</div><pre class="mermaid">flowchart LR
+  WF[&quot;Dataform workflow&quot;] --&gt; T[&quot;BigQuery tables&quot;]
+  WF --&gt; AS[&quot;Assertions&lt;br/&gt;nonNull, uniqueKey, rowConditions&quot;]
+  AS -- &quot;rows returned = fail&quot; --&gt; STOP[&quot;Downstream actions skipped&quot;]
+  T --&gt; DQ[&quot;Knowledge Catalog&lt;br/&gt;data quality scan&quot;]
+  T --&gt; PR[&quot;Data profile scan&quot;]
+  PR -- &quot;rule recommendations&quot; --&gt; DQ
+  DQ --&gt; EX[&quot;Results exported to BigQuery&quot;]
+  DQ --&gt; CAT[&quot;Scores published to catalog entry&quot;]
+  DQ --&gt; LOG[&quot;Cloud Logging&quot;]
+  LOG --&gt; MON[&quot;Cloud Monitoring alerts&quot;]
+  DQ --&gt; EM[&quot;Email notification report&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  WF[&quot;Dataform workflow&quot;] --&gt; T[&quot;BigQuery tables&quot;]
+  WF --&gt; AS[&quot;Assertions&lt;br/&gt;nonNull, uniqueKey, rowConditions&quot;]
+  AS -- &quot;rows returned = fail&quot; --&gt; STOP[&quot;Downstream actions skipped&quot;]
+  T --&gt; DQ[&quot;Knowledge Catalog&lt;br/&gt;data quality scan&quot;]
+  T --&gt; PR[&quot;Data profile scan&quot;]
+  PR -- &quot;rule recommendations&quot; --&gt; DQ
+  DQ --&gt; EX[&quot;Results exported to BigQuery&quot;]
+  DQ --&gt; CAT[&quot;Scores published to catalog entry&quot;]
+  DQ --&gt; LOG[&quot;Cloud Logging&quot;]
+  LOG --&gt; MON[&quot;Cloud Monitoring alerts&quot;]
+  DQ --&gt; EM[&quot;Email notification report&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: three kinds of checks mapped to each platform</div><pre class="mermaid">flowchart TB
+  C[&quot;Check type&quot;] --&gt; R[&quot;Rules you write&quot;]
+  C --&gt; L[&quot;Learned monitors&quot;]
+  C --&gt; P[&quot;Profiles&quot;]
+  R --&gt; R1[&quot;Databricks: expectations, CHECK&quot;]
+  R --&gt; R2[&quot;Google Cloud: DQ scans, Dataform assertions&quot;]
+  R --&gt; R3[&quot;Both: dbt tests, Great Expectations&quot;]
+  L --&gt; L1[&quot;Databricks: anomaly detection&quot;]
+  L --&gt; L2[&quot;Google Cloud: freshness/volume checks in auto DQ&quot;]
+  P --&gt; P1[&quot;Databricks: data profiling&quot;]
+  P --&gt; P2[&quot;Google Cloud: data profile scans, data insights&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  C[&quot;Check type&quot;] --&gt; R[&quot;Rules you write&quot;]
+  C --&gt; L[&quot;Learned monitors&quot;]
+  C --&gt; P[&quot;Profiles&quot;]
+  R --&gt; R1[&quot;Databricks: expectations, CHECK&quot;]
+  R --&gt; R2[&quot;Google Cloud: DQ scans, Dataform assertions&quot;]
+  R --&gt; R3[&quot;Both: dbt tests, Great Expectations&quot;]
+  L --&gt; L1[&quot;Databricks: anomaly detection&quot;]
+  L --&gt; L2[&quot;Google Cloud: freshness/volume checks in auto DQ&quot;]
+  P --&gt; P1[&quot;Databricks: data profiling&quot;]
+  P --&gt; P2[&quot;Google Cloud: data profile scans, data insights&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: NatWest Markets <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t11-18">[18]</a></h3>
+<p>Google&#39;s customer story says NatWest Markets used Dataplex (now Knowledge Catalog) data quality to centralize rules on BigQuery and reports about <b>50% less time investigating
+data issues</b> and rules written in about <b>a third of the time</b>. These are vendor-published numbers. Lesson: a central rule catalog with exported results beats checks scattered in scripts.</p>
+<h3>Scenario B: American Eagle Outfitters <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t11-19">[19]</a></h3>
+<p>A 2022 Google Cloud blog describes AEO using the Dataplex data quality task (YAML rules) as its central framework, publishing all results into a BigQuery table, and failing the pipeline (via an Airflow operator)
+when critical rules break, so bad data doesn&#39;t flow downstream. That older task has since been replaced by data quality scans; the pattern (results as data, gate the pipeline on them) still applies on both platforms.</p>
+<h3>Scenario C: the silent half-load <span class="badge b-unk">made up for illustration</span></h3>
+<p>A nightly orders feed lands only 48% of normal rows because an upstream export timed out. No rule fails — every row is valid.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Anomaly detection on the schema flags the table as <b>incomplete</b>; an alert on <code>table_results</code> pages the owning team; the gold refresh job checks health before publishing.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>A data quality scan with a volume rule (SQL table condition comparing row count to a 7-day average) fails its threshold; the notification report emails the owners; a Dataform assertion blocks downstream marts.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Alert fatigue</b>: hundreds of low-value alerts, so real ones are ignored.</td><td>Alerts per week per team; % acknowledged; repeated identical alerts.</td><td>Alert only on gold/critical tables; tune thresholds; group alerts per table; send the rest to a dashboard, not a pager.</td></tr>
+<tr><td>2</td><td><b>Unowned checks</b>: rules nobody maintains or responds to.</td><td>Checks with no owner tag; failures open for weeks.</td><td>Require an owner and runbook per check (tags/aspects); review stale rules quarterly; delete dead checks.</td></tr>
+<tr><td>3</td><td><b>Cost of scans</b>: full scans of huge tables every hour.</td><td>DATA_QUALITY_MONITORING / serverless DBUs in system.billing; Knowledge Catalog premium processing DCU-hours on the bill.</td><td>Incremental scope, row filters, sampling; daily not hourly; exclude low-value tables.</td></tr>
+<tr><td>4</td><td><b>Silent drops</b>: <code>expect_or_drop</code> discards rows nobody looks at.</td><td>Dropped-record counts rising in the event log.</td><td>Quarantine instead of drop; alert on drop rate, not just failures.</td></tr>
+<tr><td>5</td><td><b>Valid but wrong data</b> (late or partial loads) that rules don&#39;t catch.</td><td>Users report stale dashboards first.</td><td>Freshness and volume monitoring (anomaly detection, freshness/volume checks in auto DQ).</td></tr>
+<tr><td>6</td><td><b>Checks only after publishing</b>: consumers see bad data before the scan runs.</td><td>Scan schedule later than downstream refresh.</td><td>Gate publishing on checks: fail expectations, Dataform assertions, or job conditions on scan results (write-audit-publish).</td></tr>
+<tr><td>7</td><td><b>Rules scattered across tools</b> (dbt, GX, scans, notebooks) with different results.</td><td>Same table, conflicting quality scores.</td><td>Pick one system of record for results; export all results to one table.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Create a table with some bad rows, then catch them with in-pipeline rules and a scheduled scan on each platform. Steps marked <b>paid</b> use serverless compute.</p>
+<h3>Databricks</h3>
+<p><b>Setup</b> (SQL editor, serverless SQL warehouse):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t11;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t11.orders_raw <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> <span class="k">VALUES</span>
+  (<span class="s">&#x27;O1&#x27;</span>, <span class="s">&#x27;C1&#x27;</span>, 25.00, current_timestamp()),
+  (<span class="s">&#x27;O2&#x27;</span>, NULL, 10.00, current_timestamp()),
+  (<span class="s">&#x27;O3&#x27;</span>, <span class="s">&#x27;C3&#x27;</span>, -4.00, current_timestamp()),
+  (<span class="s">&#x27;O3&#x27;</span>, <span class="s">&#x27;C3&#x27;</span>, 12.00, current_timestamp())
+<span class="k">AS</span> t(order_id, customer_id, amount, ts);</code></pre></div>
+<p><b>Step 1 — expectations</b> (paid: serverless pipeline). Create an ETL pipeline (Jobs &amp; Pipelines → Create → ETL pipeline), target catalog <code>main</code>, schema <code>t11</code>, with this SQL file:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">OR</span> REFRESH MATERIALIZED VIEW orders_clean (
+  CONSTRAINT valid_customer EXPECT (customer_id IS <span class="k">NOT</span> NULL),
+  CONSTRAINT positive_amount EXPECT (amount &gt; 0) <span class="k">ON</span> VIOLATION <span class="k">DROP</span> ROW
+)
+<span class="k">AS</span> <span class="k">SELECT</span> * <span class="k">FROM</span> main.t11.orders_raw;</code></pre></div>
+<p>Run it, then query the expectation metrics from the event log:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">SELECT</span> <span class="k">timestamp</span>,
+       details:flow_progress.data_quality.dropped_records <span class="k">AS</span> dropped,
+       details:flow_progress.data_quality.expectations <span class="k">AS</span> expectations
+<span class="k">FROM</span> event_log(<span class="k">TABLE</span>(main.t11.orders_clean))
+<span class="k">WHERE</span> event_type = <span class="s">&#x27;flow_progress&#x27;</span>
+  <span class="k">AND</span> details:flow_progress.data_quality IS <span class="k">NOT</span> NULL
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="k">timestamp</span> <span class="k">DESC</span>;</code></pre></div>
+<p><b>Expected:</b> <code>orders_clean</code> has 3 rows; <code>dropped</code> = 1 (the -4.00 row); <code>valid_customer</code> shows 1 failed record but the row is kept (warn).</p>
+<p><b>Step 2 — data profile</b> (paid: serverless jobs) in a notebook:</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code>%pip install <span class="s">&quot;databricks-sdk&gt;=0.68.0&quot;</span>
+%restart_python
+
+<span class="k">from</span> databricks.sdk <span class="k">import</span> WorkspaceClient
+<span class="k">from</span> databricks.sdk.service.dataquality <span class="k">import</span> (
+    Monitor, DataProfilingConfig, SnapshotConfig)
+
+w = WorkspaceClient()
+table = w.tables.get(<span class="s">&quot;main.t11.orders_raw&quot;</span>)
+schema = w.schemas.get(<span class="s">&quot;main.t11&quot;</span>)
+m = w.data_quality.create_monitor(monitor=Monitor(
+    object_type=<span class="s">&quot;table&quot;</span>,
+    object_id=table.table_id,
+    data_profiling_config=DataProfilingConfig(
+        output_schema_id=schema.schema_id,
+        assets_dir=<span class="s">&quot;/Workspace/Users/you@example.com/t11_profile&quot;</span>,
+        snapshot=SnapshotConfig(),
+    ),
+))
+<span class="k">print</span>(m)</code></pre></div>
+<p><b>Expected:</b> after the first refresh, <code>main.t11.orders_raw_profile_metrics</code> and <code>orders_raw_drift_metrics</code> tables and a dashboard appear (names per docs; verify in Catalog Explorer).
+Optional: enable <b>anomaly detection</b> on schema <code>t11</code> in Catalog Explorer (needs MANAGE; results need some history before they are meaningful).</p>
+<p><b>Cleanup:</b> delete the profile (<code>w.data_quality.delete_monitor(object_type="table", object_id=table.table_id)</code>), disable anomaly detection, delete the pipeline, then <code>DROP SCHEMA main.t11 CASCADE;</code></p>
+<h3>Google Cloud</h3>
+<p><b>Setup</b> (BigQuery SQL editor):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t11 OPTIONS (location = <span class="s">&#x27;US&#x27;</span>);
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t11.orders_raw <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> UNNEST([
+  STRUCT(<span class="s">&#x27;O1&#x27;</span> <span class="k">AS</span> order_id, <span class="s">&#x27;C1&#x27;</span> <span class="k">AS</span> customer_id, 25.00 <span class="k">AS</span> amount),
+  (<span class="s">&#x27;O2&#x27;</span>, NULL, 10.00),
+  (<span class="s">&#x27;O3&#x27;</span>, <span class="s">&#x27;C3&#x27;</span>, -4.00),
+  (<span class="s">&#x27;O3&#x27;</span>, <span class="s">&#x27;C3&#x27;</span>, 12.00)]);</code></pre></div>
+<p><b>Step 1 — data quality scan</b> (paid: premium processing DCU-hours; tiny here). Save <code>dq.yaml</code>:</p>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code>rules:
+- nonNullExpectation: {}
+  column: customer_id
+  dimension: COMPLETENESS
+  threshold: 1.0
+- rangeExpectation:
+    minValue: <span class="s">&#x27;0&#x27;</span>
+    strictMinEnabled: true
+  column: amount
+  dimension: VALIDITY
+- uniquenessExpectation: {}
+  column: order_id
+  dimension: UNIQUENESS
+postScanActions:
+  bigqueryExport:
+    resultsTable: projects/PROJECT_ID/datasets/t11/tables/dq_results</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> dataplex datascans <span class="k">create</span> data-quality t11-orders-dq \
+  <span class="n">--project</span>=PROJECT_ID <span class="n">--location</span>=us-central1 \
+  <span class="n">--data-quality-spec-file</span>=dq.yaml \
+  <span class="n">--data-source-resource</span>=<span class="s">&quot;//bigquery.googleapis.com/projects/PROJECT_ID/datasets/t11/tables/orders_raw&quot;</span>
+
+<span class="k">gcloud</span> dataplex datascans run t11-orders-dq <span class="n">--location</span>=us-central1
+<span class="k">gcloud</span> dataplex datascans jobs list <span class="n">--datascan</span>=t11-orders-dq <span class="n">--location</span>=us-central1</code></pre></div>
+<p><b>Expected:</b> the job succeeds but the scan <b>fails</b>: all three rules fail (1 null customer, 1 non-positive amount, duplicate O3). Results appear in the console under the table&#39;s
+<b>Data quality</b> tab and as rows in <code>t11.dq_results</code>. Use a location compatible with the dataset (US multi-region datasets can be scanned from a US region; check the docs if it errors).</p>
+<p><b>Step 2 — Dataform assertion</b> (free; BigQuery query cost): in a Dataform workspace add the config below to a SQLX table built from <code>orders_raw</code> and start execution.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code>config {
+  type: <span class="s">&quot;table&quot;</span>,
+  <span class="k">schema</span>: <span class="s">&quot;t11&quot;</span>,
+  assertions: {
+    uniqueKey: [<span class="s">&quot;order_id&quot;</span>],
+    nonNull: [<span class="s">&quot;customer_id&quot;</span>],
+    rowConditions: [<span class="s">&quot;amount &gt; 0&quot;</span>]
+  }
+}
+<span class="k">SELECT</span> * <span class="k">FROM</span> ${ref(<span class="s">&quot;orders_raw&quot;</span>)}</code></pre></div>
+<p><b>Expected:</b> the table builds, then the three assertion actions fail and show the offending rows. Optional (paid, Gemini): run a <b>data profile scan</b> and <b>Generate insights</b> on the table.</p>
+<p><b>Cleanup:</b> <code>gcloud dataplex datascans delete t11-orders-dq --location=us-central1</code>, delete the Dataform workspace objects, then <code>DROP SCHEMA t11 CASCADE;</code></p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>In-pipeline rules</td><td>Expectations: part of pipeline compute (DBUs); no separate fee</td><td>Dataform assertions: BigQuery query cost only; Dataform itself free</td></tr>
+<tr><td>Table constraints</td><td>Free (checked on write)</td><td>NOT NULL only; no CHECK</td></tr>
+<tr><td>Learned monitors</td><td>Anomaly detection: serverless DBUs, billing product DATA_QUALITY_MONITORING; result system table storage not billed <a class="cite" href="sources.html#t11-5">[5]</a></td><td>Freshness/volume checks within auto data quality scans (premium processing)</td></tr>
+<tr><td>Rule scans / profiles</td><td>Data profiling: serverless jobs DBUs + metric table storage</td><td>Data quality and profile scans: <b>premium processing, $0.089 per DCU-hour</b> list (1-year CUD $0.0801, 3-year $0.0712); standard-tier free 100 DCU-hours does not apply <a class="cite" href="sources.html#t11-14">[14]</a></td></tr>
+<tr><td>AI insights</td><td>Genie Code: included features vary</td><td>Data insights: billed in data tokens ($3 per million input, $20 per million output, list) <a class="cite" href="sources.html#t11-14">[14]</a></td></tr>
+<tr><td>Alerts</td><td>SQL alerts run on a SQL warehouse (query cost)</td><td>Cloud Logging/Monitoring (usually free tiers for small volumes)</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 200 gold tables checked daily. Google Cloud: each scan uses an assumed 0.5 DCU-hour (incremental, a few rules) at $0.089 → 200 × 0.5 × 30 × $0.089 ≈ <b>$267/month</b>;
+a full scan of large tables could be 5–10× more. Databricks: anomaly detection plus 20 daily data profiles using an assumed 60 serverless DBU/day total at an assumed $0.70/DBU → 60 × 30 × $0.70 ≈ <b>$1,260/month</b>,
+or about $250 if only 12 DBU/day. Actual DCU and DBU use depends on table size, rule count and scope; measure one week in billing data before scaling.</p>
+<p>Biggest lever on both: <b>incremental scope + sampling + fewer, better checks</b>.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>In-pipeline row rules</td><td>Expectations (warn/drop/fail)</td><td>Dataform assertions; dbt tests</td><td>Assertions check after the table is built and can&#39;t drop rows; build a filtered table or quarantine view instead.</td></tr>
+<tr><td>Table invariants</td><td>CHECK, NOT NULL constraints</td><td>NOT NULL only</td><td>CHECK rules become scan rules or assertions — no longer enforced at write time.</td></tr>
+<tr><td>Scheduled rule scans</td><td>SQL alerts on queries; data profiling custom metrics</td><td>Knowledge Catalog data quality scans</td><td>No 1:1 rule-scan service on Databricks; port DQ YAML rules to expectations or alert queries.</td></tr>
+<tr><td>Freshness / volume</td><td>Anomaly detection (learned, per schema)</td><td>Auto DQ freshness/volume checks, SQL table conditions</td><td>Learned thresholds vs explicit thresholds; expect different alert volumes.</td></tr>
+<tr><td>Profiling</td><td>Data profiling (metric tables, drift)</td><td>Data profile scans (+ rule recommendations)</td><td>Drift metrics and baselines are a Databricks strength; Google profiles feed rule suggestions.</td></tr>
+<tr><td>Results storage</td><td>Event log, system.data_quality_monitoring, metric tables</td><td>BigQuery export table, catalog entry, Cloud Logging</td><td>Rebuild dashboards and alerts on the new schema.</td></tr>
+<tr><td>Portable option</td><td>dbt tests, Great Expectations</td><td>dbt tests, Great Expectations</td><td>Moving to portable tests first makes migration in either direction easier.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What do warn, drop and fail mean for Lakeflow expectations?</summary><p>Warn keeps invalid rows and records metrics; drop removes invalid rows before writing and records counts; fail stops the update and rolls back. Metrics are in the pipeline event log.</p></details><details class="qa"><summary>2. (Basic) What is a Knowledge Catalog data quality scan?</summary><p>A serverless job (formerly Dataplex) that runs rules — non-null, range, set, regex, uniqueness, statistic range, SQL conditions and assertions — against a table on demand or on schedule, with dimension scores, thresholds, BigQuery export and notifications.</p></details><details class="qa"><summary>3. (Intermediate) How is anomaly detection different from rules?</summary><p>It learns each table&#39;s normal commit pattern and row volume and flags freshness and completeness anomalies across a whole schema without hand-written rules. Rules catch known invalid values; anomaly detection catches late or partial loads where every row is valid.</p></details><details class="qa"><summary>4. (Intermediate) Where should checks run: in the pipeline or after?</summary><p>Both. Block-critical rules in the pipeline (fail expectations, assertions before publish — write-audit-publish). Broad, cheap monitoring after (scans, anomaly detection, profiling). Checks that only run after publishing let consumers see bad data first.</p></details><details class="qa"><summary>5. (Senior) How do you prevent alert fatigue?</summary><p>Tier tables by criticality; page only for tier-1; every check has an owner and runbook; group by table; tune thresholds with profiles; track alert-to-action ratio and delete noisy checks.</p></details><details class="qa"><summary>6. (Senior / system design) Design data quality for a lakehouse on Databricks that also feeds BigQuery.</summary><p>Expectations and constraints in Databricks pipelines; anomaly detection on gold schemas; profiling on top tables; results and alert routing via SQL alerts. On the BigQuery side, scans on the shared/replicated tables with results exported to BigQuery and Dataform assertions on downstream marts. Common owner tags, one results dashboard (union of exports), and cost controls with incremental scans.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which expectation action is the default?</li>
+<li>Where does Databricks anomaly detection write results?</li>
+<li>What was Databricks data profiling formerly called?</li>
+<li>When does a Dataform assertion fail?</li>
+<li>Which Knowledge Catalog spec section exports scan results to BigQuery?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Warn — invalid rows are kept and counted.</li><li><code>system.data_quality_monitoring.table_results</code>.</li><li>Lakehouse Monitoring.</li><li>When its query returns any rows.</li><li><code>postScanActions.bigqueryExport</code>.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Lakeflow pipelines, AUTO CDC</td><td>Databricks</td><td>Topic 8</td></tr>
+<tr><td>Dataform, dbt modeling, constraints</td><td>Both</td><td>Topic 10</td></tr>
+<tr><td>Catalog, lineage, tags/aspects for ownership</td><td>Both</td><td>Topic 12–13</td></tr>
+<tr><td>System tables, billing, Cloud Monitoring</td><td>Both</td><td>Topic 22</td></tr>
+<tr><td>InferenceLog profiles and model monitoring</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Third-party data observability tools (Monte Carlo, etc.)</td><td>Both</td><td><b>Not covered.</b> Mention only; out of scope for first-party guide.</td></tr>
+<tr><td>Data contracts (schema + quality agreements)</td><td>Both</td><td><b>Not covered by any topic.</b> Proposed: short section in Topic 12 or 23.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2><ol><li id="t11-1"><a href="https://docs.databricks.com/aws/en/ldp/expectations">Databricks: Manage data quality with pipeline expectations</a> (Dec 4, 2026)</li><li id="t11-2"><a href="https://docs.databricks.com/aws/en/ldp/monitor-event-logs">Databricks: Pipeline event log</a> (Dec 14, 2026)</li><li id="t11-3"><a href="https://docs.databricks.com/aws/en/tables/constraints">Databricks: Constraints on Databricks</a> (Dec 15, 2026)</li><li id="t11-4"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring">Databricks: Data quality monitoring</a> (Sep 11, 2026)</li><li id="t11-5"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/anomaly-detection">Databricks: Anomaly detection</a> (Dec 14, 2026)</li><li id="t11-6"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/data-profiling">Databricks: Data profiling</a> (Sep 11, 2026)</li><li id="t11-7"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/data-profiling/create-monitor-api">Databricks: Create a data profile using the API</a> (Dec 18, 2026)</li><li id="t11-8"><a href="https://docs.databricks.com/aws/en/sql/user/alerts/">Databricks: Databricks SQL alerts</a> (Nov 18, 2026)</li><li id="t11-9"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/auto-data-quality-overview">Google Cloud: Auto data quality overview (Knowledge Catalog)</a> (2026-12-10)</li><li id="t11-10"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/use-auto-data-quality">Google Cloud: Use auto data quality</a></li><li id="t11-11"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/data-profiling-overview">Google Cloud: Data profiling overview (Knowledge Catalog)</a> (2026-12-10)</li><li id="t11-12"><a href="https://docs.cloud.google.com/dataform/docs/test-data">Google Cloud: Test data quality with Dataform assertions</a> (2026-12-10)</li><li id="t11-13"><a href="https://docs.cloud.google.com/bigquery/docs/data-insights">Google Cloud: Generate data insights in BigQuery</a> (2026-12-10)</li><li id="t11-14"><a href="https://cloud.google.com/products/knowledge-catalog/pricing">Google Cloud: Knowledge Catalog pricing</a></li><li id="t11-15"><a href="https://docs.getdbt.com/docs/build/data-tests">dbt Developer Hub: Add data tests to your DAG</a></li><li id="t11-16"><a href="https://docs.greatexpectations.io/docs/core/introduction/">Great Expectations: GX Core introduction (v1.x)</a></li><li id="t11-17"><a href="https://www.databricks.com/blog/data-quality-monitoring-scale-agentic-ai">Databricks blog: Data Quality Monitoring at Scale with Agentic AI (Feb 2026)</a></li><li id="t11-18"><a href="https://cloud.google.com/customers/natwest-markets-dataplex">Google Cloud customer story: NatWest Markets</a></li><li id="t11-19"><a href="https://cloud.google.com/blog/products/data-analytics/american-eagle-outfitters-builds-a-data-fabric-with-dataplex">Google Cloud blog: American Eagle Outfitters builds a data fabric with Dataplex (2022)</a></li><li id="t11-20"><a href="https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/march">Azure Databricks release notes, March 2026 (anomaly detection alerts Beta; health indicators Public Preview)</a></li></ol><div class="callout preview"><b class="t">O'Reilly: not read</b><ul><li><i>Data Quality Fundamentals</i> (Moses, Gavish, Vorwerck) — not read.</li><li><i>Fundamentals of Data Engineering</i> (Reis, Housley), data quality chapters — not read.</li></ul><p>None of their content is used on this page.</p></div><h3>Blogs and talks</h3><ul><li>Databricks blog, <i>Data Quality Monitoring at Scale with Agentic AI</i> (Feb 2026) [17]: announced anomaly detection Public Preview.</li><li>Google Cloud blog on American Eagle Outfitters (2022) [19]: older Dataplex-era architecture; product names have changed since.</li></ul><h3>Customer stories</h3><ul><li>NatWest Markets [18]: Google Cloud customer story (vendor-published claims).</li><li>American Eagle Outfitters [19]: Google Cloud blog (2022, vendor-published).</li></ul><p><b>Confidence:</b> high for expectations, constraints, data profiling metric tables and Knowledge Catalog scan specs (read on current docs); medium for the current release status of Databricks anomaly detection (docs page unlabeled; February 2026 blog said Public Preview) and for NatWest figures (vendor-published).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Use three kinds of checks: rules you write, learned monitors, and profiles.</li>
+<li>Databricks puts rules in the pipeline (expectations) and on tables (CHECK); Google Cloud centers on Knowledge Catalog scans plus Dataform assertions.</li>
+<li>Anomaly detection (Databricks) and freshness/volume checks (Google Cloud) catch valid-but-late or partial data that rules miss.</li>
+<li>Every check needs an owner; alert only on what someone will act on; control scan cost with incremental scope and sampling.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/ldp/expectations">Pipeline expectations</a> · <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring">Data quality monitoring</a> · <a href="https://docs.databricks.com/aws/en/sql/user/alerts/">SQL alerts</a></li>
+<li><a href="https://docs.cloud.google.com/knowledge-catalog/docs/auto-data-quality-overview">Auto data quality</a> · <a href="https://docs.cloud.google.com/knowledge-catalog/docs/data-profiling-overview">Data profiling</a> · <a href="https://docs.cloud.google.com/dataform/docs/test-data">Dataform assertions</a> · <a href="https://docs.cloud.google.com/bigquery/docs/data-insights">Data insights</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
