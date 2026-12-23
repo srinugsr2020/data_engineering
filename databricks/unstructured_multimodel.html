@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 19 — Unstructured and multimodal data</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 19</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 19 of 27 — Unstructured and multimodal data</h1>
+<p>Storing, parsing, extracting, classifying, embedding and searching PDFs, images, audio and other files with SQL:
+Unity Catalog volumes, AI Functions (ai_parse_document, ai_extract, ai_classify, ai_query, ai_embed, ai_decide, ai_top_drivers, async API), document pipelines and search
+vs Cloud Storage, BigQuery object tables and ObjectRef, BigQuery AI functions (AI.PARSE_DOCUMENT, AI.GENERATE, AI.GENERATE_TABLE, AI.CLASSIFY, AI.EMBED, AI.GENERATE_EMBEDDING),
+Document AI (processors, Layout Parser), and BigQuery search, vector and AI indexes. Ends with a cost-per-document comparison.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Most enterprise knowledge lives in files: invoices, contracts, claims, call recordings, product photos. Until recently, getting facts out of them meant a separate OCR service,
+custom code and a vector database. Both platforms now let you do it <b>in SQL, next to your tables</b>: point at files in governed storage, parse them into structured elements,
+extract fields into columns, classify, embed and search. The hard parts move from "can we do it" to <b>accuracy, cost per page, and governance of the files and their derived data</b>.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: files live in <b>Unity Catalog volumes</b>. <code>read_files(..., format =&gt; &#39;binaryFile&#39;)</code> turns them into rows, and <b>AI Functions</b> run on serverless compute:
+<code>ai_parse_document</code> → <code>ai_extract</code> / <code>ai_classify</code> → Delta tables, with <b>AI Search</b> for retrieval. One governance model (Unity Catalog) for files, tables and functions.</li>
+<li><b>Google Cloud</b>: files live in <b>Cloud Storage</b> (or Drive). BigQuery reaches them through <b>object tables</b> or <b>ObjectRef</b> values in ordinary columns.
+<b>AI.PARSE_DOCUMENT</b> calls the <b>Document AI Layout Parser</b>; <b>AI.GENERATE</b>, <b>AI.CLASSIFY</b> and friends call Gemini; <b>AI.EMBED</b> plus <b>vector indexes</b> handle retrieval.
+Access goes through a BigQuery connection&#39;s service account.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: volumes and reading files <a class="cite" href="sources.html#t19-6">[6]</a></h3>
+<ul>
+<li><b>Volumes</b> <span class="badge b-lvl">no release label</span>: Unity Catalog objects for non-tabular files, managed or external, with paths like <code>/Volumes/catalog/schema/volume/dir/file.pdf</code> and
+<code>READ VOLUME</code>/<code>WRITE VOLUME</code> privileges <a class="cite" href="sources.html#t19-6">[6]</a>. File editing in volumes went GA in October 2026; <code>UNDROP VOLUME</code> arrived in November <a class="cite" href="sources.html#t19-10">[10]</a>.</li>
+<li>Read files as rows: <code>read_files('/Volumes/…', format =&gt; 'binaryFile')</code> returns <code>path</code>, <code>modificationTime</code>, <code>length</code>, <code>content</code> (BINARY). Auto Loader does the same incrementally.</li>
+</ul>
+<h3>Intermediate: AI Functions <a class="cite" href="sources.html#t19-1">[1]</a></h3>
+<ul>
+<li>Requirements: serverless or Pro SQL warehouses or DBR 15.4 LTS+ (not Classic SQL warehouses); regional availability varies <a class="cite" href="sources.html#t19-1">[1]</a>.</li>
+<li><b>Task-specific functions</b> (Databricks-managed models): <code>ai_parse_document</code> <span class="badge b-ok">GA</span>, <code>ai_extract</code>, <code>ai_classify</code>, <code>ai_summarize</code>, <code>ai_translate</code>,
+<code>ai_mask</code>, <code>ai_similarity</code>, <code>ai_gen</code>, <code>ai_forecast</code>, <code>ai_transcribe</code> <span class="badge b-beta">Beta</span> (audio with timestamps and speaker labels <a class="cite" href="sources.html#t19-5">[5]</a>),
+<code>ai_decide</code> <span class="badge b-ok">GA</span> (November 24, 2026; text, structured data or images), <code>ai_top_drivers</code> <span class="badge b-ok">GA</span> (December 11, 2026), <code>ai_prep_search</code>/<code>ai_search</code>/<code>ai_enrich</code> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t19-1">[1]</a><a class="cite" href="sources.html#t19-10">[10]</a>.</li>
+<li><b>General-purpose</b>: <code>ai_query(endpoint, request [, responseFormat, files])</code> calls any Model Serving endpoint (foundation, external or custom), including images.
+<code>ai_embed</code> <span class="badge b-beta">Beta</span> (November 2026; enable on the Previews page) returns embeddings from an endpoint <a class="cite" href="sources.html#t19-1">[1]</a>.</li>
+<li><b>ai_parse_document</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t19-2">[2]</a>: input BINARY; PDF, JPG/JPEG, PNG, TIFF, DOC/DOCX, PPT/PPTX; up to 500 pages. Returns a VARIANT of <b>elements</b> (text, title, section header,
+table as HTML, figure, caption, page header/footer…) with bounding boxes, confidence and optional AI-generated figure descriptions. Options: <code>version</code> (2.0),
+<code>imageOutputPath</code> (a volume, for page images), <code>descriptionElementTypes</code>, <code>enableWordBoxes</code>, <code>pageRange</code>. Requires DBR 17.3+ or serverless environment 3+.</li>
+<li><b>ai_extract</b> <a class="cite" href="sources.html#t19-3">[3]</a>: <code>ai_extract(content, schema [, options])</code>; content is a STRING or the VARIANT from <code>ai_parse_document</code>; schema is a list of fields or a nested typed JSON schema.
+Version <b>2.1</b> adds citations (link each value to a parsed element), confidence and a precision mode. Pin it: <code>map('version','2.1')</code>.</li>
+<li><b>ai_classify</b> <a class="cite" href="sources.html#t19-4">[4]</a>: <code>ai_classify(content, labels [, options])</code>; version 2.1 supports label descriptions, multi-label, confidence and rationales, and returns
+<code>{"response": [{"value": …}]}</code>. Not output-compatible with 2.0, so update parsing code when you pin 2.1.</li>
+</ul>
+<h3>Advanced: production pipelines, async, search <a class="cite" href="sources.html#t19-1">[1]</a><a class="cite" href="sources.html#t19-8">[8]</a></h3>
+<ul>
+<li><b>Async API</b> <span class="badge b-ok">GA</span> (December 22, 2026): for <code>ai_parse_document</code>, <code>ai_extract</code>, <code>ai_classify</code> and <code>ai_decide</code>, pass a file or a volume directory and write
+results to a volume, for large backlogs without holding a SQL session open. <b>AI Function tasks</b> in Lakeflow Jobs are <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t19-10">[10]</a>.</li>
+<li>Pipeline pattern: Auto Loader or <code>read_files</code> on a volume → <code>ai_parse_document</code> into a bronze VARIANT column → <code>ai_extract</code>/<code>ai_classify</code> into silver columns →
+quality checks on confidence → gold tables. Store the parsed VARIANT once; rerunning extraction is cheaper than reparsing.</li>
+<li><b>Search</b>: <b>AI Search</b> (formerly Vector Search) indexes chunks for semantic and hybrid retrieval; full-text search in AI Search is <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t19-8">[8]</a>. For keyword lookups on Delta tables,
+<b>search optimization</b> (<code>CREATE SEARCH INDEX</code>) is <span class="badge b-ok">GA</span> (December 2026) <a class="cite" href="sources.html#t19-7">[7]</a>. Agents and RAG are Topic 21.</li>
+<li><b>Images and audio</b>: images go to <code>ai_parse_document</code> (OCR + layout), <code>ai_decide</code>, or <code>ai_query</code> with a vision model; audio goes to <code>ai_transcribe</code> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t19-5">[5]</a>.</li>
+<li><b>Monitoring cost</b>: <code>system.billing.usage</code> shows task-specific AI Function usage (for example
+<code>product_features.ai_functions.ai_function = 'AI_PARSE_DOCUMENT'</code>); <code>ai_query</code> usage shows under the serving endpoint <a class="cite" href="sources.html#t19-9">[9]</a>.</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Cloud Storage, object tables, ObjectRef <a class="cite" href="sources.html#t19-15">[15]</a><a class="cite" href="sources.html#t19-14">[14]</a></h3>
+<ul>
+<li>Files live in <b>Cloud Storage</b>. BigQuery reads them through a <b>Cloud resource connection</b> whose service account needs Storage Object Viewer.</li>
+<li><b>Object tables</b> <span class="badge b-lvl">no release label</span>: read-only external tables whose rows are object metadata (<code>uri</code>, <code>content_type</code>, <code>size</code>, <code>updated</code>, <code>ref</code>…).
+Access is delegated to the connection, and row-level security can limit which files a user sees <a class="cite" href="sources.html#t19-15">[15]</a>.</li>
+<li><b>ObjectRef</b> <a class="cite" href="sources.html#t19-14">[14]</a>: a STRUCT (<code>uri</code>, <code>version</code>, <code>authorizer</code>, <code>details</code>) you can store in <b>any</b> table column, next to structured data, so one row holds a
+customer, their contract PDF and its photo. Build with <code>OBJ.MAKE_REF(uri, connection)</code>; list a bucket with <code>OBJ.LIST</code> <span class="badge b-ok">GA</span> (September 2026, no object table needed);
+<code>OBJ.FETCH_METADATA</code>; Google Drive objects are <span class="badge b-beta">Preview</span> with allowlist <a class="cite" href="sources.html#t19-26">[26]</a>.</li>
+</ul>
+<h3>Intermediate: BigQuery AI functions <a class="cite" href="sources.html#t19-11">[11]</a></h3>
+<ul>
+<li><b>General-purpose</b>: <code>AI.GENERATE</code> (scalar; text, image, audio, video, PDF via ObjectRef; <code>output_schema</code> for typed fields), <code>AI.GENERATE_TABLE</code> (TVF, output columns from a schema),
+<code>AI.GENERATE_TEXT</code> (TVF over remote models, replacing <code>ML.GENERATE_TEXT</code>) <a class="cite" href="sources.html#t19-11">[11]</a>.</li>
+<li><b>Managed functions</b>: <code>AI.IF</code>, <code>AI.SCORE</code>, <code>AI.CLASSIFY</code>, <code>AI.AGG</code>, <code>AI.SIMILARITY</code>. <b>Optimized mode</b> for AI.IF and AI.CLASSIFY
+(a distilled local model after sampling Gemini) is <span class="badge b-ok">GA</span> (November 2026), cutting token cost on large tables <a class="cite" href="sources.html#t19-26">[26]</a>.</li>
+<li><b>AI.PARSE_DOCUMENT</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t19-12">[12]</a>: uses the Document AI <b>Layout Parser</b> (auto-creates a processor <code>bq-created-layout-parser</code>; enable the Document AI API). Input: a Cloud Storage URI or an ObjectRef (Drive only via ObjectRef);
+up to 130 pages; output schema <code>layout-v1</code> (flat, default) or <code>raw-docai</code>, which you need for <b>AI.CHUNK_DOCUMENT</b> <span class="badge b-ok">GA</span> (TVF) <a class="cite" href="sources.html#t19-13">[13]</a>. Billed per page at Document AI prices plus BigQuery compute.</li>
+<li><b>Embeddings</b>: <code>AI.EMBED</code> (scalar; text or ObjectRef; endpoint such as <code>text-embedding-005</code> or a built-in model such as <code>embeddinggemma-300m</code>) <a class="cite" href="sources.html#t19-16">[16]</a>;
+<code>AI.GENERATE_EMBEDDING</code> (TVF; multimodal; replaces <code>ML.GENERATE_EMBEDDING</code>) <a class="cite" href="sources.html#t19-17">[17]</a>; <b>autonomous embedding generation</b> keeps a
+<code>GENERATED ALWAYS AS (AI.EMBED(…))</code> column up to date asynchronously <a class="cite" href="sources.html#t19-18">[18]</a>.</li>
+</ul>
+<h3>Advanced: Document AI, indexes, governance <a class="cite" href="sources.html#t19-23">[23]</a><a class="cite" href="sources.html#t19-20">[20]</a></h3>
+<ul>
+<li><b>Document AI</b> <a class="cite" href="sources.html#t19-23">[23]</a>: managed processors: Enterprise Document OCR, Form Parser, <b>Layout Parser</b> (structure + chunking for RAG), custom extractors and classifiers, specialized processors
+(invoices, IDs…). The stable Layout Parser version is <code>pretrained-layout-parser-v1.0-2024-06-03</code>; Gemini-powered versions are Preview/release candidates <a class="cite" href="sources.html#t19-24">[24]</a>. Use it directly when you need
+human review, custom training or more than 130 pages.</li>
+<li><b>Search indexes</b> <span class="badge b-lvl">no release label</span>: speed up <code>SEARCH()</code> keyword lookups on text and JSON <a class="cite" href="sources.html#t19-19">[19]</a>. <b>Vector indexes</b> (IVF, TreeAH) speed up <code>VECTOR_SEARCH</code> and <code>AI.SEARCH</code>,
+with hybrid (semantic + keyword) search <a class="cite" href="sources.html#t19-20">[20]</a><a class="cite" href="sources.html#t19-21">[21]</a>. <b>AI indexes</b> <span class="badge b-beta">Preview</span> (<code>CREATE AI INDEX</code>) manage embeddings and the index together <a class="cite" href="sources.html#t19-22">[22]</a>. This closes the gap noted in Topic 5.</li>
+<li><b>Governance and networking</b>: inside a VPC Service Controls perimeter, delegated-access ObjectRefs (including an object table&#39;s <code>ref</code>) fail; use direct access with single-argument
+<code>OBJ.MAKE_REF(uri)</code> <a class="cite" href="sources.html#t19-14">[14]</a>. Token usage appears in job information <a class="cite" href="sources.html#t19-11">[11]</a>.</li>
+</ul>
+<h3>Side-by-side function map</h3>
+<table class="vs"><thead><tr><th>Task</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Store files</td><td>Volumes on cloud storage</td><td>Cloud Storage buckets (or Drive via ObjectRef)</td></tr>
+<tr><td>Files as rows</td><td><code>read_files(…, 'binaryFile')</code>, Auto Loader</td><td>Object tables, <code>OBJ.LIST</code>, ObjectRef columns</td></tr>
+<tr><td>Parse layout / OCR</td><td><code>ai_parse_document</code> (500 pages)</td><td><code>AI.PARSE_DOCUMENT</code> (130 pages) or Document AI directly</td></tr>
+<tr><td>Chunk</td><td><code>ai_prep_search</code> (Beta) or your own code over elements</td><td><code>AI.CHUNK_DOCUMENT</code>; Layout Parser chunking</td></tr>
+<tr><td>Extract fields</td><td><code>ai_extract</code> (schema, citations)</td><td><code>AI.GENERATE</code> / <code>AI.GENERATE_TABLE</code> with <code>output_schema</code>; Document AI extractors</td></tr>
+<tr><td>Classify</td><td><code>ai_classify</code></td><td><code>AI.CLASSIFY</code> (optimized mode GA)</td></tr>
+<tr><td>Free-form LLM call</td><td><code>ai_query</code></td><td><code>AI.GENERATE</code>, <code>AI.GENERATE_TEXT</code></td></tr>
+<tr><td>Embed</td><td><code>ai_embed</code> (Beta), AI Search managed embeddings</td><td><code>AI.EMBED</code>, <code>AI.GENERATE_EMBEDDING</code>, autonomous embeddings</td></tr>
+<tr><td>Search</td><td>AI Search; search optimization on Delta</td><td>Vector, search and AI indexes; <code>AI.SEARCH</code>, <code>VECTOR_SEARCH</code>, <code>SEARCH</code></td></tr>
+<tr><td>Audio</td><td><code>ai_transcribe</code> (Beta)</td><td><code>AI.GENERATE</code> with audio ObjectRef; Speech-to-Text (not covered here)</td></tr>
+</tbody></table>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> drafts document-processing pipelines (parse → extract → classify) in notebooks and Lakeflow <a class="cite" href="sources.html#t19-1">[1]</a>.</li>
+<li>Parsed and extracted tables feed <b>Genie Agents</b> (Topic 18); Genie Agents can also read files in volumes directly.</li>
+<li><b>ai_extract</b> 2.1 citations tie each value to a bounding box, which supports a human-review UI.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b> and the Data Science Agent can write AI.* SQL (Topic 6).</li>
+<li><b>Conversational analytics</b> can answer questions over files through ObjectRef columns (Topic 18).</li>
+<li>Document AI offers human-in-the-loop review outside BigQuery.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where AI document pipelines fail</b><ul><li>Silent extraction errors: a confident but wrong total. Keep confidence/citations and sample for review.</li><li>Parsing cost repeats on every rerun: store parsed output once.</li><li>Prompt or model version drift changes outputs: pin function versions and model endpoints.</li><li>Derived tables leak data: extracted PII in a table needs the same masks and policies as the source files.</li></ul></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: volume → parse → extract and classify → Delta tables and AI Search</div><pre class="mermaid">flowchart LR
+  F[&quot;Files: PDF, images, Office, audio&quot;] --&gt; V[&quot;Unity Catalog volume&quot;]
+  V --&gt; R[&quot;read_files binaryFile&lt;br/&gt;or Auto Loader&quot;]
+  R --&gt; P[&quot;ai_parse_document&lt;br/&gt;VARIANT elements&quot;]
+  P --&gt; E[&quot;ai_extract, ai_classify&lt;br/&gt;version 2.1&quot;]
+  P --&gt; C[&quot;Chunks&quot;]
+  E --&gt; T[(&quot;Delta tables&lt;br/&gt;silver and gold&quot;)]
+  C --&gt; AS[&quot;AI Search index&quot;]
+  T --&gt; G[&quot;Genie, dashboards&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  F[&quot;Files: PDF, images, Office, audio&quot;] --&gt; V[&quot;Unity Catalog volume&quot;]
+  V --&gt; R[&quot;read_files binaryFile&lt;br/&gt;or Auto Loader&quot;]
+  R --&gt; P[&quot;ai_parse_document&lt;br/&gt;VARIANT elements&quot;]
+  P --&gt; E[&quot;ai_extract, ai_classify&lt;br/&gt;version 2.1&quot;]
+  P --&gt; C[&quot;Chunks&quot;]
+  E --&gt; T[(&quot;Delta tables&lt;br/&gt;silver and gold&quot;)]
+  C --&gt; AS[&quot;AI Search index&quot;]
+  T --&gt; G[&quot;Genie, dashboards&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: object table or ObjectRef → Document AI parsing and Gemini functions → BigQuery tables and vector search</div><pre class="mermaid">flowchart LR
+  F[&quot;Files in Cloud Storage or Drive&quot;] --&gt; O[&quot;Object table or OBJ.LIST&lt;br/&gt;ObjectRef&quot;]
+  O --&gt; P[&quot;AI.PARSE_DOCUMENT&lt;br/&gt;Document AI Layout Parser&quot;]
+  P --&gt; CH[&quot;AI.CHUNK_DOCUMENT&quot;]
+  O --&gt; G[&quot;AI.GENERATE with output_schema&lt;br/&gt;AI.CLASSIFY&quot;]
+  G --&gt; T[(&quot;BigQuery tables&quot;)]
+  CH --&gt; EM[&quot;AI.EMBED&lt;br/&gt;vector index&quot;]
+  EM --&gt; S[&quot;AI.SEARCH, VECTOR_SEARCH&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  F[&quot;Files in Cloud Storage or Drive&quot;] --&gt; O[&quot;Object table or OBJ.LIST&lt;br/&gt;ObjectRef&quot;]
+  O --&gt; P[&quot;AI.PARSE_DOCUMENT&lt;br/&gt;Document AI Layout Parser&quot;]
+  P --&gt; CH[&quot;AI.CHUNK_DOCUMENT&quot;]
+  O --&gt; G[&quot;AI.GENERATE with output_schema&lt;br/&gt;AI.CLASSIFY&quot;]
+  G --&gt; T[(&quot;BigQuery tables&quot;)]
+  CH --&gt; EM[&quot;AI.EMBED&lt;br/&gt;vector index&quot;]
+  EM --&gt; S[&quot;AI.SEARCH, VECTOR_SEARCH&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: parse first when layout matters, call the model directly when it does not</div><pre class="mermaid">flowchart TB
+  D[&quot;Document&quot;] --&gt; Q{&quot;Need layout and tables?&quot;}
+  Q -- &quot;yes&quot; --&gt; P1[&quot;Databricks: ai_parse_document&quot;]
+  Q -- &quot;yes&quot; --&gt; P2[&quot;Google Cloud: AI.PARSE_DOCUMENT&quot;]
+  Q -- &quot;no, simple fields&quot; --&gt; X[&quot;Direct LLM extraction&lt;br/&gt;ai_query or AI.GENERATE&quot;]
+  P1 --&gt; X1[&quot;ai_extract&quot;]
+  P2 --&gt; X2[&quot;AI.GENERATE output_schema&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  D[&quot;Document&quot;] --&gt; Q{&quot;Need layout and tables?&quot;}
+  Q -- &quot;yes&quot; --&gt; P1[&quot;Databricks: ai_parse_document&quot;]
+  Q -- &quot;yes&quot; --&gt; P2[&quot;Google Cloud: AI.PARSE_DOCUMENT&quot;]
+  Q -- &quot;no, simple fields&quot; --&gt; X[&quot;Direct LLM extraction&lt;br/&gt;ai_query or AI.GENERATE&quot;]
+  P1 --&gt; X1[&quot;ai_extract&quot;]
+  P2 --&gt; X2[&quot;AI.GENERATE output_schema&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: Accounts-payable invoices <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> 100,000 supplier invoices per month (average 1 page), extract vendor, invoice number, date, total and line items; flag low-confidence results for review.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Auto Loader on a volume → <code>ai_parse_document</code> → <code>ai_extract</code> 2.1 with a nested schema and citations.</li>
+<li>Rows below a confidence threshold go to a review table; reviewers see the cited bounding boxes.</li>
+<li>Backlog of 2 million old invoices runs through the async API into a volume <a class="cite" href="sources.html#t19-10">[10]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Object table on the bucket → <code>AI.GENERATE</code> with <code>output_schema</code> on the PDF ObjectRef, or Document AI&#39;s invoice processor for a specialized model.</li>
+<li>Use <code>AI.PARSE_DOCUMENT</code> only when table structure matters; it adds Layout Parser cost per page.</li></ul></div></div>
+<h3>Scenario B: Support tickets with screenshots and call audio <span class="badge b-unk">made up for illustration</span></h3>
+<p>Classify tickets into product areas, route urgent ones, and search past tickets by meaning.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><code>ai_transcribe</code> <span class="badge b-beta">Beta</span> on recordings; <code>ai_classify</code> with label descriptions; <code>ai_decide</code> for "urgent?".</li>
+<li>AI Search index on ticket text for similar-ticket lookup.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><code>AI.GENERATE</code> on audio and screenshot ObjectRefs; <code>AI.CLASSIFY</code> in optimized mode for the high-volume label step; <code>AI.IF</code> for "urgent?".</li>
+<li>Autonomous embeddings + vector index + <code>AI.SEARCH</code>.</li></ul></div></div>
+<h3>Scenario C: Pricing per 1,000 pages by document complexity <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t19-9">[9]</a></h3>
+<p>Databricks publishes directional <code>ai_parse_document</code> costs that rise with complexity: simple text pages cost far less than dense forms. Google Cloud publishes a flat Layout Parser price per page <a class="cite" href="sources.html#t19-25">[25]</a>.
+This shape matters: on Databricks, test with your real documents before budgeting.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Reparsing on every run</b> multiplies cost.</td><td>Billing shows parse usage each day for the same files.</td><td>Parse once into a bronze table; process only new files (Auto Loader, object table <code>updated</code> filter).</td></tr>
+<tr><td>2</td><td><b>Page-limit failures</b> (500 Databricks, 130 BigQuery AI.PARSE_DOCUMENT).</td><td>Error rows, null outputs for long files.</td><td>Split documents, use <code>pageRange</code> (Databricks) or call Document AI batch processing directly.</td></tr>
+<tr><td>3</td><td><b>Output format changes</b> between function versions.</td><td>Parsing code breaks after a default version moves (ai_classify 2.0 → 2.1).</td><td>Pin <code>version</code> options and model endpoints; test upgrades.</td></tr>
+<tr><td>4</td><td><b>Confident but wrong extraction</b>.</td><td>Sampled human review finds errors; totals don&#39;t reconcile.</td><td>Use citations/confidence, validation rules (sum of lines = total), review queues.</td></tr>
+<tr><td>5</td><td><b>Permissions on files and derived data drift apart</b>.</td><td>Users can query extracted PII they cannot open as files.</td><td>Apply masks/row filters (UC) or policy tags/row access (BigQuery) on derived tables.</td></tr>
+<tr><td>6</td><td><b>VPC-SC breaks ObjectRef</b> (Google Cloud).</td><td>Errors on delegated ObjectRefs inside a perimeter.</td><td>Use direct-access <code>OBJ.MAKE_REF(uri)</code> and grant users storage access.</td></tr>
+<tr><td>7</td><td><b>Region availability</b>.</td><td>Function not found or not supported in a region; data must cross regions.</td><td>Check regional lists; Databricks cross-geo processing setting; BigQuery multi-region us/eu for parsing.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Parse, extract and classify a few PDFs on each platform. Both steps are <b>paid</b> (AI inference per page or token, plus compute). Use 3–5 small PDFs.</p>
+<h3>Databricks (serverless SQL warehouse or notebook on serverless)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Setup: a volume, then upload a few invoice PDFs to /Volumes/main/t19/docs/invoices/ (Catalog Explorer → Upload)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t19;
+<span class="k">CREATE</span> VOLUME <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t19.docs;
+
+<span class="c">-- 2. Parse once, store the VARIANT</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t19.parsed <span class="k">AS</span>
+<span class="k">SELECT</span> path, ai_parse_document(content, map(<span class="s">&#x27;version&#x27;</span>, <span class="s">&#x27;2.0&#x27;</span>)) <span class="k">AS</span> doc
+<span class="k">FROM</span> read_files(<span class="s">&#x27;/Volumes/main/t19/docs/invoices/&#x27;</span>, format =&gt; <span class="s">&#x27;binaryFile&#x27;</span>);
+
+<span class="c">-- 3. Extract and classify from the parsed output</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t19.invoices <span class="k">AS</span>
+<span class="k">SELECT</span> path,
+       ai_extract(doc, <span class="s">&#x27;[&quot;invoice_id&quot;, &quot;vendor_name&quot;, &quot;invoice_date&quot;, &quot;total_amount&quot;]&#x27;</span>,
+                  map(<span class="s">&#x27;version&#x27;</span>, <span class="s">&#x27;2.1&#x27;</span>, <span class="s">&#x27;instructions&#x27;</span>, <span class="s">&#x27;These are vendor invoices.&#x27;</span>)) <span class="k">AS</span> fields,
+       ai_classify(doc, <span class="s">&#x27;[&quot;invoice&quot;, &quot;receipt&quot;, &quot;purchase_order&quot;, &quot;other&quot;]&#x27;</span>,
+                   map(<span class="s">&#x27;version&#x27;</span>, <span class="s">&#x27;2.1&#x27;</span>)) <span class="k">AS</span> doc_type
+<span class="k">FROM</span> main.t19.parsed;
+
+<span class="k">SELECT</span> path, fields:response, doc_type:response[0].value <span class="k">AS</span> doc_type <span class="k">FROM</span> main.t19.invoices;</code></pre></div>
+<p><b>Expected:</b> one row per file with a JSON object of fields and a label such as <code>invoice</code>. Parse failures show in an error field rather than failing the query.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 4. What did it cost? (system tables; may lag a few hours)</span>
+<span class="k">SELECT</span> usage_date, product_features.ai_functions.ai_function <span class="k">AS</span> fn, sum(usage_quantity) <span class="k">AS</span> dbus
+<span class="k">FROM</span> system.billing.<span class="k">usage</span>
+<span class="k">WHERE</span> billing_origin_product = <span class="s">&#x27;AI_FUNCTIONS&#x27;</span> <span class="k">AND</span> usage_date &gt;= current_date() - 2
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span>;
+
+<span class="c">-- Cleanup</span>
+<span class="k">DROP</span> <span class="k">SCHEMA</span> main.t19 <span class="k">CASCADE</span>;</code></pre></div>
+<h3>Google Cloud (BigQuery + Document AI)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Setup: APIs, dataset, connection, bucket with PDFs</span>
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> bigquery.googleapis.com bigqueryconnection.googleapis.com aiplatform.googleapis.com documentai.googleapis.com
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t19
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--connection</span> <span class="n">--location</span>=US <span class="n">--connection_type</span>=CLOUD_RESOURCE t19_conn
+SA=$(<span class="k">bq</span> <span class="k">show</span> <span class="n">--format</span>=json <span class="n">--connection</span> US.t19_conn | python3 <span class="n">-c</span> <span class="s">&quot;import sys,json;print(json.load(sys.stdin)[&#x27;cloudResource&#x27;][&#x27;serviceAccountId&#x27;])&quot;</span>)
+<span class="k">gcloud</span> storage buckets <span class="k">create</span> gs://$(<span class="k">gcloud</span> <span class="k">config</span> get-value project)<span class="n">-t19</span> <span class="n">--location</span>=US
+<span class="k">gcloud</span> storage cp ./invoices/*.pdf gs://$(<span class="k">gcloud</span> <span class="k">config</span> get-value project)<span class="n">-t19</span>/invoices/
+<span class="k">gcloud</span> storage buckets add-iam-policy-binding gs://$(<span class="k">gcloud</span> <span class="k">config</span> get-value project)<span class="n">-t19</span> <span class="n">--member</span>=serviceAccount:$SA <span class="n">--role</span>=roles/storage.objectViewer
+for R in roles/aiplatform.user roles/documentai.apiUser; do
+  <span class="k">gcloud</span> <span class="k">projects</span> add-iam-policy-binding $(<span class="k">gcloud</span> <span class="k">config</span> get-value project) <span class="n">--member</span>=serviceAccount:$SA <span class="n">--role</span>=$R
+done</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 2. Object table over the bucket (replace PROJECT)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE EXTERNAL <span class="k">TABLE</span> t19.docs
+WITH CONNECTION `us.t19_conn`
+OPTIONS (object_metadata = <span class="s">&#x27;SIMPLE&#x27;</span>, uris = [<span class="s">&#x27;gs://PROJECT-t19/invoices/*.pdf&#x27;</span>]);
+
+<span class="c">-- 3. Parse layout (Document AI Layout Parser, billed per page)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t19.parsed <span class="k">AS</span>
+<span class="k">SELECT</span> uri, AI.PARSE_DOCUMENT(ref, connection_id =&gt; <span class="s">&#x27;us.t19_conn&#x27;</span>) <span class="k">AS</span> parsed
+<span class="k">FROM</span> t19.docs;
+
+<span class="c">-- 4. Extract typed fields and classify directly from the PDF with Gemini</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t19.invoices <span class="k">AS</span>
+<span class="k">SELECT</span> uri,
+  AI.GENERATE((<span class="s">&#x27;Extract the invoice fields from this document.&#x27;</span>, ref),
+              connection_id =&gt; <span class="s">&#x27;us.t19_conn&#x27;</span>,
+              output_schema =&gt; <span class="s">&#x27;invoice_id STRING, vendor_name STRING, invoice_date DATE, total_amount FLOAT64&#x27;</span>) <span class="k">AS</span> fields,
+  AI.CLASSIFY((<span class="s">&#x27;Document type:&#x27;</span>, ref), categories =&gt; [<span class="s">&#x27;invoice&#x27;</span>, <span class="s">&#x27;receipt&#x27;</span>, <span class="s">&#x27;purchase_order&#x27;</span>, <span class="s">&#x27;other&#x27;</span>],
+              connection_id =&gt; <span class="s">&#x27;us.t19_conn&#x27;</span>) <span class="k">AS</span> doc_type
+<span class="k">FROM</span> t19.docs;
+
+<span class="k">SELECT</span> uri, fields.invoice_id, fields.total_amount, doc_type <span class="k">FROM</span> t19.invoices;</code></pre></div>
+<p><b>Expected:</b> one row per PDF with typed columns and a label. If you are inside a VPC-SC perimeter, replace <code>ref</code> with <code>OBJ.MAKE_REF(uri)</code>. Check token usage in the job&#39;s <b>Job information</b> tab and Document AI pages in billing.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> t19
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">--connection</span> US.t19_conn
+<span class="k">gcloud</span> storage <span class="k">rm</span> <span class="n">-r</span> gs://$(<span class="k">gcloud</span> <span class="k">config</span> get-value project)<span class="n">-t19</span>
+<span class="c"># Optional: delete the auto-created processor &quot;bq-created-layout-parser&quot; in Document AI</span></code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Cost item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Parsing / OCR</td><td><code>ai_parse_document</code>: DBUs per page, varying with complexity (directional US East: ~$0.70–1.05 per 1,000 simple pages; ~$1.40–1.75 sparse tables; ~$4.20–4.55 complex tables; ~$5.95–6.30 dense forms) <a class="cite" href="sources.html#t19-9">[9]</a></td>
+<td><code>AI.PARSE_DOCUMENT</code> = Document AI Layout Parser: <b>$10 per 1,000 pages</b> (lower with savings plans); Enterprise Document OCR $1.50 per 1,000 pages <a class="cite" href="sources.html#t19-25">[25]</a><a class="cite" href="sources.html#t19-12">[12]</a></td></tr>
+<tr><td>Extraction / classification</td><td><code>ai_extract</code>: directional ~$2.10–4.20 per 1,000 inputs (precision mode much higher); ai_classify similar model-based DBUs <a class="cite" href="sources.html#t19-9">[9]</a></td><td>Gemini tokens for AI.GENERATE / AI.CLASSIFY (Vertex AI prices); optimized mode cuts tokens on large tables <a class="cite" href="sources.html#t19-11">[11]</a></td></tr>
+<tr><td>Compute</td><td>SQL warehouse or serverless compute always billed <a class="cite" href="sources.html#t19-1">[1]</a></td><td>BigQuery slots or on-demand bytes</td></tr>
+<tr><td>Embeddings / search</td><td><code>ai_embed</code> per endpoint; AI Search endpoint and storage</td><td>AI.EMBED tokens (built-in models at BigQuery compute); vector index storage and build</td></tr>
+<tr><td>Storage</td><td>Cloud object storage under volumes</td><td>Cloud Storage</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: 100,000 one-page invoices per month — estimate, not a quote</b><p><b>Assumptions:</b> 100,000 pages, "sparse tables" complexity, 1 extraction per invoice, US list prices as published on 2026-12-23, no discounts; compute excluded.</p>
+<ul><li><b>Databricks:</b> parse 100 × ($1.40–1.75) ≈ <b>$140–175</b>; extract 100 × ($2.10–4.20) ≈ <b>$210–420</b>; total ≈ <b>$350–600</b> ≈ <b>$0.0035–0.006 per document</b>, plus warehouse time.</li>
+<li><b>Google Cloud (parse + Gemini):</b> Layout Parser 100 × $10 = <b>$1,000</b>, plus Gemini tokens for extraction (depends on model and tokens per page) ≈ <b>$0.01+ per document</b>.</li>
+<li><b>Google Cloud (Gemini only):</b> skip AI.PARSE_DOCUMENT and send the PDF ObjectRef straight to AI.GENERATE: you pay only Gemini tokens; often the cheapest route for simple one-page invoices, at some accuracy risk on complex tables.</li></ul>
+<p>Databricks prices are "directional" in the vendor&#39;s own words and depend on your documents; measure with a 1,000-page pilot on both before deciding.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>File storage</td><td>Volumes</td><td>Cloud Storage + object tables / ObjectRef</td><td>Volume privileges vs connection service account + bucket IAM.</td></tr>
+<tr><td>File listing</td><td><code>read_files</code>, Auto Loader</td><td>Object tables, <code>OBJ.LIST</code></td><td>Object tables are read-only metadata; content is fetched by functions.</td></tr>
+<tr><td>Parsing</td><td><code>ai_parse_document</code></td><td><code>AI.PARSE_DOCUMENT</code>, Document AI</td><td>Different element schemas; 500 vs 130 page limits; per-page price shape differs.</td></tr>
+<tr><td>Field extraction</td><td><code>ai_extract</code></td><td><code>AI.GENERATE</code> with <code>output_schema</code>, <code>AI.GENERATE_TABLE</code></td><td>Schema syntax differs (JSON schema vs SQL column list); no built-in citations in AI.GENERATE.</td></tr>
+<tr><td>Classification</td><td><code>ai_classify</code></td><td><code>AI.CLASSIFY</code></td><td>Output shape differs (JSON with <code>value</code> vs string).</td></tr>
+<tr><td>General LLM call</td><td><code>ai_query</code></td><td><code>AI.GENERATE</code></td><td>Endpoint names vs Gemini model names.</td></tr>
+<tr><td>Embeddings + search</td><td><code>ai_embed</code>, AI Search</td><td><code>AI.EMBED</code>, vector index, <code>AI.SEARCH</code></td><td>Embeddings are model-specific; recompute, don&#39;t copy.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> copy files to Cloud Storage, create a connection and object table, rewrite SQL function by function, re-embed, and rebuild review tooling (no ai_extract citations).
+<b>Google Cloud → Databricks:</b> copy files into a volume (or an external volume on the same storage), replace Document AI/AI.PARSE_DOCUMENT with ai_parse_document, rewrite output parsing, recompute embeddings in AI Search.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is a Unity Catalog volume and how do you read PDFs from it in SQL?</summary><p>A governed UC object for files. Read with <code>read_files('/Volumes/c/s/v/dir', format =&gt; 'binaryFile')</code>, which returns the bytes in <code>content</code> for AI Functions.</p></details><details class="qa"><summary>2. (Basic) What is the difference between a BigQuery object table and an ObjectRef?</summary><p>An object table is a read-only external table listing objects in a bucket. An ObjectRef is a STRUCT pointing to one object that you can store in any table column, so files sit next to structured data.</p></details><details class="qa"><summary>3. (Intermediate) When do you parse first, and when do you send the file straight to the LLM?</summary><p>Parse first when layout, tables or long documents matter, or when you will extract several times from the same parse. Send directly (AI.GENERATE or ai_query with a file) for short, simple documents where one call is cheaper.</p></details><details class="qa"><summary>4. (Intermediate) How do you keep extraction results trustworthy?</summary><p>Pin function versions, use typed schemas, capture confidence and citations (ai_extract 2.1), validate business rules (line items sum to total), route low confidence to review, and track accuracy on a labeled sample.</p></details><details class="qa"><summary>5. (Senior) Design a pipeline for 5 million mixed documents per month with PII.</summary><p>Land in governed storage (volume or bucket with CMEK), ingest incrementally, parse once into a bronze table, extract and classify into silver with confidence, mask PII columns (UC masks / policy tags), review queue for low confidence, embed and index chunks for search, monitor cost per page from system tables or billing export, and use the async API or batch Document AI for backlogs.</p></details><details class="qa"><summary>6. (Senior) A customer is in a VPC-SC perimeter on Google Cloud and object-table AI queries fail. Why, and what do you do?</summary><p>Delegated-access ObjectRefs (including object table refs) are not supported inside a perimeter. Use direct-access ObjectRefs built with single-argument <code>OBJ.MAKE_REF(uri)</code> and give users read access to the bucket, or move processing to Document AI inside the perimeter.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What is the page limit of ai_parse_document and of AI.PARSE_DOCUMENT?</li>
+<li>Which BigQuery service does AI.PARSE_DOCUMENT call, and what does it auto-create?</li>
+<li>Which four Databricks AI Functions gained the async API in December 2026?</li>
+<li>Which BigQuery output schema of AI.PARSE_DOCUMENT is needed before AI.CHUNK_DOCUMENT?</li>
+<li>What replaced ML.GENERATE_EMBEDDING?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>500 pages; 130 pages.</li><li>The Document AI Layout Parser; a processor named <code>bq-created-layout-parser</code>.</li><li>ai_parse_document, ai_extract, ai_classify, ai_decide.</li><li><code>raw-docai</code>.</li><li>AI.GENERATE_EMBEDDING (and the scalar AI.EMBED).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Cloud object storage, managed vs external locations</td><td>Both</td><td>Topic 3</td></tr>
+<tr><td>Auto Loader, ingestion of files</td><td>Databricks</td><td>Topic 7</td></tr>
+<tr><td>Search optimization, search index tuning</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>AI Search, RAG, Agent search, agents over documents</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Model Serving endpoints behind ai_query; BigQuery remote models</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Masks, policy tags, VPC-SC</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Conversational analytics over ObjectRef data</td><td>Google Cloud</td><td>Topic 18</td></tr>
+<tr><td>AI Functions cost monitoring</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td>ai_transcribe and audio pipelines; Speech-to-Text, Vision API task functions in BigQuery</td><td>Both</td><td><b>Only summarized here.</b> Proposed: an addendum to this topic.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t19-1"><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions">Databricks: AI Functions</a> (Dec 22, 2026)</li>
+<li id="t19-2"><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document">Databricks: ai_parse_document</a> (Dec 23, 2026)</li>
+<li id="t19-3"><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_extract">Databricks: ai_extract</a> (Dec 2, 2026)</li>
+<li id="t19-4"><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify">Databricks: ai_classify</a> (Dec 2, 2026)</li>
+<li id="t19-5"><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_transcribe">Databricks: ai_transcribe</a> (Dec 23, 2026)</li>
+<li id="t19-6"><a href="https://docs.databricks.com/aws/en/volumes/">Databricks: Volumes</a> (Dec 23, 2026)</li>
+<li id="t19-7"><a href="https://docs.databricks.com/aws/en/optimizations/search-optimization">Databricks: Search optimization</a> (Dec 16, 2026)</li>
+<li id="t19-8"><a href="https://docs.databricks.com/aws/en/ai-search/ai-search">Databricks: AI Search</a> (Dec 22, 2026)</li>
+<li id="t19-9"><a href="https://www.databricks.com/product/pricing/ai-functions">Databricks: AI Functions pricing</a> (checked 2026-12-23)</li>
+<li id="t19-10"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li>
+<li id="t19-11"><a href="https://docs.cloud.google.com/bigquery/docs/generative-ai-overview">Google Cloud: Generative AI overview (BigQuery)</a></li>
+<li id="t19-12"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-parse-document">Google Cloud: AI.PARSE_DOCUMENT</a> (Dec 10, 2026)</li>
+<li id="t19-13"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-chunk-document">Google Cloud: AI.CHUNK_DOCUMENT</a> (Dec 10, 2026)</li>
+<li id="t19-14"><a href="https://docs.cloud.google.com/bigquery/docs/work-with-objectref">Google Cloud: Work with ObjectRef values</a> (Dec 10, 2026)</li>
+<li id="t19-15"><a href="https://docs.cloud.google.com/bigquery/docs/object-table-introduction">Google Cloud: Introduction to object tables</a> (Dec 17, 2026)</li>
+<li id="t19-16"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-embed">Google Cloud: AI.EMBED</a> (Dec 10, 2026)</li>
+<li id="t19-17"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-generate-embedding">Google Cloud: AI.GENERATE_EMBEDDING</a> (Dec 23, 2026)</li>
+<li id="t19-18"><a href="https://docs.cloud.google.com/bigquery/docs/autonomous-embedding-generation">Google Cloud: Autonomous embedding generation</a> (Dec 21, 2026)</li>
+<li id="t19-19"><a href="https://docs.cloud.google.com/bigquery/docs/search-intro">Google Cloud: Search indexes</a> (Dec 10, 2026)</li>
+<li id="t19-20"><a href="https://docs.cloud.google.com/bigquery/docs/vector-index">Google Cloud: Vector indexes</a> (Dec 10, 2026)</li>
+<li id="t19-21"><a href="https://docs.cloud.google.com/bigquery/docs/vector-search-intro">Google Cloud: Vector search introduction</a> (Dec 17, 2026)</li>
+<li id="t19-22"><a href="https://docs.cloud.google.com/bigquery/docs/ai-index-overview">Google Cloud: AI indexes</a> (Dec 15, 2026)</li>
+<li id="t19-23"><a href="https://docs.cloud.google.com/document-ai/docs/overview">Google Cloud: Document AI overview</a> (Dec 10, 2026)</li>
+<li id="t19-24"><a href="https://docs.cloud.google.com/document-ai/docs/layout-parse-chunk">Google Cloud: Document AI Layout Parser</a> (Dec 10, 2026)</li>
+<li id="t19-25"><a href="https://cloud.google.com/products/document-ai/pricing">Google Cloud: Document AI pricing</a> (checked 2026-12-23)</li>
+<li id="t19-26"><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">Google Cloud: BigQuery release notes</a> (entries to Dec 17, 2026)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Function names and versions changed in late 2026 (AI.GENERATE_EMBEDDING, ai_extract 2.1, async API), so this page uses current docs only.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios A and B are <i>made up for illustration</i>; Scenario C cites pricing pages.
+<b>Confidence: medium-high.</b> Function syntax and statuses come from reference pages checked today. The exact GA date of AI.PARSE_DOCUMENT was not confirmed, and Databricks parse prices are vendor-labelled directional.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Both platforms now process files in SQL next to tables: volumes + AI Functions vs Cloud Storage + object tables/ObjectRef + AI.* functions.</li>
+<li>Parse once, store the parsed output, extract many times.</li>
+<li>Pin function versions and models; output formats change.</li>
+<li>Price shape differs: Databricks parse cost varies with document complexity; Layout Parser is a flat per-page price; direct Gemini calls are token-priced.</li>
+<li>Govern derived data as strictly as the files themselves.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/large-language-models/ai-functions">AI Functions</a> · <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document">ai_parse_document</a> · <a href="https://docs.databricks.com/aws/en/volumes/">Volumes</a> · <a href="https://docs.databricks.com/aws/en/ai-search/ai-search">AI Search</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/generative-ai-overview">BigQuery generative AI</a> · <a href="https://docs.cloud.google.com/bigquery/docs/work-with-objectref">ObjectRef</a> · <a href="https://docs.cloud.google.com/document-ai/docs/layout-parse-chunk">Layout Parser</a> · <a href="https://docs.cloud.google.com/bigquery/docs/vector-search-intro">Vector search</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
