@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 7 — Data ingestion</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 7</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 7 of 27 — Data ingestion</h1>
+<p>Getting data in: files (Auto Loader, COPY INTO vs load jobs, Storage Transfer Service), SaaS and databases (Lakeflow Connect vs Datastream and BigQuery Data Transfer Service), events (Zerobus Ingest, Kafka readers vs Pub/Sub, Managed Service for Apache Kafka, Storage Write API), and query-in-place (Lakehouse Federation vs BigQuery external data). Plus the pain: schema drift, small files, CDC lag, duplicates, quotas and cost.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Every analytics or AI project starts by copying data from somewhere else. Most data incidents start here too: a source adds a column, a CDC stream falls behind,
+a retry writes duplicates, or ten million tiny files make every query slow. Picking the right ingestion tool for each source shape saves months of custom code.</p>
+<div class="callout info"><b class="t">Mental model: four source shapes</b><ul>
+<li><b>Files in object storage</b> → Databricks <b>Auto Loader</b> or <b>COPY INTO</b>; Google <b>BigQuery load jobs</b> / <b>Data Transfer Service</b>, with <b>Storage Transfer Service</b> to move files between clouds first.</li>
+<li><b>SaaS apps and databases</b> → Databricks <b>Lakeflow Connect</b> managed connectors (SaaS APIs, database CDC); Google <b>Datastream</b> (database CDC, some SaaS) and <b>BigQuery Data Transfer Service</b> (scheduled SaaS and Google-app loads).</li>
+<li><b>Events</b> → Databricks <b>Zerobus Ingest</b> (push straight into a table) or Structured Streaming from <b>Kafka/Kinesis</b>; Google <b>Pub/Sub</b> (with BigQuery and Cloud Storage subscriptions), <b>Managed Service for Apache Kafka</b>, or the <b>Storage Write API</b>.</li>
+<li><b>Leave it where it is</b> → Databricks <b>Lakehouse Federation</b>; BigQuery <b>external tables, BigLake tables and federated queries</b>.</li></ul>
+CDC (change data capture) means reading a database&#39;s change log so you copy only inserts, updates and deletes instead of whole tables.</div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: files with Auto Loader and COPY INTO <a class="cite" href="sources.html#t07-1">[1]</a><a class="cite" href="sources.html#t07-4">[4]</a></h3>
+<ul>
+<li><b>Auto Loader</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t07-1">[1]</a> is a Structured Streaming source called <code>cloudFiles</code>. Point it at a path in S3, ADLS, GCS or a Unity Catalog volume; it picks up only new files (JSON, CSV, XML, Parquet, Avro, ORC, text, binary). Discovered files are recorded in RocksDB in the checkpoint, which gives <b>exactly-once</b> processing into Delta and restart from where it stopped. Databricks recommends running it inside <b>Lakeflow pipelines</b> (formerly Delta Live Tables), which manage schema and checkpoint locations for you.</li>
+<li><b>COPY INTO</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t07-4">[4]</a> is a SQL command that loads files into a Delta table. It is <b>idempotent</b>: files already loaded are skipped on re-run. Good for simple scheduled SQL loads; Databricks recommends streaming tables for more scalable file ingestion.</li>
+</ul>
+<h3>Intermediate: Auto Loader detection modes and schema evolution <a class="cite" href="sources.html#t07-2">[2]</a><a class="cite" href="sources.html#t07-3">[3]</a></h3>
+<ul>
+<li><b>Directory listing</b> (default): lists the folder to find new files. No extra permissions; fine for small folders; detects lexically ordered file names to cut list calls.</li>
+<li><b>File notification</b> (recommended for most workloads): uses cloud notification and queue services. With <b>file events</b> enabled on the Unity Catalog external location (Databricks Runtime 14.3 LTS and above), no extra permissions are needed and it scales much better. You can switch modes across restarts and keep exactly-once.</li>
+<li><b>Schema inference:</b> set <code>cloudFiles.schemaLocation</code>. Auto Loader samples the first 50 GB or 1,000 files; JSON, CSV and XML columns are inferred as strings unless <code>cloudFiles.inferColumnTypes</code> is true; <code>schemaHints</code> override types.</li>
+<li><b>Schema evolution</b> (<code>cloudFiles.schemaEvolutionMode</code>): <code>addNewColumns</code> (default: stream stops with <code>UnknownFieldException</code>, schema is updated, restart continues; run under Lakeflow Jobs with retries), <code>addNewColumnsWithTypeWidening</code> (also widens int → long; type widening is <span class="badge b-beta">Public Preview</span> in Databricks Runtime 16.4+), <code>rescue</code> (never evolves; unknown data goes to the rescued column), <code>failOnNewColumns</code>, <code>none</code>.</li>
+<li><b>Rescued data column</b> <code>_rescued_data</code>: a JSON string holding values that did not fit the schema (wrong type, new column in rescue mode), so you never silently lose data.</li>
+<li>Auto Loader does <b>not</b> guarantee file order; design for out-of-order arrival.</li>
+</ul>
+<h3>Intermediate: Lakeflow Connect managed connectors <a class="cite" href="sources.html#t07-5">[5]</a><a class="cite" href="sources.html#t07-10">[10]</a><a class="cite" href="sources.html#t07-11">[11]</a><a class="cite" href="sources.html#t07-12">[12]</a></h3>
+<ul>
+<li>Connector families: <b>SaaS</b> (Salesforce, Workday, ServiceNow, HubSpot, Jira and more), <b>database CDC</b> (SQL Server, Oracle, MySQL, PostgreSQL), <b>query-based</b> (no CDC needed), <b>file sources</b> (Google Drive, SharePoint), <b>streaming</b> (Kafka, RabbitMQ) and community/custom connectors. Statuses differ per connector.</li>
+<li><b>Components:</b> a Unity Catalog <b>connection</b> (stores credentials, can reference a Unity Catalog secret), an <b>ingestion pipeline</b> on serverless Lakeflow pipelines, and destination <b>streaming tables</b>. Each schedule becomes a Lakeflow Job. Deploy with Declarative Automation Bundles.</li>
+<li><b>Incremental:</b> the first run snapshots selected tables; later runs read only changes using the source&#39;s mechanism (CDC or change tracking for databases, a cursor column for Salesforce). Some tables cannot be incremental yet.</li>
+<li><b>Networking:</b> SaaS connectors call the source API from serverless compute (add domains to the serverless egress allow-list if restricted); database connectors use Private Link, peered VPCs or Direct Connect/Interconnect for on-premises.</li>
+</ul>
+<h3>Advanced: database CDC architecture — gateway vs integrated <a class="cite" href="sources.html#t07-6">[6]</a><a class="cite" href="sources.html#t07-7">[7]</a><a class="cite" href="sources.html#t07-8">[8]</a><a class="cite" href="sources.html#t07-9">[9]</a><a class="cite" href="sources.html#t07-18">[18]</a></h3>
+<ul>
+<li><b>Gateway-based</b>: an <b>ingestion gateway</b> runs as a continuous job, reads the change log into <b>staging storage</b> (a Unity Catalog volume), and a separate <b>ingestion pipeline</b> applies changes to streaming tables. The gateway may run on classic compute in your account.</li>
+<li><b>Integrated CDC pipeline</b>: one pipeline both extracts and applies changes, with no separate gateway. The <b>Oracle integrated CDC connector</b> became <span class="badge b-ok">GA</span> on December 22, 2026; it reads with LogMiner, supports SCD type 2, column selection, type widening, auto full refresh and up to 250 tables per pipeline <a class="cite" href="sources.html#t07-6">[6]</a><a class="cite" href="sources.html#t07-18">[18]</a>. For <b>MySQL</b> new customers use integrated CDC; the gateway architecture is <span class="badge b-beta">Public Preview</span> and closed to new customers <a class="cite" href="sources.html#t07-7">[7]</a>. <b>PostgreSQL</b> is <span class="badge b-beta">Public Preview</span> (request access) <a class="cite" href="sources.html#t07-8">[8]</a>.</li>
+<li><b>SQL Server</b> <a class="cite" href="sources.html#t07-9">[9]</a>: supports change tracking (lightweight, needs a primary key; preferred) and CDC (captures every operation, more source load). If both are on, the connector uses change tracking.</li>
+<li><b>Source prep is on you:</b> Oracle needs archive log mode and supplemental logging; PostgreSQL needs logical replication; MySQL needs binlog settings. Log retention must outlast any pipeline outage.</li>
+</ul>
+<h3>Advanced: events — Zerobus Ingest and Kafka <a class="cite" href="sources.html#t07-13">[13]</a><a class="cite" href="sources.html#t07-14">[14]</a><a class="cite" href="sources.html#t07-15">[15]</a><a class="cite" href="sources.html#t07-16">[16]</a></h3>
+<ul>
+<li><b>Zerobus Ingest</b> <a class="cite" href="sources.html#t07-13">[13]</a>: a serverless, push-based API that writes records straight into a Unity Catalog Delta table, with no message bus. Create the table, then push. Records are validated against the table schema and land within seconds. Interfaces: gRPC SDKs (Python, Java, Rust, Go, TypeScript; C++ and C#/.NET in Beta), REST, OpenTelemetry (OTLP), <b>MQTT v5</b> endpoint <span class="badge b-ok">GA</span> (December 7, 2026) <a class="cite" href="sources.html#t07-14">[14]</a> and <b>Kafka-compatible producer API</b> <span class="badge b-ok">GA</span> (December 3, 2026) <a class="cite" href="sources.html#t07-15">[15]</a>. <b>Persistent streams</b> for exactly-once and resume are <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t07-18">[18]</a>.</li>
+<li>Kafka-compatible API details: the topic name is the three-level table name; only the record value (UTF-8 JSON) is stored; keys, headers and partitions are ignored; producer-only (no consumer or transactions); OAuth via SASL/OAUTHBEARER; use <code>acks</code> ≠ 0 to get confirmation <a class="cite" href="sources.html#t07-15">[15]</a>.</li>
+<li><b>Structured Streaming from Kafka</b> <a class="cite" href="sources.html#t07-16">[16]</a>: <code>spark.readStream.format("kafka")</code> or SQL <code>read_kafka()</code> in streaming tables; use <code>Trigger.AvailableNow</code> for incremental batch. A similar Kinesis source exists (see the current Kinesis doc). Use this when Kafka already feeds other consumers; use managed streaming connectors to replicate it with less code.</li>
+</ul>
+<h3>Advanced: query in place with Lakehouse Federation <a class="cite" href="sources.html#t07-17">[17]</a></h3>
+<p><b>Query federation</b> pushes SQL down to external databases over JDBC through a Unity Catalog <b>foreign catalog</b> (read-only; for ad hoc, BI, proof of concept). <b>Catalog federation</b> reads tables of external catalogs (Hive Metastore, AWS Glue, Snowflake) directly from object storage on Databricks compute; cheaper and faster, and a path to incremental migration. When a source supports both federation and Lakeflow Connect, use federation to explore and Connect for regular, high-volume use.</p>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: files into BigQuery <a class="cite" href="sources.html#t07-31">[31]</a><a class="cite" href="sources.html#t07-29">[29]</a></h3>
+<ul>
+<li><b>Load jobs</b>: load Avro, CSV, JSON, ORC or Parquet from Cloud Storage or local files with <code>bq load</code>, the API, or the <code>LOAD DATA</code> SQL statement. Batch loads are <b>free</b> on the shared slot pool (no throughput guarantee) <a class="cite" href="sources.html#t07-33">[33]</a>; you pay for storage. Watch the daily load-job limits.</li>
+<li><b>Storage Transfer Service</b> <a class="cite" href="sources.html#t07-29">[29]</a>: managed bulk copy into Cloud Storage from S3, Azure Blob, HDFS, on-premises (with agents) or URLs; optimized for more than 1 TiB. Typically step one before loading.</li>
+</ul>
+<h3>Intermediate: BigQuery Data Transfer Service <a class="cite" href="sources.html#t07-28">[28]</a></h3>
+<p><b>BigQuery Data Transfer Service (DTS)</b> runs scheduled, managed loads into BigQuery, with backfills. Sources include Cloud Storage, S3, Azure Blob; Redshift, Teradata, Snowflake, Oracle, MySQL, PostgreSQL, Hive Metastore, SQL Server <span class="badge b-beta">Preview</span>; Google apps (Google Ads, GA4, Campaign Manager, YouTube, Google Play and more); Salesforce, Salesforce Marketing Cloud, ServiceNow, Facebook Ads; and <span class="badge b-beta">Preview</span> HubSpot, Klaviyo, Mailchimp, PayPal, Shopify, Stripe. It is scheduled batch, not CDC. The Data Delivery SLO does not apply to third-party sources. Transfers run in the destination dataset&#39;s location.</p>
+<h3>Intermediate: Datastream (CDC) <a class="cite" href="sources.html#t07-25">[25]</a><a class="cite" href="sources.html#t07-26">[26]</a></h3>
+<ul>
+<li><b>Datastream</b> <span class="badge b-lvl">no release label</span> is serverless CDC and replication. Sources: MySQL, Oracle, PostgreSQL, AlloyDB, SQL Server, MongoDB, Spanner, and Salesforce; <span class="badge b-beta">Preview</span> Salesforce Marketing Cloud, Microsoft Dataverse, ServiceNow and Workday. Destinations: <b>BigQuery</b> (near real-time tables) and <b>Cloud Storage</b> (change-event files); Dataflow templates carry it on to Cloud SQL or Spanner.</li>
+<li>Building blocks: <b>private connectivity configuration</b> (VPC peering), <b>connection profiles</b> (source and destination), and <b>streams</b> (backfill + ongoing CDC). It handles some schema changes and reports status.</li>
+</ul>
+<h3>Advanced: events — Pub/Sub, Managed Kafka, Storage Write API <a class="cite" href="sources.html#t07-20">[20]</a><a class="cite" href="sources.html#t07-21">[21]</a><a class="cite" href="sources.html#t07-22">[22]</a><a class="cite" href="sources.html#t07-24">[24]</a><a class="cite" href="sources.html#t07-30">[30]</a></h3>
+<ul>
+<li><b>Pub/Sub</b> <a class="cite" href="sources.html#t07-20">[20]</a>: global, serverless messaging (typical latency ~100 ms). Publishers send to a <b>topic</b>; each <b>subscription</b> gets a copy. Types: pull, push and <b>export subscriptions</b>.</li>
+<li><b>BigQuery subscriptions</b> <a class="cite" href="sources.html#t07-21">[21]</a> write messages straight to a BigQuery table using the Storage Write API, with no Dataflow job; optional Single Message Transforms for light changes; failures go to a dead-letter topic. They are <b>at-least-once</b>, so deduplicate downstream. <b>Cloud Storage subscriptions</b> write batches of messages as files to a bucket ($50/TiB) <a class="cite" href="sources.html#t07-23">[23]</a>.</li>
+<li><b>Exactly-once delivery</b> <a class="cite" href="sources.html#t07-22">[22]</a>: only for <b>pull</b> subscriptions (including StreamingPull), within a region; push and export subscriptions do not support it. Use client libraries with acknowledge-with-response.</li>
+<li><b>Managed Service for Apache Kafka</b> <a class="cite" href="sources.html#t07-24">[24]</a>: real Apache Kafka clusters sized by vCPU and memory, with automatic broker provisioning and rebalancing, tiered storage, access from many VPCs through Private Service Connect, and SASL or mTLS authentication. Choose it to keep Kafka clients and ecosystem.</li>
+<li><b>Storage Write API (gRPC)</b> <a class="cite" href="sources.html#t07-30">[30]</a>: direct streaming or batch writes. The <b>default stream</b> is at-least-once and immediately queryable; application-created streams give <b>exactly-once</b> via offsets (committed type) or atomic batch commit (pending type). Google recommends gRPC over the REST variant (the legacy streaming inserts, now labelled "Storage Write API (REST)").</li>
+</ul>
+<h3>Advanced: query in place <a class="cite" href="sources.html#t07-32">[32]</a></h3>
+<p>BigQuery <b>external tables</b> (metadata in BigQuery, data in Cloud Storage, Drive or Bigtable), <b>BigLake tables</b> (access delegation through a connection&#39;s service account, enabling row- and column-level security), <b>object tables</b> (unstructured files), and <b>federated queries</b> (<code>EXTERNAL_QUERY</code> to Cloud SQL, Spanner, AlloyDB). BigQuery Omni extends this to S3 and Azure Blob.</p>
+<h3>No-code: Cloud Data Fusion <a class="cite" href="sources.html#t07-34">[34]</a></h3>
+<p><b>Cloud Data Fusion</b> <span class="badge b-lvl">no release label</span>: visual pipelines on open-source CDAP with many source plugins (databases, SaaS, files); batch and real-time; runs in a tenant project with Developer, Basic or Enterprise instances. Useful when a team wants drag-and-drop connectors; Datastream and DTS are simpler for their supported sources.</p>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> (Topic 6) writes Auto Loader and Lakeflow pipeline code in the Lakeflow Pipelines Editor, and diagnoses failed streams such as <code>UnknownFieldException</code>.</li>
+<li>The <b>data ingestion UI</b> walks through Lakeflow Connect set-up; Lakeflow Designer prepares the landed data visually.</li>
+<li>Zerobus Ingest accepts OpenTelemetry, so agent traces and logs can land in Delta tables for observability <a class="cite" href="sources.html#t07-13">[13]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>The <b>Data Engineering Agent</b> writes Dataform SQLX for loading and transforming landed data; it does not configure Datastream or DTS for you.</li>
+<li>Gemini in BigQuery helps write <code>LOAD DATA</code> and external-table SQL; data preparation suggests cleaning steps.</li>
+<li>Data Agent Kit and MCP servers let coding agents inspect tables and jobs.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail on ingestion</b><p>Agents happily generate a one-off load of the <i>current</i> schema but rarely add schema evolution, rescued-data handling, deduplication keys or checkpoint locations. They also suggest full-table copies where CDC is cheaper. Review generated ingestion code for: idempotency, evolution mode, dedup key, partitioning/clustering, and who it runs as.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: every ingestion path lands in Unity Catalog Delta tables</div><pre class="mermaid">flowchart LR
+  F[&quot;Files in S3, ADLS, GCS, volumes&quot;] --&gt; AL[&quot;Auto Loader&lt;br/&gt;file events or listing&quot;]
+  F --&gt; CI[&quot;COPY INTO&quot;]
+  SAAS[&quot;Salesforce, Workday, ServiceNow&quot;] --&gt; LC[&quot;Lakeflow Connect&lt;br/&gt;SaaS connector&quot;]
+  DB[&quot;Oracle, SQL Server, MySQL, Postgres&quot;] --&gt; GW[&quot;Integrated CDC pipeline&lt;br/&gt;or gateway + staging&quot;]
+  EV[&quot;Devices, apps, MQTT, Kafka producers&quot;] --&gt; ZB[&quot;Zerobus Ingest&quot;]
+  K[&quot;Kafka or Kinesis&quot;] --&gt; SS[&quot;Structured Streaming&quot;]
+  AL --&gt; ST[(&quot;Streaming tables / Delta&lt;br/&gt;Unity Catalog&quot;)]
+  CI --&gt; ST
+  LC --&gt; ST
+  GW --&gt; ST
+  ZB --&gt; ST
+  SS --&gt; ST
+  EXT[&quot;External databases and catalogs&quot;] -. &quot;Lakehouse Federation&lt;br/&gt;read-only&quot; .-&gt; UC[&quot;Unity Catalog foreign catalog&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  F[&quot;Files in S3, ADLS, GCS, volumes&quot;] --&gt; AL[&quot;Auto Loader&lt;br/&gt;file events or listing&quot;]
+  F --&gt; CI[&quot;COPY INTO&quot;]
+  SAAS[&quot;Salesforce, Workday, ServiceNow&quot;] --&gt; LC[&quot;Lakeflow Connect&lt;br/&gt;SaaS connector&quot;]
+  DB[&quot;Oracle, SQL Server, MySQL, Postgres&quot;] --&gt; GW[&quot;Integrated CDC pipeline&lt;br/&gt;or gateway + staging&quot;]
+  EV[&quot;Devices, apps, MQTT, Kafka producers&quot;] --&gt; ZB[&quot;Zerobus Ingest&quot;]
+  K[&quot;Kafka or Kinesis&quot;] --&gt; SS[&quot;Structured Streaming&quot;]
+  AL --&gt; ST[(&quot;Streaming tables / Delta&lt;br/&gt;Unity Catalog&quot;)]
+  CI --&gt; ST
+  LC --&gt; ST
+  GW --&gt; ST
+  ZB --&gt; ST
+  SS --&gt; ST
+  EXT[&quot;External databases and catalogs&quot;] -. &quot;Lakehouse Federation&lt;br/&gt;read-only&quot; .-&gt; UC[&quot;Unity Catalog foreign catalog&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: a specialised service per source shape, all landing in BigQuery or Cloud Storage</div><pre class="mermaid">flowchart LR
+  O[&quot;Files on S3, Azure, on-prem&quot;] --&gt; STS[&quot;Storage Transfer Service&quot;] --&gt; GCS[&quot;Cloud Storage&quot;]
+  GCS --&gt; LJ[&quot;Load jobs / LOAD DATA&quot;]
+  GCS --&gt; DTS[&quot;BigQuery Data Transfer Service&quot;]
+  SAAS[&quot;SaaS and Google apps&quot;] --&gt; DTS
+  DB[&quot;MySQL, Oracle, Postgres, SQL Server&quot;] --&gt; DS[&quot;Datastream CDC&quot;]
+  APP[&quot;Apps and devices&quot;] --&gt; PS[&quot;Pub/Sub topic&quot;]
+  PS --&gt; BQS[&quot;BigQuery subscription&quot;]
+  PS --&gt; CSS[&quot;Cloud Storage subscription&quot;] --&gt; GCS
+  KC[&quot;Kafka clients&quot;] --&gt; MK[&quot;Managed Service for Apache Kafka&quot;]
+  APP --&gt; WAPI[&quot;Storage Write API&quot;]
+  LJ --&gt; BQ[(&quot;BigQuery&quot;)]
+  DTS --&gt; BQ
+  DS --&gt; BQ
+  BQS --&gt; BQ
+  WAPI --&gt; BQ
+  MK -- &quot;Dataflow or connectors&quot; --&gt; BQ</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  O[&quot;Files on S3, Azure, on-prem&quot;] --&gt; STS[&quot;Storage Transfer Service&quot;] --&gt; GCS[&quot;Cloud Storage&quot;]
+  GCS --&gt; LJ[&quot;Load jobs / LOAD DATA&quot;]
+  GCS --&gt; DTS[&quot;BigQuery Data Transfer Service&quot;]
+  SAAS[&quot;SaaS and Google apps&quot;] --&gt; DTS
+  DB[&quot;MySQL, Oracle, Postgres, SQL Server&quot;] --&gt; DS[&quot;Datastream CDC&quot;]
+  APP[&quot;Apps and devices&quot;] --&gt; PS[&quot;Pub/Sub topic&quot;]
+  PS --&gt; BQS[&quot;BigQuery subscription&quot;]
+  PS --&gt; CSS[&quot;Cloud Storage subscription&quot;] --&gt; GCS
+  KC[&quot;Kafka clients&quot;] --&gt; MK[&quot;Managed Service for Apache Kafka&quot;]
+  APP --&gt; WAPI[&quot;Storage Write API&quot;]
+  LJ --&gt; BQ[(&quot;BigQuery&quot;)]
+  DTS --&gt; BQ
+  DS --&gt; BQ
+  BQS --&gt; BQ
+  WAPI --&gt; BQ
+  MK -- &quot;Dataflow or connectors&quot; --&gt; BQ</pre></details></div><div class="diagram"><div class="cap">Comparison: the same five source shapes on each platform</div><pre class="mermaid">flowchart TB
+  A[&quot;Files&quot;] --&gt; A1[&quot;Auto Loader, COPY INTO&quot;]
+  A --&gt; A2[&quot;Load jobs, DTS, Storage Transfer&quot;]
+  B[&quot;Database CDC&quot;] --&gt; B1[&quot;Lakeflow Connect database connectors&quot;]
+  B --&gt; B2[&quot;Datastream&quot;]
+  C[&quot;SaaS&quot;] --&gt; C1[&quot;Lakeflow Connect SaaS connectors&quot;]
+  C --&gt; C2[&quot;DTS, Datastream SaaS sources&quot;]
+  D[&quot;Events&quot;] --&gt; D1[&quot;Zerobus Ingest, Kafka readers&quot;]
+  D --&gt; D2[&quot;Pub/Sub subscriptions, Managed Kafka, Storage Write API&quot;]
+  E[&quot;Query in place&quot;] --&gt; E1[&quot;Lakehouse Federation&quot;]
+  E --&gt; E2[&quot;External, BigLake tables, federated queries&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  A[&quot;Files&quot;] --&gt; A1[&quot;Auto Loader, COPY INTO&quot;]
+  A --&gt; A2[&quot;Load jobs, DTS, Storage Transfer&quot;]
+  B[&quot;Database CDC&quot;] --&gt; B1[&quot;Lakeflow Connect database connectors&quot;]
+  B --&gt; B2[&quot;Datastream&quot;]
+  C[&quot;SaaS&quot;] --&gt; C1[&quot;Lakeflow Connect SaaS connectors&quot;]
+  C --&gt; C2[&quot;DTS, Datastream SaaS sources&quot;]
+  D[&quot;Events&quot;] --&gt; D1[&quot;Zerobus Ingest, Kafka readers&quot;]
+  D --&gt; D2[&quot;Pub/Sub subscriptions, Managed Kafka, Storage Write API&quot;]
+  E[&quot;Query in place&quot;] --&gt; E1[&quot;Lakehouse Federation&quot;]
+  E --&gt; E2[&quot;External, BigLake tables, federated queries&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: Oracle ERP to the lakehouse in near real time <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> 180 Oracle tables, 300 GB of changes per month, finance wants data within 15 minutes and full history of changes.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Oracle integrated CDC connector <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t07-6">[6]</a>: enable archive log mode and supplemental logging; one pipeline (≤250 tables) with SCD type 2 for history; schedule every 10 minutes.</li>
+<li>Network via Private Link; credentials in a Unity Catalog connection backed by a secret.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Datastream Oracle source to BigQuery <a class="cite" href="sources.html#t07-25">[25]</a>; private connectivity configuration over Interconnect; BigQuery tables kept current by Datastream.</li>
+<li>For history, also write to Cloud Storage and build SCD2 in Dataform.</li></ul></div></div>
+<h3>Scenario B: 2 million IoT devices over MQTT <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Zerobus Ingest MQTT v5 endpoint <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t07-14">[14]</a>: devices publish JSON to <code>catalog.schema.table</code> on port 8883 with a table-scoped OAuth token; no broker to run.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Pub/Sub has no MQTT endpoint in the pages checked; run an MQTT broker (partner or self-managed) that forwards to Pub/Sub, then a BigQuery subscription with a dedup step downstream <a class="cite" href="sources.html#t07-21">[21]</a>.</li></ul></div></div>
+<h3>Scenario C: petabyte-scale push ingestion <span class="badge b-ok">from a published source</span></h3>
+<p>Databricks reports Zerobus Ingest loading over 1 trillion records into a single table in under 24 hours (vendor claim, cited in the Zerobus overview and the "Ingesting the Milky Way" blog post) <a class="cite" href="sources.html#t07-13">[13]</a>.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Schema drift</b>: new, renamed or retyped columns.</td><td>Auto Loader <code>UnknownFieldException</code>; non-null <code>_rescued_data</code>; Pub/Sub messages failing schema to dead-letter; Datastream schema errors.</td><td>Choose an evolution mode deliberately; auto-restart with Lakeflow Jobs; alert on rescued data; connector auto full refresh for unsupported changes; schema-versioned topics.</td></tr>
+<tr><td>2</td><td><b>Small files</b> (millions of KB-sized files).</td><td>Slow listing; many files per table in <code>DESCRIBE DETAIL</code>; high storage API costs.</td><td>File events instead of listing; predictive optimization / auto compaction; batch producers; Cloud Storage subscriptions with max bytes/duration settings.</td></tr>
+<tr><td>3</td><td><b>CDC lag</b>.</td><td>Connector snapshot/CDC status pages; Datastream stream freshness metrics.</td><td>Size the source log retention; avoid giant transactions; split hot tables into their own pipeline; check network bandwidth.</td></tr>
+<tr><td>4</td><td><b>Duplicates</b> from at-least-once delivery and retries.</td><td>Count of rows per business key &gt; 1; replayed message IDs.</td><td>Dedup on a key (AUTO CDC, <code>MERGE</code>, <code>QUALIFY ROW_NUMBER()</code>); Pub/Sub exactly-once on pull; Storage Write API committed streams with offsets; Zerobus persistent streams (Beta).</td></tr>
+<tr><td>5</td><td><b>Connector and API quotas</b> (Salesforce API limits, DTS limits, load-job limits).</td><td>Throttling errors; failed or delayed runs.</td><td>Lower frequency; incremental cursors; select only needed tables/columns; spread schedules.</td></tr>
+<tr><td>6</td><td><b>Cost of CDC</b> creeping up.</td><td><code>system.billing.usage</code> for pipeline DBUs; Datastream GiB processed in billing export.</td><td>Ingest only needed tables and columns; schedule instead of continuous where latency allows; use free tiers (100 DBU/day managed connectors; Datastream backfill free tier).</td></tr>
+<tr><td>7</td><td><b>Source database load</b> from snapshots and CDC.</td><td>DBA alerts on log volume and read I/O.</td><td>Use SQL Server change tracking where possible; read from replicas where supported; snapshot off-peak.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Ingest JSON files with schema evolution on both platforms, then stream events. Small data; costs are cents.</p>
+<h3>Databricks</h3>
+<p><b>Setup:</b> serverless notebook; a catalog where you can create a schema and volume (here <code>dev</code>).</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> dev.t07;
+<span class="k">CREATE</span> VOLUME <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> dev.t07.landing;</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code>base = <span class="s">&quot;/Volumes/dev/t07/landing&quot;</span>
+dbutils.fs.put(f<span class="s">&quot;{base}/orders/f1.json&quot;</span>, <span class="s">&#x27;{&quot;order_id&quot;: 1, &quot;amount&quot;: 10.5}&#x27;</span>, <span class="k">True</span>)
+dbutils.fs.put(f<span class="s">&quot;{base}/orders/f2.json&quot;</span>, <span class="s">&#x27;{&quot;order_id&quot;: 2, &quot;amount&quot;: 7.0}&#x27;</span>, <span class="k">True</span>)
+
+<span class="k">def</span> run():
+    (spark.readStream.format(<span class="s">&quot;cloudFiles&quot;</span>)
+        .option(<span class="s">&quot;cloudFiles.format&quot;</span>, <span class="s">&quot;json&quot;</span>)
+        .option(<span class="s">&quot;cloudFiles.schemaLocation&quot;</span>, f<span class="s">&quot;{base}/_schema&quot;</span>)
+        .option(<span class="s">&quot;cloudFiles.inferColumnTypes&quot;</span>, <span class="s">&quot;true&quot;</span>)
+        .load(f<span class="s">&quot;{base}/orders&quot;</span>)
+     .writeStream
+        .option(<span class="s">&quot;checkpointLocation&quot;</span>, f<span class="s">&quot;{base}/_checkpoint&quot;</span>)
+        .option(<span class="s">&quot;mergeSchema&quot;</span>, <span class="s">&quot;true&quot;</span>)
+        .trigger(availableNow=<span class="k">True</span>)
+        .toTable(<span class="s">&quot;dev.t07.orders&quot;</span>)
+     .awaitTermination())
+
+run()
+display(spark.table(<span class="s">&quot;dev.t07.orders&quot;</span>))          <span class="c"># 2 rows, plus _rescued_data</span>
+
+<span class="c"># Schema drift: a new column and a bad type</span>
+dbutils.fs.put(f<span class="s">&quot;{base}/orders/f3.json&quot;</span>, <span class="s">&#x27;{&quot;order_id&quot;: 3, &quot;amount&quot;: &quot;oops&quot;, &quot;channel&quot;: &quot;web&quot;}&#x27;</span>, <span class="k">True</span>)
+try:
+    run()                                         <span class="c"># first run stops: UnknownFieldException</span>
+except Exception <span class="k">as</span> e:
+    <span class="k">print</span>(type(e).__name__)
+run()                                             <span class="c"># restart picks up the new schema</span>
+display(spark.table(<span class="s">&quot;dev.t07.orders&quot;</span>))          <span class="c"># channel column added; &quot;oops&quot; in _rescued_data</span></code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- COPY INTO: idempotent, re-running loads nothing new</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> dev.t07.orders_copy;
+COPY <span class="k">INTO</span> dev.t07.orders_copy <span class="k">FROM</span> <span class="s">&#x27;/Volumes/dev/t07/landing/orders&#x27;</span>
+FILEFORMAT = JSON COPY_OPTIONS (<span class="s">&#x27;mergeSchema&#x27;</span> = <span class="s">&#x27;true&#x27;</span>);</code></pre></div>
+<p><b>Expected:</b> 3 rows in <code>orders</code>; row 3 has <code>channel = web</code>, <code>amount</code> null and the bad value in <code>_rescued_data</code>. The second <code>COPY INTO</code> run reports 0 rows loaded.
+<b>Optional (GA, needs a service principal):</b> push records with the Zerobus SDK into an existing table, per the Zerobus overview example.
+<b>Cleanup:</b> <code>DROP SCHEMA dev.t07 CASCADE;</code></p>
+<h3>Google Cloud</h3>
+<p><b>Setup:</b> project with billing, a bucket and the <code>bq</code> and <code>gcloud</code> CLIs.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="k">mk</span> <span class="n">--location</span>=US t07
+printf <span class="s">&#x27;{&quot;order_id&quot;:1,&quot;amount&quot;:10.5}\n{&quot;order_id&quot;:2,&quot;amount&quot;:7.0}\n&#x27;</span> &gt; f1.json
+<span class="k">gcloud</span> storage cp f1.json gs://&lt;BUCKET&gt;/t07/
+<span class="k">bq</span> load <span class="n">--source_format</span>=NEWLINE_DELIMITED_JSON <span class="n">--autodetect</span> t07.orders gs://&lt;BUCKET&gt;/t07/f1.json
+
+<span class="c"># Schema drift: allow new fields on append</span>
+printf <span class="s">&#x27;{&quot;order_id&quot;:3,&quot;amount&quot;:5.0,&quot;channel&quot;:&quot;web&quot;}\n&#x27;</span> &gt; f2.json
+<span class="k">gcloud</span> storage cp f2.json gs://&lt;BUCKET&gt;/t07/
+<span class="k">bq</span> load <span class="n">--source_format</span>=NEWLINE_DELIMITED_JSON <span class="n">--autodetect</span> \
+  <span class="n">--schema_update_option</span>=ALLOW_FIELD_ADDITION t07.orders gs://&lt;BUCKET&gt;/t07/f2.json
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&#x27;SELECT * FROM t07.orders ORDER BY order_id&#x27;</span> </code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Pub/Sub -&gt; BigQuery subscription (writes message data to a &quot;data&quot; column; verify flags against the current doc)</span>
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--table</span> t07.events data:STRING
+PROJECT_NUMBER=$(<span class="k">gcloud</span> <span class="k">projects</span> describe &lt;PROJECT_ID&gt; <span class="n">--format</span>=<span class="s">&#x27;value(projectNumber)&#x27;</span>)
+<span class="k">bq</span> add-iam-policy-binding <span class="n">--member</span>=<span class="s">&quot;serviceAccount:service-$PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com&quot;</span> \
+  <span class="n">--role</span>=roles/bigquery.dataEditor t07.events
+<span class="k">gcloud</span> pubsub topics <span class="k">create</span> t07-events
+<span class="k">gcloud</span> pubsub subscriptions <span class="k">create</span> t07-<span class="k">bq</span> <span class="n">--topic</span>=t07-events <span class="n">--bigquery-table</span>=&lt;PROJECT_ID&gt;:t07.events
+<span class="k">gcloud</span> pubsub topics publish t07-events <span class="n">--message</span>=<span class="s">&#x27;{&quot;order_id&quot;:4,&quot;amount&quot;:3.2}&#x27;</span>
+<span class="k">gcloud</span> pubsub topics publish t07-events <span class="n">--message</span>=<span class="s">&#x27;{&quot;order_id&quot;:4,&quot;amount&quot;:3.2}&#x27;</span>
+sleep 30; <span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&#x27;SELECT data, COUNT(*) n FROM t07.events GROUP BY data&#x27;</span> </code></pre></div>
+<p><b>Expected:</b> 3 rows in <code>orders</code> with a new <code>channel</code> column (null for older rows). The events table shows <code>n = 2</code>: two publishes are two messages, and BigQuery subscriptions are at-least-once anyway, so dedup downstream.
+<b>Cleanup:</b> <code>gcloud pubsub subscriptions delete t07-bq; gcloud pubsub topics delete t07-events; bq rm -r -f t07; gcloud storage rm -r gs://&lt;BUCKET&gt;/t07</code>.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Path</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Files</td><td>Auto Loader / COPY INTO: compute DBUs while running (serverless or classic)</td><td>Batch load jobs free on the shared slot pool; Storage Transfer Service per its pricing</td></tr>
+<tr><td>SaaS and database connectors</td><td>Lakeflow Connect: serverless DBUs; <b>100 free DBUs per day per workspace</b> for managed connectors; database gateways may add classic DBUs</td><td>Datastream CDC: tiered per GiB ($2.00/GiB for the first 2,500 GiB per month, falling to $0.80/GiB above 10,000 GiB); backfill first 500 GB/month free, then $0.40/GiB; 100 GiB/month free from AlloyDB and Spanner to BigQuery. DTS: per its pricing page</td></tr>
+<tr><td>Events</td><td>Zerobus Ingest: 0.143 DBU per GB (OTEL 0.222 DBU per GB); Kafka readers: compute DBUs</td><td>Pub/Sub: $40/TiB message delivery after 10 GiB free; BigQuery and Cloud Storage subscriptions $50/TiB; storage $0.27/GiB-month for retained messages. Storage Write API (gRPC): $0.025/GiB, first 2 TiB/month free</td></tr>
+<tr><td>Query in place</td><td>Lakehouse Federation: Databricks compute plus source load</td><td>External/federated queries: normal query pricing plus source costs</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: 1 TiB of events and 300 GiB of CDC per month (estimate, not a quote)</b><p><b>Assumptions:</b> list prices from the pricing pages checked on 2026-12-23; an assumed $0.35 per serverless DBU for Databricks (check your contract and region); no network egress; storage and downstream processing excluded.<br><b>Events, 1 TiB (1,024 GB):</b> Zerobus 1,024 × 0.143 ≈ 146 DBU × $0.35 ≈ <b>$51</b>. Pub/Sub publish (1 TiB × $40 ≈ $40) + BigQuery subscription (1 TiB × $50) ≈ <b>$90</b>. Writing directly with the Storage Write API (gRPC) instead: under the 2 TiB free tier ≈ <b>$0</b> (you run the producer).<br><b>CDC, 300 GiB of changes:</b> Datastream 300 × $2.00 ≈ <b>$600</b> plus BigQuery costs to apply changes. Lakeflow Connect: an assumed integrated pipeline running 10 minutes every 15 minutes at 8 DBU/hour ≈ 3,840 DBU/month, minus the 3,000 free DBUs (100/day) ≈ 840 DBU × $0.35 ≈ <b>$294</b>. Real cost depends heavily on pipeline sizing and change volume.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Incremental file ingestion</td><td>Auto Loader</td><td>DTS Cloud Storage transfers; load jobs triggered by events; Dataflow</td><td>No exact twin of rescued data and evolution modes; use <code>ALLOW_FIELD_ADDITION</code> and dead-letter patterns.</td></tr>
+<tr><td>Idempotent SQL file load</td><td>COPY INTO</td><td><code>LOAD DATA</code>; DTS</td><td><code>LOAD DATA</code> does not track already-loaded files by itself; DTS does for scheduled runs.</td></tr>
+<tr><td>Database CDC</td><td>Lakeflow Connect database connectors</td><td>Datastream</td><td>Different source prep and table-count limits; SCD2 is built in on Databricks, build it yourself on BigQuery.</td></tr>
+<tr><td>SaaS ingestion</td><td>Lakeflow Connect SaaS connectors</td><td>DTS; Datastream for Salesforce</td><td>Connector lists differ; check each source and its status.</td></tr>
+<tr><td>Push events</td><td>Zerobus Ingest</td><td>Storage Write API; Pub/Sub + BigQuery subscription</td><td>Zerobus has MQTT and Kafka-producer endpoints; Pub/Sub does not speak Kafka or MQTT.</td></tr>
+<tr><td>Kafka</td><td>Structured Streaming / streaming connectors</td><td>Managed Service for Apache Kafka + Dataflow or connectors</td><td>Offsets and checkpoints do not carry over; plan a cut-over point.</td></tr>
+<tr><td>Query in place</td><td>Lakehouse Federation</td><td>External / BigLake tables, <code>EXTERNAL_QUERY</code></td><td>Both are read-only for federated databases; pushdown coverage differs.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> replace Auto Loader with DTS or event-driven loads; plan dedup because BigQuery subscriptions are at-least-once.
+<b>Google Cloud → Databricks:</b> Datastream streams map to Lakeflow Connect pipelines (prepare source logs again); Pub/Sub topics can be read with a Pub/Sub source in Structured Streaming or replaced by Zerobus (verify current Pub/Sub connector support).</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is the difference between Auto Loader and COPY INTO?</summary><p>Both load files idempotently into Delta. Auto Loader is a streaming source with scalable file discovery, schema inference/evolution and rescued data, best for continuous or large volumes; COPY INTO is a simple SQL command for scheduled batch loads.</p></details><details class="qa"><summary>2. (Basic) What does a Pub/Sub BigQuery subscription do, and what delivery guarantee does it give?</summary><p>It writes messages straight to a BigQuery table using the Storage Write API with no Dataflow job. It is at-least-once; dedup downstream.</p></details><details class="qa"><summary>3. (Intermediate) Explain Auto Loader schema evolution modes and the rescued data column.</summary><p>addNewColumns (default; stop, update schema, restart), addNewColumnsWithTypeWidening, rescue, failOnNewColumns, none. <code>_rescued_data</code> stores values that do not fit the schema as JSON so nothing is lost.</p></details><details class="qa"><summary>4. (Intermediate) Gateway-based vs integrated CDC in Lakeflow Connect?</summary><p>Gateway: a continuous gateway job stages changes in a volume and a separate pipeline applies them. Integrated: one pipeline extracts and applies. Oracle integrated CDC went GA in December 2026; MySQL new customers use integrated.</p></details><details class="qa"><summary>5. (Senior) Design ingestion for 200 SaaS and database sources with 15-minute freshness on both platforms.</summary><p>Databricks: Lakeflow Connect for supported sources, Auto Loader for file drops, Zerobus for app events; bundles for deployment; per-source pipelines for isolation; monitoring of snapshot/CDC status; AUTO CDC downstream. Google Cloud: Datastream for databases and Salesforce, DTS for scheduled SaaS/Google apps, Pub/Sub + BigQuery subscriptions for events, Data Fusion or partners for the long tail; Dataform for merging and SCD2. Both: dedup keys, schema-drift alerts, quotas, private networking, cost dashboards.</p></details><details class="qa"><summary>6. (Senior) How do you guarantee no duplicates end to end?</summary><p>Accept that transport is often at-least-once; make the sink idempotent: dedup on a business key and event time (MERGE, AUTO CDC, QUALIFY), use exactly-once features where available (Auto Loader checkpoints, Pub/Sub exactly-once pull, Storage Write API committed streams with offsets, Zerobus persistent streams), and monitor duplicate counts.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which Auto Loader file detection mode is the default, and which is recommended?</li>
+<li>Which Pub/Sub subscription types support exactly-once delivery?</li>
+<li>When did the Lakeflow Connect Oracle integrated CDC connector become GA?</li>
+<li>What does the Zerobus Kafka-compatible API use as the topic name?</li>
+<li>What is the free tier for the BigQuery Storage Write API (gRPC)?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Directory listing is the default; file notification with file events is recommended.</li><li>Only pull subscriptions (including StreamingPull).</li><li>December 22, 2026.</li><li>The three-level Unity Catalog table name, <code>catalog.schema.table</code>.</li><li>The first 2 TiB per month.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Medallion layers, AUTO CDC, SCD2 after landing</td><td>Both</td><td>Topic 8</td></tr>
+<tr><td>Streaming processing, Dataflow, real-time mode, Lakehouse Real-Time</td><td>Both</td><td>Topic 9</td></tr>
+<tr><td>Data quality expectations on ingested data</td><td>Both</td><td>Topic 11</td></tr>
+<tr><td>Scheduling ingestion (Lakeflow Jobs, Managed Service for Apache Airflow)</td><td>Both</td><td>Topic 12</td></tr>
+<tr><td>Secrets in connections, private networking</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Lakebase Change Data Feed, operational databases</td><td>Databricks</td><td>Topic 22</td></tr>
+<tr><td>Unstructured file ingestion (FILE type, object tables)</td><td>Both</td><td>Topic 19</td></tr>
+<tr><td>Kinesis source on Databricks; Pub/Sub source for Structured Streaming; Pub/Sub import topics</td><td>Both</td><td><b>Gap:</b> mentioned only; status not verified. Propose Topic 9.</td></tr>
+<tr><td>Managed Kafka Connect, Dataflow templates for ingestion</td><td>Google Cloud</td><td><b>Gap:</b> not covered; propose Topic 9.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t07-1"><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/">Databricks: What is Auto Loader?</a> (Dec 23, 2026)</li>
+<li id="t07-2"><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-detection-modes">Databricks: Auto Loader file detection modes</a> (Sep 11, 2026)</li>
+<li id="t07-3"><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema">Databricks: Auto Loader schema inference and evolution</a> (Nov 5, 2026)</li>
+<li id="t07-4"><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/">Databricks: COPY INTO</a> (Oct 6, 2026)</li>
+<li id="t07-5"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/">Databricks: Lakeflow Connect managed connectors</a> (Dec 15, 2026)</li>
+<li id="t07-6"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/oracle-integrated-overview">Databricks: Oracle integrated CDC connector</a> (Dec 21, 2026)</li>
+<li id="t07-7"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/mysql">Databricks: MySQL connector</a> (Nov 16, 2026)</li>
+<li id="t07-8"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/postgresql">Databricks: PostgreSQL connector</a> (Nov 15, 2026)</li>
+<li id="t07-9"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/sql-server">Databricks: SQL Server connector</a> (Sep 11, 2026)</li>
+<li id="t07-10"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/salesforce">Databricks: Salesforce connector</a> (Nov 18, 2026)</li>
+<li id="t07-11"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/workday-reports">Databricks: Workday Reports connector</a> (Nov 11, 2026)</li>
+<li id="t07-12"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/servicenow">Databricks: ServiceNow connector</a> (Nov 6, 2026)</li>
+<li id="t07-13"><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Databricks: Zerobus Ingest overview</a> (Oct 1, 2026)</li>
+<li id="t07-14"><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-mqtt">Databricks: Use MQTT with Zerobus Ingest</a> (Dec 10, 2026)</li>
+<li id="t07-15"><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-kafka">Databricks: Kafka-compatible APIs for Zerobus Ingest</a> (Dec 8, 2026)</li>
+<li id="t07-16"><a href="https://docs.databricks.com/aws/en/connect/streaming/kafka">Databricks: Stream processing with Apache Kafka</a> (Dec 14, 2026)</li>
+<li id="t07-17"><a href="https://docs.databricks.com/aws/en/query-federation/">Databricks: Lakehouse Federation</a> (Nov 12, 2026)</li>
+<li id="t07-18"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li>
+<li id="t07-19"><a href="https://www.databricks.com/product/pricing/lakeflow-connect">Databricks: Lakeflow Connect pricing</a> (no date shown)</li>
+<li id="t07-20"><a href="https://docs.cloud.google.com/pubsub/docs/overview">Google Cloud: What is Pub/Sub?</a> (2026-12-19)</li>
+<li id="t07-21"><a href="https://docs.cloud.google.com/pubsub/docs/bigquery">Google Cloud: BigQuery subscriptions</a> (2026-12-10)</li>
+<li id="t07-22"><a href="https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery">Google Cloud: Exactly-once delivery</a> (2026-12-10)</li>
+<li id="t07-23"><a href="https://cloud.google.com/pubsub/pricing">Google Cloud: Pub/Sub pricing</a> (no date shown)</li>
+<li id="t07-24"><a href="https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview">Google Cloud: Managed Service for Apache Kafka overview</a> (2026-12-18)</li>
+<li id="t07-25"><a href="https://docs.cloud.google.com/datastream/docs/overview">Google Cloud: Datastream overview</a> (2026-12-10)</li>
+<li id="t07-26"><a href="https://docs.cloud.google.com/datastream/docs/sources">Google Cloud: Datastream sources</a> (2026-12-10)</li>
+<li id="t07-27"><a href="https://cloud.google.com/datastream/pricing">Google Cloud: Datastream pricing</a> (no date shown)</li>
+<li id="t07-28"><a href="https://docs.cloud.google.com/bigquery/docs/dts-introduction">Google Cloud: BigQuery Data Transfer Service</a> (2026-12-14)</li>
+<li id="t07-29"><a href="https://docs.cloud.google.com/storage-transfer/docs/overview">Google Cloud: Storage Transfer Service overview</a> (2026-12-10)</li>
+<li id="t07-30"><a href="https://docs.cloud.google.com/bigquery/docs/write-api-grpc">Google Cloud: Storage Write API (gRPC)</a> (2026-12-10)</li>
+<li id="t07-31"><a href="https://docs.cloud.google.com/bigquery/docs/loading-data">Google Cloud: Introduction to loading data</a> (2026-12-10)</li>
+<li id="t07-32"><a href="https://docs.cloud.google.com/bigquery/docs/external-data-sources">Google Cloud: Introduction to external data sources</a> (2026-12-10)</li>
+<li id="t07-33"><a href="https://cloud.google.com/bigquery/pricing">Google Cloud: BigQuery pricing</a> (no date shown)</li>
+<li id="t07-34"><a href="https://docs.cloud.google.com/data-fusion/docs/concepts/overview">Google Cloud: Cloud Data Fusion overview</a> (2026-12-10)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles, not opened and not used: <i>Fundamentals of Data Engineering</i> (Reis and Housley); <i>Streaming Systems</i> (Akidau, Chernyak, Lax).</p></div>
+<p><b>Blogs, talks, customer stories:</b> the Zerobus scale figure is a Databricks claim quoted from its docs (blog "Ingesting the Milky Way", not opened). Other scenarios are <i>made up for illustration</i>.
+<b>Confidence: high</b> for features, statuses and list prices from official pages; medium for the worked cost example (assumed DBU price and pipeline sizing) and the Pub/Sub BigQuery subscription CLI flags.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Match the tool to the source shape: files, SaaS/databases, events, or query in place.</li>
+<li>Assume at-least-once and make sinks idempotent; use exactly-once features where they exist.</li>
+<li>Decide schema-drift behaviour up front (Auto Loader evolution mode, BigQuery schema update options) and alert on rescued or dead-lettered data.</li>
+<li>Lakeflow Connect now favours integrated CDC pipelines (Oracle GA Dec 2026); Zerobus Ingest adds GA MQTT and Kafka-producer endpoints.</li>
+<li>On Google Cloud, Datastream (CDC), DTS (scheduled), Pub/Sub (events) and the Storage Write API (direct) each cover one shape.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/">Auto Loader</a> · <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/">Lakeflow Connect</a> · <a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Zerobus Ingest</a> · <a href="https://docs.databricks.com/aws/en/query-federation/">Lakehouse Federation</a></li>
+<li><a href="https://docs.cloud.google.com/datastream/docs/overview">Datastream</a> · <a href="https://docs.cloud.google.com/bigquery/docs/dts-introduction">BigQuery Data Transfer Service</a> · <a href="https://docs.cloud.google.com/pubsub/docs/bigquery">Pub/Sub BigQuery subscriptions</a> · <a href="https://docs.cloud.google.com/bigquery/docs/write-api-grpc">Storage Write API</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
