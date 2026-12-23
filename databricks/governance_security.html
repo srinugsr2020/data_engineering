@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 15 — Governance and security</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 15</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 15 of 27 — Governance and security</h1>
+<p>Who can see which rows and columns, how sensitive data is found and masked, how networks and keys are locked down, and how access is audited:
+Unity Catalog privileges, ABAC, row filters and column masks, Data Classification, secrets, Private Link and network policies, CMK, audit system tables,
+compliance security profile and Lakeguard vs IAM (roles, conditions, deny policies), BigQuery row/column security and masking, authorized views, Sensitive Data Protection,
+VPC Service Controls, CMEK, Cloud Audit Logs, organization policies, Assured Workloads, Access Transparency and Access Approval.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Security reviews block more data projects than technology does. Regulators ask three questions: who can access sensitive data, how do you prove it, and can the
+provider&#39;s staff see it? Both platforms answer all three, but with different models. Databricks puts data permissions in <b>Unity Catalog</b> (SQL grants on objects).
+Google Cloud puts them in <b>IAM</b> (role bindings on resources), with BigQuery adding row, column and masking controls inside tables.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: <b>privilege grants</b>. <code>GRANT SELECT ON SCHEMA prod.sales TO analysts</code>. Privileges inherit down the catalog → schema → table tree; owners can grant.
+Fine-grained control comes from row filters, column masks and <b>ABAC policies</b> driven by governed tags. <b>Lakeguard</b> makes shared compute enforce them.
+Account-level controls (Private Link, ingress/egress policies, CMK, compliance security profile) protect the platform around the data.</li>
+<li><b>Google Cloud</b>: <b>IAM bindings</b>. Bind <code>roles/bigquery.dataViewer</code> to a group on a dataset, table, project or folder. Bindings inherit down the resource hierarchy
+(organization → folder → project → dataset → table). Conditions add attributes; deny policies override allows. Inside BigQuery, row access policies, policy-tag column
+security and data masking add fine-grained control. <b>VPC Service Controls</b>, CMEK, organization policies and Assured Workloads protect the perimeter.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: privileges, inheritance and ownership <a class="cite" href="sources.html#t15-1">[1]</a><a class="cite" href="sources.html#t15-2">[2]</a></h3>
+<ul>
+<li><b>Securable objects</b>: metastore, catalog, schema, table, view, volume, function, model, metric view, plus connections, credentials, external locations, secrets. Topic 1 covers the object model.</li>
+<li><b>Default deny</b>: users start with no data access. Grant privileges such as <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code>, <code>MODIFY</code>,
+<code>CREATE TABLE</code>, <code>EXECUTE</code>, <code>READ VOLUME</code>, <code>BROWSE</code> (see metadata without data) and <code>MANAGE</code> (manage grants without owning).
+To read a table you need <code>USE CATALOG</code> + <code>USE SCHEMA</code> + <code>SELECT</code>.</li>
+<li><b>Inheritance</b>: a grant on a catalog or schema applies to all current and future child objects. Grant at the highest level that is correct, usually schema.</li>
+<li><b>Ownership</b>: every object has one owner (user, service principal or, better, a group). Owners have all privileges and can grant. Grants can be made by the owner,
+the owner of the parent catalog or schema, users with <code>MANAGE</code>, or a metastore admin. Transfer with <code>ALTER … OWNER TO</code>.</li>
+<li><b>Workspace bindings</b> restrict a catalog to chosen workspaces (for example, prod data only in the prod workspace).</li>
+</ul>
+<h3>Intermediate: fine-grained access</h3>
+<ul>
+<li><b>Row filters and column masks</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-5">[5]</a>: SQL UDFs attached to one table (<code>ALTER TABLE … SET ROW FILTER</code>, <code>ALTER COLUMN … SET MASK</code>), evaluated at query time.
+Use <code>is_account_group_member()</code> inside the function. Good for a few tables; per-table work does not scale.</li>
+<li><b>ABAC policies</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-3">[3]</a><a class="cite" href="sources.html#t15-4">[4]</a>: one policy, attached at a catalog, schema or table (metastore level <span class="badge b-beta">Beta</span>), applies a row filter or column mask UDF to every table or column
+whose <b>governed tags</b> <a class="cite" href="sources.html#t15-16">[16]</a> match (<code>has_tag</code>, <code>has_tag_value</code>). New tables are covered the moment they are tagged. Needs <code>MANAGE</code> (or ownership) on the scope and
+<code>EXECUTE</code> on the UDF. Also: identity attributes <span class="badge b-beta">Beta</span>, context attributes <span class="badge b-beta">Beta</span>, GRANT policies, DENY policies <span class="badge b-beta">Beta</span>, and service policies used as AI guardrails <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t15-15">[15]</a>.</li>
+<li><b>ABAC on views</b> <span class="badge b-ok">GA</span> (Dec 8, 2026, DBR 19+) <a class="cite" href="sources.html#t15-15">[15]</a>: policies now also apply to views.</li>
+<li><b>Data Classification</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-6">[6]</a>: an agentic, LLM-based scanner on serverless compute that classifies columns (names, emails, card numbers, national IDs …) incrementally,
+writes results to a system table, and can auto-apply governed tags &mdash; which ABAC policies then enforce. Enable with <code>MANAGE</code> on the catalog. Skip tables or columns with
+<code>system.data_classification_scan_strategy</code> = <code>skip</code> <span class="badge b-beta">Beta</span>.</li>
+<li><b>Secrets</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-7">[7]</a>: workspace <b>secret scopes</b> (permissions per scope; <code>dbutils.secrets.get</code>) or <b>secrets in Unity Catalog</b> (<code>catalog.schema.secret</code>,
+grantable per secret, usable as connection credentials). AWS Secrets Manager-backed UC secrets and UC secrets in connections are <span class="badge b-ok">GA</span> (Dec 7, 2026) <a class="cite" href="sources.html#t15-15">[15]</a>.</li>
+</ul>
+<h3>Advanced: compute isolation, network, keys, audit, compliance</h3>
+<ul>
+<li><b>Lakeguard</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-14">[14]</a>: isolates user code from the Spark engine and from other users on standard (shared) compute, serverless and SQL warehouses, so shared compute can enforce
+row filters, masks and ABAC. Dedicated compute runs classic Spark; fine-grained controls there rely on data filtering done outside the user&#39;s process.</li>
+<li><b>Network ingress</b>: <b>IP access lists</b> (Enterprise tier) for the account console and workspaces <a class="cite" href="sources.html#t15-10">[10]</a>; front-end <b>Private Link</b> (inbound Private Link for account-level resources <span class="badge b-ok">GA</span> Dec 14, 2026) <a class="cite" href="sources.html#t15-15">[15]</a>;
+<b>context-based ingress policies</b> (Premium and Enterprise) <a class="cite" href="sources.html#t15-9">[9]</a> that combine identity, request type and source &mdash; account-level policies <span class="badge b-ok">GA</span> Dec 14, 2026 <a class="cite" href="sources.html#t15-15">[15]</a>.</li>
+<li><b>Network egress</b>: <b>serverless egress control</b> with network policies (Enterprise tier) <a class="cite" href="sources.html#t15-8">[8]</a>: deny-by-default for internet, storage and Databricks API destinations, dry-run mode, account default policy.</li>
+<li><b>Customer-managed keys</b> (Enterprise tier) <a class="cite" href="sources.html#t15-11">[11]</a>: three use cases &mdash; managed services (notebooks, secrets, query results, default storage), workspace storage (root bucket, EBS volumes), and
+Unity Catalog catalogs on default storage (a key per catalog).</li>
+<li><b>Audit logs</b>: the system table <code>system.access.audit</code> <span class="badge b-beta">Public Preview</span> <a class="cite" href="sources.html#t15-12">[12]</a> &mdash; regional; account-level events use <code>workspace_id</code> 0; filter by <code>event_date</code>. Log delivery to your bucket also exists.</li>
+<li><b>Compliance security profile</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-13">[13]</a>: hardened images, enhanced monitoring, enforced instance types for inter-node encryption; required for HIPAA, PCI-DSS, FedRAMP, IRAP, C5, TISAX and others.
+It adds the Enhanced Security and Compliance charge.</li>
+<li><b>Identity hygiene (Dec 2026)</b> <a class="cite" href="sources.html#t15-15">[15]</a>: compromised-credential protection for PATs and OAuth secrets on by default; PAT auto-scoping <span class="badge b-ok">GA</span>; scoped OAuth secrets for service principals <span class="badge b-ok">GA</span>;
+<code>RestrictWorkspaceAdmins</code> at account level.</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: IAM roles, bindings and the hierarchy</h3>
+<ul>
+<li><b>Roles</b>: basic (Owner, Editor, Viewer &mdash; avoid for data), predefined (<code>roles/bigquery.dataViewer</code>, <code>dataEditor</code>, <code>jobUser</code>, <code>dataOwner</code>) and custom.
+An <b>allow policy</b> on a resource binds roles to principals (users, groups, service accounts, workforce/workload identities).</li>
+<li><b>Inheritance</b>: bindings on an organization, folder or project apply to everything below. BigQuery adds dataset, table, view and routine level bindings.
+Querying needs two things: data access (<code>dataViewer</code> on the table/dataset) and permission to run jobs (<code>jobUser</code> on the billing project).</li>
+<li><b>IAM Conditions</b> <a class="cite" href="sources.html#t15-18">[18]</a>: CEL expressions on bindings (resource name, tags, time, access levels). Used in allow bindings, deny rules, Principal Access Boundary and Unified Access Policy rules.</li>
+<li><b>Deny policies</b> <a class="cite" href="sources.html#t15-17">[17]</a>: deny rules stop principals from using permissions <i>regardless</i> of granted roles. Deny is evaluated before allow &mdash; the guardrail Databricks expresses with DENY policies (Beta).</li>
+</ul>
+<h3>Intermediate: fine-grained BigQuery controls</h3>
+<ul>
+<li><b>Row-level security</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-19">[19]</a>: <code>CREATE ROW ACCESS POLICY … GRANT TO (…) FILTER USING (…)</code> on a table. Users see only rows from policies granted to them; if a table
+has policies and none apply to the user, they see no rows.</li>
+<li><b>Column-level access control</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-20">[20]</a>: classify columns with <b>policy tags</b> (taxonomies, described as managed through Data Catalog) or <b>data governance tags</b>
+(managed through Resource Manager). Readers need the Fine-Grained Reader role on the tag; others get an error when selecting the column.</li>
+<li><b>Dynamic data masking</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t15-21">[21]</a>: built on column-level access control. Data policies on a policy tag give the Masked Reader role a masking rule (nullify, hash SHA-256,
+default value, last four characters, email mask, date year, or a custom masking routine). Users can still query, join and filter.</li>
+<li><b>Authorized views and datasets</b> <a class="cite" href="sources.html#t15-22">[22]</a><a class="cite" href="sources.html#t15-23">[23]</a>: a view (or every view in an authorized dataset) can read a source dataset that its users cannot. Classic pattern for sharing a filtered subset.</li>
+<li><b>Sensitive Data Protection</b> (Cloud DLP is now part of it) <a class="cite" href="sources.html#t15-24">[24]</a>: the <b>discovery</b> service continuously profiles BigQuery, Cloud SQL, Cloud Storage and more,
+scores sensitivity and risk, and can publish findings as tags or to Security Command Center. <b>Inspection</b> and <b>de-identification</b> (masking, tokenization,
+format-preserving encryption, date shifting) transform data in jobs or the DLP API.</li>
+</ul>
+<h3>Advanced: perimeter, keys, audit, sovereignty</h3>
+<ul>
+<li><b>VPC Service Controls</b> <a class="cite" href="sources.html#t15-25">[25]</a>: service perimeters around projects that block data movement to outside projects even with valid IAM (stolen credentials, insider copy).
+Ingress and egress rules, access levels and dry-run mode. The main anti-exfiltration control for BigQuery and Cloud Storage.</li>
+<li><b>CMEK</b> <a class="cite" href="sources.html#t15-26">[26]</a>: Cloud KMS keys you own protect data at rest in BigQuery, Cloud Storage, Managed Spark and others; Cloud EKM for keys outside Google. Org policies can require CMEK.</li>
+<li><b>Cloud Audit Logs</b> <a class="cite" href="sources.html#t15-27">[27]</a>: Admin Activity (always on, free), Data Access (mostly off by default, except BigQuery, which logs data access by default), System Event and Policy Denied logs.
+Route to BigQuery with log sinks for analysis.</li>
+<li><b>Organization policies</b> <a class="cite" href="sources.html#t15-28">[28]</a>: constraints across the hierarchy &mdash; allowed regions (resource locations), disable service account key creation, require CMEK, restrict public IPs, domain-restricted sharing; custom constraints too.</li>
+<li><b>Assured Workloads</b> <a class="cite" href="sources.html#t15-29">[29]</a>: folders with a compliance framework (FedRAMP, IL4/IL5, CJIS, EU sovereignty, and others) that apply data residency, personnel and access boundaries automatically.</li>
+<li><b>Access Transparency</b> <a class="cite" href="sources.html#t15-30">[30]</a>: near real-time logs when Google staff access your content, with a justification. <b>Access Approval</b> <a class="cite" href="sources.html#t15-31">[31]</a>: Google staff must get your explicit approval first
+(can be signed with your own key). <b>Key Access Justifications</b> extends this to Cloud EKM keys.</li>
+</ul>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Row access policy: US analysts see only US rows</span>
+<span class="k">CREATE</span> ROW ACCESS POLICY us_only
+<span class="k">ON</span> `proj.sales.orders`
+<span class="k">GRANT</span> <span class="k">TO</span> (<span class="s">&quot;group:us-analysts@example.com&quot;</span>)
+FILTER USING (region = <span class="s">&quot;US&quot;</span>);</code></pre></div></section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Data Classification</b> uses an LLM agent to find sensitive columns and auto-tag them <a class="cite" href="sources.html#t15-6">[6]</a>.</li>
+<li>Agents (Genie, Genie Code, MCP clients, Databricks Apps) run as the user or a service principal and are bound by the same UC grants, ABAC and Lakeguard.</li>
+<li><b>AI guardrails as ABAC service policies</b> across catalogs and schemas <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t15-15">[15]</a>; Unity Gateway governs model access (Topic 18).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Sensitive Data Protection discovery</b> profiles data and feeds tags and Security Command Center <a class="cite" href="sources.html#t15-24">[24]</a>.</li>
+<li>Gemini in BigQuery, data agents and MCP servers act with the caller&#39;s IAM permissions and inside VPC Service Controls perimeters.</li>
+<li>Gemini in Security Command Center explains findings (Topic 24 covers operations).</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail</b><p>An agent with a broad service identity bypasses every per-user control. Prefer on-behalf-of-user access; give agent service principals or service accounts the narrowest grants; keep masking and row policies in the platform, never in the prompt; and audit agent identities separately.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: request path from user to data</div><pre class="mermaid">flowchart TB
+  U[&quot;User, group, service principal&quot;] --&gt; WS[&quot;Workspace&lt;br/&gt;IP access list, Private Link,&lt;br/&gt;context-based ingress&quot;]
+  WS --&gt; COMP[&quot;Compute with Lakeguard&lt;br/&gt;serverless, standard, SQL warehouse&quot;]
+  COMP --&gt; UC[&quot;Unity Catalog checks&lt;br/&gt;grants + ownership + inheritance&quot;]
+  UC --&gt; ABAC[&quot;ABAC policies&lt;br/&gt;governed tags to row filter / mask&quot;]
+  DC[&quot;Data Classification&quot;] --&gt;|&quot;auto-tag&quot;| ABAC
+  ABAC --&gt; DATA[&quot;Tables in cloud storage&lt;br/&gt;CMK&quot;]
+  COMP --&gt;|&quot;serverless egress policy&quot;| NET[&quot;Internet, storage, APIs&quot;]
+  UC --&gt; AUD[&quot;system.access.audit&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  U[&quot;User, group, service principal&quot;] --&gt; WS[&quot;Workspace&lt;br/&gt;IP access list, Private Link,&lt;br/&gt;context-based ingress&quot;]
+  WS --&gt; COMP[&quot;Compute with Lakeguard&lt;br/&gt;serverless, standard, SQL warehouse&quot;]
+  COMP --&gt; UC[&quot;Unity Catalog checks&lt;br/&gt;grants + ownership + inheritance&quot;]
+  UC --&gt; ABAC[&quot;ABAC policies&lt;br/&gt;governed tags to row filter / mask&quot;]
+  DC[&quot;Data Classification&quot;] --&gt;|&quot;auto-tag&quot;| ABAC
+  ABAC --&gt; DATA[&quot;Tables in cloud storage&lt;br/&gt;CMK&quot;]
+  COMP --&gt;|&quot;serverless egress policy&quot;| NET[&quot;Internet, storage, APIs&quot;]
+  UC --&gt; AUD[&quot;system.access.audit&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: layered controls around and inside BigQuery</div><pre class="mermaid">flowchart TB
+  P[&quot;User, group, service account&quot;] --&gt; VPCSC[&quot;VPC Service Controls perimeter&lt;br/&gt;access levels&quot;]
+  VPCSC --&gt; IAM[&quot;IAM allow + deny policies&lt;br/&gt;conditions, inherited bindings&quot;]
+  IAM --&gt; BQ[&quot;BigQuery dataset / table&quot;]
+  BQ --&gt; RLS[&quot;Row access policies&quot;]
+  BQ --&gt; CLS[&quot;Policy tags + data masking&quot;]
+  BQ --&gt; AV[&quot;Authorized views / datasets&quot;]
+  SDP[&quot;Sensitive Data Protection&lt;br/&gt;discovery&quot;] --&gt;|&quot;tags, findings&quot;| CLS
+  BQ --&gt; KMS[&quot;CMEK in Cloud KMS / EKM&quot;]
+  ORG[&quot;Organization policies&lt;br/&gt;Assured Workloads&quot;] --&gt; IAM
+  BQ --&gt; LOG[&quot;Cloud Audit Logs&quot;]
+  G[&quot;Google staff&quot;] --&gt;|&quot;Access Approval&quot;| BQ
+  G --&gt; AT[&quot;Access Transparency logs&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  P[&quot;User, group, service account&quot;] --&gt; VPCSC[&quot;VPC Service Controls perimeter&lt;br/&gt;access levels&quot;]
+  VPCSC --&gt; IAM[&quot;IAM allow + deny policies&lt;br/&gt;conditions, inherited bindings&quot;]
+  IAM --&gt; BQ[&quot;BigQuery dataset / table&quot;]
+  BQ --&gt; RLS[&quot;Row access policies&quot;]
+  BQ --&gt; CLS[&quot;Policy tags + data masking&quot;]
+  BQ --&gt; AV[&quot;Authorized views / datasets&quot;]
+  SDP[&quot;Sensitive Data Protection&lt;br/&gt;discovery&quot;] --&gt;|&quot;tags, findings&quot;| CLS
+  BQ --&gt; KMS[&quot;CMEK in Cloud KMS / EKM&quot;]
+  ORG[&quot;Organization policies&lt;br/&gt;Assured Workloads&quot;] --&gt; IAM
+  BQ --&gt; LOG[&quot;Cloud Audit Logs&quot;]
+  G[&quot;Google staff&quot;] --&gt;|&quot;Access Approval&quot;| BQ
+  G --&gt; AT[&quot;Access Transparency logs&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: the same control, two models</div><pre class="mermaid">flowchart LR
+  A[&quot;Grant model&quot;] --&gt; A1[&quot;Databricks: GRANT privilege ON object TO principal&quot;]
+  A --&gt; A2[&quot;Google Cloud: bind role to principal on resource&quot;]
+  B[&quot;Tag-driven masking&quot;] --&gt; B1[&quot;Governed tags + ABAC policy&quot;]
+  B --&gt; B2[&quot;Policy tags + data policy&quot;]
+  C[&quot;Perimeter&quot;] --&gt; C1[&quot;Private Link + network policies&quot;]
+  C --&gt; C2[&quot;VPC Service Controls&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  A[&quot;Grant model&quot;] --&gt; A1[&quot;Databricks: GRANT privilege ON object TO principal&quot;]
+  A --&gt; A2[&quot;Google Cloud: bind role to principal on resource&quot;]
+  B[&quot;Tag-driven masking&quot;] --&gt; B1[&quot;Governed tags + ABAC policy&quot;]
+  B --&gt; B2[&quot;Policy tags + data policy&quot;]
+  C[&quot;Perimeter&quot;] --&gt; C1[&quot;Private Link + network policies&quot;]
+  C --&gt; C2[&quot;VPC Service Controls&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: PII across 4,000 tables <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> an insurer lands new tables every week. Auditors require masking of national IDs and emails for everyone except a claims group.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Enable Data Classification on the catalogs; auto-apply governed tags such as <code>pii=national_id</code>.</li>
+<li>One ABAC column-mask policy on the catalog: mask columns tagged <code>pii</code> for all account users except <code>claims</code>.</li>
+<li>Monitor <code>system.access.audit</code> for policy changes.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Run Sensitive Data Protection discovery on the projects; review findings.</li>
+<li>Attach a policy tag (with a data masking policy) to sensitive columns; give claims the Fine-Grained Reader role and others Masked Reader.</li>
+<li>Automate tag attachment for new tables in the pipeline (Terraform or API), because new columns are not covered until tagged.</li></ul></div></div>
+<h3>Scenario B: regulated workload, provider access must be controlled <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Compliance security profile on the workspace; Private Link front end and back end; CMK for managed services and storage; serverless egress deny-by-default; IP access lists.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Assured Workloads folder for the framework; VPC Service Controls perimeter; CMEK with Cloud EKM; Access Transparency plus Access Approval; org policies for regions and no SA keys.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Grants to individuals</b>, not groups.</td><td><code>SHOW GRANTS</code> / IAM policy exports with many user principals.</td><td>Grant to groups from your IdP (SCIM); make groups owners.</td></tr>
+<tr><td>2</td><td><b>Over-broad inherited access</b> (catalog-wide <code>SELECT</code>; project-level BigQuery Data Viewer).</td><td>Access reviews; audit logs showing reads outside a team&#39;s domain.</td><td>Grant at schema/dataset level; use deny policies or DENY ABAC (Beta) for guardrails.</td></tr>
+<tr><td>3</td><td><b>Per-table masking that doesn&#39;t scale.</b></td><td>Hundreds of hand-made row filters or policy-tag attachments; new tables uncovered.</td><td>Tag-driven ABAC (Databricks); automated tagging from SDP discovery (Google Cloud).</td></tr>
+<tr><td>4</td><td><b>Fine-grained controls bypassed</b> by unsupported compute or exports.</td><td>Dedicated clusters on old runtimes; BigQuery Storage API reads by tools without policy support.</td><td>Use standard/serverless compute with Lakeguard; check BigQuery feature support for each read path.</td></tr>
+<tr><td>5</td><td><b>Exfiltration with valid credentials.</b></td><td>Large egress, copies to external projects or buckets.</td><td>VPC Service Controls; Databricks serverless egress policies and Private Link.</td></tr>
+<tr><td>6</td><td><b>Long-lived tokens and keys.</b></td><td>Old PATs; service account keys in repos.</td><td>OAuth and federation; PAT scoping and expiry; org policy to disable SA key creation.</td></tr>
+<tr><td>7</td><td><b>Audit logs nobody reads.</b></td><td>No alerts on grant changes or policy edits.</td><td>Scheduled queries on <code>system.access.audit</code> / log sinks to BigQuery with alerts.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Mask a column and filter rows on both platforms, then find the access in audit logs.</p>
+<h3>Databricks (Unity Catalog workspace; ABAC step needs governed tags, which require account-admin setup)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Setup</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t15_lab;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t15_lab.customers <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> <span class="k">VALUES</span> (1, <span class="s">&#x27;ana@example.com&#x27;</span>, <span class="s">&#x27;US&#x27;</span>), (2, <span class="s">&#x27;li@example.com&#x27;</span>, <span class="s">&#x27;EU&#x27;</span>), (3, <span class="s">&#x27;raj@example.com&#x27;</span>, <span class="s">&#x27;US&#x27;</span>)
+  <span class="k">AS</span> t(id, email, region);
+
+<span class="c">-- 2. Table-level row filter and column mask</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE FUNCTION main.t15_lab.us_only(region <span class="k">STRING</span>)
+RETURN is_account_group_member(<span class="s">&#x27;admins&#x27;</span>) <span class="k">OR</span> region = <span class="s">&#x27;US&#x27;</span>;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE FUNCTION main.t15_lab.mask_email(email <span class="k">STRING</span>)
+RETURN CASE WHEN is_account_group_member(<span class="s">&#x27;admins&#x27;</span>) THEN email ELSE <span class="s">&#x27;***@&#x27;</span> || split(email, <span class="s">&#x27;@&#x27;</span>)[1] END;
+
+ALTER <span class="k">TABLE</span> main.t15_lab.customers SET ROW FILTER main.t15_lab.us_only <span class="k">ON</span> (region);
+ALTER <span class="k">TABLE</span> main.t15_lab.customers ALTER COLUMN email SET MASK main.t15_lab.mask_email;
+<span class="k">SELECT</span> * <span class="k">FROM</span> main.t15_lab.customers;   <span class="c">-- non-admin: 2 US rows, masked emails</span>
+
+<span class="c">-- 3. Least-privilege grant to a group</span>
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">CATALOG</span> <span class="k">ON</span> <span class="k">CATALOG</span> main <span class="k">TO</span> `analysts`;
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">SCHEMA</span>, <span class="k">SELECT</span> <span class="k">ON</span> <span class="k">SCHEMA</span> main.t15_lab <span class="k">TO</span> `analysts`;
+<span class="k">SHOW</span> GRANTS <span class="k">ON</span> <span class="k">SCHEMA</span> main.t15_lab;
+
+<span class="c">-- 4. (Optional) ABAC instead of per-table rules: tag the column, one policy on the schema</span>
+<span class="c">--    Requires a governed tag &quot;pii&quot; with allowed value &quot;email&quot;.</span>
+ALTER <span class="k">TABLE</span> main.t15_lab.customers ALTER COLUMN email <span class="k">DROP</span> MASK;
+ALTER <span class="k">TABLE</span> main.t15_lab.customers ALTER COLUMN email SET TAGS (<span class="s">&#x27;pii&#x27;</span> = <span class="s">&#x27;email&#x27;</span>);
+<span class="k">CREATE</span> POLICY mask_pii_email <span class="k">ON</span> <span class="k">SCHEMA</span> main.t15_lab
+COLUMN MASK main.t15_lab.mask_email
+<span class="k">TO</span> `account users` EXCEPT `admins`
+FOR TABLES
+MATCH COLUMNS has_tag_value(<span class="s">&#x27;pii&#x27;</span>, <span class="s">&#x27;email&#x27;</span>) <span class="k">AS</span> e
+<span class="k">ON</span> COLUMN e;
+
+<span class="c">-- 5. Audit (Public Preview system table; events can take minutes to appear)</span>
+<span class="k">SELECT</span> event_time, user_identity.email, action_name, request_params
+<span class="k">FROM</span> system.access.audit
+<span class="k">WHERE</span> event_date &gt;= current_date() - 1 <span class="k">AND</span> service_name = <span class="s">&#x27;unityCatalog&#x27;</span>
+  <span class="k">AND</span> action_name <span class="k">IN</span> (<span class="s">&#x27;createPolicy&#x27;</span>, <span class="s">&#x27;updatePermissions&#x27;</span>, <span class="s">&#x27;getTable&#x27;</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> event_time <span class="k">DESC</span> <span class="k">LIMIT</span> 20;</code></pre></div>
+<p><b>Expected:</b> as a non-admin you see two US rows with <code>***@example.com</code>; <code>SHOW GRANTS</code> lists the analysts grants; audit rows show your grant and policy actions.
+Action names may differ; inspect <code>DISTINCT action_name</code> first.
+<b>Cleanup:</b> <code>DROP POLICY mask_pii_email ON SCHEMA main.t15_lab; DROP SCHEMA main.t15_lab CASCADE;</code></p>
+<h3>Google Cloud (BigQuery; policy tags and masking need an Enterprise-capable edition or on-demand billing per the editions note)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t15_lab
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t15_lab_shared</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Setup</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t15_lab.customers <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> UNNEST([
+  STRUCT(1 <span class="k">AS</span> id, <span class="s">&#x27;ana@example.com&#x27;</span> <span class="k">AS</span> email, <span class="s">&#x27;US&#x27;</span> <span class="k">AS</span> region),
+  STRUCT(2, <span class="s">&#x27;li@example.com&#x27;</span>, <span class="s">&#x27;EU&#x27;</span>),
+  STRUCT(3, <span class="s">&#x27;raj@example.com&#x27;</span>, <span class="s">&#x27;US&#x27;</span>)]);
+
+<span class="c">-- 2. Row-level security</span>
+<span class="k">CREATE</span> ROW ACCESS POLICY us_only <span class="k">ON</span> t15_lab.customers
+<span class="k">GRANT</span> <span class="k">TO</span> (<span class="s">&quot;group:analysts@example.com&quot;</span>)
+FILTER USING (region = <span class="s">&quot;US&quot;</span>);
+
+<span class="k">CREATE</span> ROW ACCESS POLICY admins_all <span class="k">ON</span> t15_lab.customers
+<span class="k">GRANT</span> <span class="k">TO</span> (<span class="s">&quot;user:you@example.com&quot;</span>)
+FILTER USING (TRUE);
+
+<span class="c">-- 3. Authorized view: share a masked subset without table access</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW t15_lab_shared.customers_v <span class="k">AS</span>
+<span class="k">SELECT</span> id, REGEXP_REPLACE(email, r<span class="s">&#x27;^[^@]+&#x27;</span>, <span class="s">&#x27;***&#x27;</span>) <span class="k">AS</span> email, region
+<span class="k">FROM</span> t15_lab.customers;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># The view lives in a second dataset; authorize it on the source dataset</span>
+<span class="k">bq</span> <span class="k">show</span> <span class="n">--format</span>=prettyjson t15_lab &gt; ds.json
+<span class="c">#  edit ds.json: add to &quot;access&quot;: {&quot;view&quot;: {&quot;projectId&quot;: &quot;&lt;PROJECT_ID&gt;&quot;, &quot;datasetId&quot;: &quot;t15_lab_shared&quot;, &quot;tableId&quot;: &quot;customers_v&quot;}}</span>
+<span class="k">bq</span> update <span class="n">--source</span> ds.json t15_lab
+
+<span class="c"># 4. Column-level security + dynamic masking (console):</span>
+<span class="c">#    BigQuery &gt; Policy tags: create taxonomy &quot;pii&quot;, tag &quot;email&quot;; add data policy &quot;Email mask&quot; for group analysts (Masked Reader);</span>
+<span class="c">#    attach the tag to customers.email in the table schema. Analysts now see masked emails; others selecting email get an access error.</span>
+
+<span class="c"># 5. Audit: BigQuery data access is logged by default</span>
+<span class="k">gcloud</span> logging read <span class="s">&#x27;protoPayload.serviceName=&quot;bigquery.googleapis.com&quot; AND protoPayload.resourceName:&quot;t15_lab&quot;&#x27;</span> <span class="n">--limit</span>=10 <span class="n">--freshness</span>=1d</code></pre></div>
+<p><b>Expected:</b> analysts query the table and see only US rows; querying the view returns masked emails without table access; the log shows your queries.
+<b>Cleanup:</b> <code>bq rm -r -f -d t15_lab_shared; bq rm -r -f -d t15_lab</code>; delete the taxonomy.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Control</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Grants, row/column security, ABAC / RLS, policy tags, masking</td><td>Included with Unity Catalog</td><td>Included in BigQuery (edition limits apply)</td></tr>
+<tr><td>Sensitive data discovery</td><td>Data Classification: serverless compute usage</td><td>Sensitive Data Protection: consumption or subscription pricing</td></tr>
+<tr><td>Network controls</td><td>Private Link and egress control: Enterprise tier, plus cloud networking charges</td><td>VPC Service Controls: no charge; Private Service Connect: networking charges</td></tr>
+<tr><td>Customer keys</td><td>CMK: Enterprise tier, plus AWS KMS charges</td><td>CMEK: Cloud KMS key versions and operations; Cloud EKM / HSM cost more</td></tr>
+<tr><td>Audit</td><td>Audit system table: compute to query it</td><td>Admin Activity free; Data Access logs billed as Cloud Logging ingestion and storage</td></tr>
+<tr><td>Compliance packaging</td><td>Compliance security profile: Enhanced Security and Compliance add-on</td><td>Assured Workloads: some control packages are paid; Access Approval / Transparency have prerequisites</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example &mdash; estimate, not a quote</b><p><b>Assumptions:</b> 200 GB per day of Data Access audit logs routed to Cloud Logging at an assumed $0.50 per GiB ingestion ≈ <b>$3,000 per month</b> on Google Cloud; routing them through a sink straight to BigQuery and excluding them from the default bucket can cut most of that. On Databricks, the audit system table is free to keep; querying 30 days with a small SQL warehouse for an hour a day at an assumed 12 DBU/hour × $0.70 ≈ <b>$250 per month</b>. Check current list prices and your contract.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Grant read on a schema</td><td><code>GRANT USE SCHEMA, SELECT ON SCHEMA</code></td><td><code>roles/bigquery.dataViewer</code> on dataset + <code>jobUser</code> on a project</td><td>Google Cloud separates data access from job execution; Databricks needs compute access instead.</td></tr>
+<tr><td>Explicit deny</td><td>DENY policies (Beta)</td><td>IAM deny policies</td><td>Different evaluation scope; test both.</td></tr>
+<tr><td>Row filtering</td><td>Row filter UDF / ABAC row filter policy</td><td>Row access policies</td><td>BigQuery: no matching policy means zero rows for that user.</td></tr>
+<tr><td>Column masking</td><td>Column mask UDF / ABAC mask policy</td><td>Policy tags + data policies</td><td>UDF logic vs fixed masking rules (custom routines available).</td></tr>
+<tr><td>Tag-based control</td><td>Governed tags</td><td>Policy tags, data governance tags, IAM tags with conditions</td><td>Three kinds of tags on Google Cloud; don&#39;t mix them up.</td></tr>
+<tr><td>Sensitive data discovery</td><td>Data Classification</td><td>Sensitive Data Protection discovery</td><td>Classifier names differ; re-map tag values.</td></tr>
+<tr><td>Perimeter</td><td>Private Link, ingress/egress policies</td><td>VPC Service Controls</td><td>VPC-SC is API-level, not only network-level.</td></tr>
+<tr><td>Audit</td><td><code>system.access.audit</code></td><td>Cloud Audit Logs</td><td>Schemas and action names differ; rebuild alerts.</td></tr>
+<tr><td>Provider access control</td><td>Compliance security profile; vendor access governed by contract</td><td>Access Transparency, Access Approval</td><td>No direct Databricks equivalent of Access Approval verified this turn.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> export <code>SHOW GRANTS</code> and <code>information_schema</code> privileges; map to IAM bindings on datasets (groups only); re-implement filters as row access policies and masks as policy tags; add VPC-SC.
+<b>Google Cloud → Databricks:</b> export IAM policies with Cloud Asset Inventory; map roles to privilege sets; convert policy tags to governed tags and one ABAC policy per tag; set up Private Link and egress policies.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What privileges does a user need to read a Unity Catalog table?</summary><p><code>USE CATALOG</code> on the catalog, <code>USE SCHEMA</code> on the schema and <code>SELECT</code> on the table (or on a parent, which inherits down).</p></details><details class="qa"><summary>2. (Basic) What two permissions does a BigQuery query need?</summary><p>Data access on the table or dataset (for example Data Viewer) and permission to create jobs in a project (Job User), which is also the billing project.</p></details><details class="qa"><summary>3. (Intermediate) Row filter vs ABAC policy in Databricks?</summary><p>A row filter is a UDF attached to one table by its owner. An ABAC policy is attached at catalog, schema or table and applies a UDF to every table whose governed tags match, including future tables.</p></details><details class="qa"><summary>4. (Intermediate) How does BigQuery dynamic data masking work?</summary><p>It builds on policy-tag column security. A data policy on a policy tag grants Masked Reader with a masking rule; Fine-Grained Readers see raw values; others get an error.</p></details><details class="qa"><summary>5. (Senior) Design anti-exfiltration controls on both platforms.</summary><p>Databricks: Private Link, IP access lists and context-based ingress; serverless egress deny-by-default; workspace bindings; Lakeguard on shared compute; CMK; audit alerts. Google Cloud: VPC Service Controls perimeters with ingress/egress rules and access levels, org policies (domain-restricted sharing, no SA keys), CMEK, authorized views instead of raw grants, and audit sinks with alerts.</p></details><details class="qa"><summary>6. (Senior) Compare privilege grants with IAM bindings as a governance model.</summary><p>Grants are data-centric: SQL on catalog objects, owners delegate, one model across clouds, readable with <code>SHOW GRANTS</code>. IAM is resource-centric: one model for every Google Cloud service, inheritance from org and folders, conditions and deny policies, but data-level controls (rows, columns, masking) are separate BigQuery features. Mixed estates need a mapping layer and regular access reviews on both.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which Databricks feature makes shared compute safe for row filters and masks?</li>
+<li>What happens in BigQuery when a table has row access policies but none grant to the user?</li>
+<li>Which system table holds Databricks audit logs, and what is its status?</li>
+<li>Which Google Cloud control requires your approval before Google staff access your data?</li>
+<li>Which release made ABAC policies apply to views (GA)?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Lakeguard.</li><li>The user sees no rows.</li><li><code>system.access.audit</code>, Public Preview.</li><li>Access Approval.</li><li>December 8, 2026 (requires DBR 19+).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Identity, SCIM, workforce/workload identity federation, OAuth</td><td>Both</td><td>Topic 1 and Topic 5</td></tr>
+<tr><td>Governed tags for discovery, certification, lineage</td><td>Both</td><td>Topic 14</td></tr>
+<tr><td>Sharing governance: OpenSharing recipients, BigQuery sharing data clean rooms</td><td>Both</td><td>Topic 16</td></tr>
+<tr><td>Unity Gateway and model access governance, AI guardrails</td><td>Both</td><td>Topic 18</td></tr>
+<tr><td>Security Command Center, Databricks Security Analysis Tool, monitoring and alerting</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Terraform for grants, policies, perimeters</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Privileged Access Manager, Principal Access Boundary, Unified Access Policy</td><td>Google Cloud</td><td><b>Only mentioned.</b> Proposed: Topic 24 (operations).</td></tr>
+<tr><td>Clean rooms (Databricks Clean Rooms, BigQuery data clean rooms)</td><td>Both</td><td>Topic 16 (verify it is covered there)</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t15-1"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts">Databricks: Unity Catalog permissions model concepts</a> (Dec 3, 2026)</li>
+<li id="t15-2"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/">Databricks: Manage privileges in Unity Catalog</a> (Dec 1, 2026)</li>
+<li id="t15-3"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/">Databricks: Attribute-based access control</a> (Dec 8, 2026)</li>
+<li id="t15-4"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies">Databricks: Create and manage ABAC policies</a></li>
+<li id="t15-5"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/">Databricks: Row filters and column masks</a> (Nov 6, 2026)</li>
+<li id="t15-6"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification">Databricks: Data Classification</a> (Dec 21, 2026)</li>
+<li id="t15-7"><a href="https://docs.databricks.com/aws/en/security/secrets/">Databricks: Secret management</a> (Dec 14, 2026)</li>
+<li id="t15-8"><a href="https://docs.databricks.com/aws/en/security/network/serverless-network-security/network-policies">Databricks: What is serverless egress control?</a> (Dec 15, 2026)</li>
+<li id="t15-9"><a href="https://docs.databricks.com/aws/en/security/network/front-end/context-based-ingress">Databricks: Context-based ingress control</a> (Dec 17, 2026)</li>
+<li id="t15-10"><a href="https://docs.databricks.com/aws/en/security/network/front-end/ip-access-list">Databricks: Manage IP access lists</a> (Nov 22, 2026)</li>
+<li id="t15-11"><a href="https://docs.databricks.com/aws/en/security/keys/customer-managed-keys">Databricks: Customer-managed keys for encryption</a> (Dec 16, 2026)</li>
+<li id="t15-12"><a href="https://docs.databricks.com/aws/en/admin/system-tables/audit-logs">Databricks: Audit log system table reference</a> (Dec 7, 2026)</li>
+<li id="t15-13"><a href="https://docs.databricks.com/aws/en/security/privacy/security-profile">Databricks: Compliance security profile</a> (Dec 17, 2026)</li>
+<li id="t15-14"><a href="https://docs.databricks.com/aws/en/compute/lakeguard">Databricks: How Lakeguard enforces user isolation</a> (Sep 11, 2026)</li>
+<li id="t15-15"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: December 2026 release notes</a> (Dec 23, 2026)</li>
+<li id="t15-16"><a href="https://docs.databricks.com/aws/en/admin/governed-tags/">Databricks: Governed tags</a> (Nov 17, 2026)</li>
+<li id="t15-17"><a href="https://docs.cloud.google.com/iam/docs/deny-overview">Google Cloud: IAM deny policies</a> (2026-12-18)</li>
+<li id="t15-18"><a href="https://docs.cloud.google.com/iam/docs/conditions-overview">Google Cloud: Overview of IAM Conditions</a> (2026-12-18)</li>
+<li id="t15-19"><a href="https://docs.cloud.google.com/bigquery/docs/row-level-security-intro">Google Cloud: Introduction to BigQuery row-level security</a> (2026-12-10)</li>
+<li id="t15-20"><a href="https://docs.cloud.google.com/bigquery/docs/column-level-security-intro">Google Cloud: Introduction to column-level access control</a> (2026-12-15)</li>
+<li id="t15-21"><a href="https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro">Google Cloud: Introduction to data masking</a> (2026-12-14)</li>
+<li id="t15-22"><a href="https://docs.cloud.google.com/bigquery/docs/authorized-views">Google Cloud: Authorized views</a> (2026-12-22)</li>
+<li id="t15-23"><a href="https://docs.cloud.google.com/bigquery/docs/authorized-datasets">Google Cloud: Authorized datasets</a> (2026-12-22)</li>
+<li id="t15-24"><a href="https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles">Google Cloud: Sensitive data discovery overview</a> (2026-12-18)</li>
+<li id="t15-25"><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">Google Cloud: Overview of VPC Service Controls</a> (2026-12-22)</li>
+<li id="t15-26"><a href="https://docs.cloud.google.com/kms/docs/cmek">Google Cloud: Customer-managed encryption keys</a> (2026-12-10)</li>
+<li id="t15-27"><a href="https://docs.cloud.google.com/logging/docs/audit">Google Cloud: Cloud Audit Logs overview</a> (2026-12-18)</li>
+<li id="t15-28"><a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview">Google Cloud: Organization Policy overview</a> (2026-12-10)</li>
+<li id="t15-29"><a href="https://docs.cloud.google.com/assured-workloads/docs/overview">Google Cloud: Overview of Assured Workloads</a> (2026-12-18)</li>
+<li id="t15-30"><a href="https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview">Google Cloud: Overview of Access Transparency</a> (2026-12-16)</li>
+<li id="t15-31"><a href="https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview">Google Cloud: Overview of Access Approval</a> (2026-12-16)</li>
+</ol>
+<p>Masking rule names, audit log defaults and IAM role names come from general product knowledge plus these pages; the <code>CREATE POLICY</code> syntax was copied from source 4 but not executed.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Security features (ABAC, ingress policies, Unity Catalog secrets) moved fast in late 2026, so current docs were the evidence.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>. <b>Confidence: medium-high</b>: statuses from docs checked today; cost figures are assumptions; labs not executed.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks governs data with SQL privilege grants in Unity Catalog; Google Cloud governs with IAM bindings plus BigQuery&#39;s row, column and masking features.</li>
+<li>Scale fine-grained control with tags: governed tags + ABAC (Databricks) or policy tags + data policies (Google Cloud), fed by Data Classification or Sensitive Data Protection.</li>
+<li>Perimeters stop exfiltration with valid credentials: Private Link and network policies vs VPC Service Controls.</li>
+<li>For regulated work: compliance security profile and CMK vs Assured Workloads, CMEK/EKM, Access Transparency and Access Approval.</li>
+<li>Audit is only useful if queried: <code>system.access.audit</code> (Public Preview) vs Cloud Audit Logs sinks.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts">UC permissions concepts</a> · <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/">ABAC</a> · <a href="https://docs.databricks.com/aws/en/security/privacy/security-profile">Compliance security profile</a></li>
+<li><a href="https://docs.cloud.google.com/iam/docs/deny-overview">IAM deny policies</a> · <a href="https://docs.cloud.google.com/bigquery/docs/column-data-masking-intro">BigQuery data masking</a> · <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a> · <a href="https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview">Access Approval</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
