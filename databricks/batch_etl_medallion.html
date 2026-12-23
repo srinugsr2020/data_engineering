@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 8 — Batch ETL and the medallion architecture</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 8</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 8 of 27 — Batch ETL and the medallion architecture</h1>
+<p>Bronze/silver/gold design, contracts, idempotency and reprocessing; Lakeflow pipelines (streaming tables, materialized views, flows, AUTO CDC, expectations), MERGE and multi-statement transactions vs Dataform, BigQuery MERGE, scheduled queries, materialized views, BigQuery pipelines, Managed Spark batch and Dataflow batch.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for concepts and syntax shown, <b>medium</b> for prices (assumed rates) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Most analytics value still comes from batch pipelines: take raw data, clean it, join it, and publish trusted tables on a schedule.
+The hard parts aren't the transformations; they are <b>re-running safely</b> (idempotency), <b>handling late and changed records</b> (CDC, slowly changing dimensions),
+<b>reprocessing history</b> when logic changes, and <b>agreeing on what each table promises</b> (contracts). The <b>medallion architecture</b> is a naming
+convention for those promises <a class="cite" href="sources.html#t08-1">[1]</a>.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Bronze</b> = raw, append-only, replayable copy of the source (keep everything, add load metadata). <b>Silver</b> = cleaned, typed, deduplicated, conformed entities (one row per business key, or full history).
+<b>Gold</b> = business-ready aggregates and dimensional models for BI, ML and apps.</li>
+<li><b>Databricks</b>: you declare tables in a <b>Lakeflow pipeline</b> (formerly Delta Live Tables / DLT) as <i>streaming tables</i> (incremental, process each record once) and
+<i>materialized views</i> (recomputed, incrementally when possible). The pipeline works out order, retries and incremental logic.</li>
+<li><b>Google Cloud</b>: the common pattern is <b>ELT inside BigQuery</b>: land raw data, then transform with SQL managed by <b>Dataform</b> (SQLX files, dependency graph, incremental tables, assertions).
+Spark (Managed Service for Apache Spark, formerly Dataproc) or <b>Dataflow</b> handle heavy or non-SQL transforms.</li></ul>
+<p>So Databricks gives you one declarative engine for batch and streaming; Google Cloud gives you a SQL-first warehouse workflow plus separate engines for the rest.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: medallion on Databricks <a class="cite" href="sources.html#t08-1">[1]</a></h3>
+<p>Databricks recommends (but doesn't require) a multi-layer design, typically one Unity Catalog <b>schema per layer</b> (for example <code>retail.bronze</code>, <code>retail.silver</code>, <code>retail.gold</code>) <a class="cite" href="sources.html#t08-1">[1]</a>.</p>
+<table class="vs"><thead><tr><th>Layer</th><th class="db">What goes in</th><th>Contract (what consumers can rely on)</th><th>Typical object</th></tr></thead><tbody>
+<tr><td><b>Bronze</b></td><td>Raw records as received (JSON strings, CDC events, files), plus <code>_ingest_ts</code>, source file name, batch id. No cleanup.</td><td>Complete and replayable; schema may drift; duplicates possible.</td><td>Streaming table fed by Auto Loader, Kafka, Lakeflow Connect or Zerobus Ingest (Topic 7).</td></tr>
+<tr><td><b>Silver</b></td><td>Typed, validated, deduplicated, conformed entities; invalid rows quarantined; CDC applied (current state or history).</td><td>One row per key (SCD 1) or one row per version (SCD 2); stable column names and types; documented quality rules.</td><td>Streaming table with AUTO CDC, or materialized view.</td></tr>
+<tr><td><b>Gold</b></td><td>Facts, dimensions, aggregates, feature tables shaped for a use case.</td><td>Business definitions (for example "net revenue"); SLAs on freshness; backward-compatible changes only.</td><td>Materialized view (incremental refresh) or table built with MERGE.</td></tr>
+</tbody></table>
+<p><b>Lakeflow pipelines</b> (docs title: "Spark Declarative Pipelines on Lakeflow") are built on open-source Apache Spark Declarative Pipelines and read from cloud storage, Kafka, Kinesis, Pub/Sub, Event Hubs and Pulsar <a class="cite" href="sources.html#t08-2">[2]</a>.</p>
+<p><b>Datasets in a Lakeflow pipeline</b> <a class="cite" href="sources.html#t08-3">[3]</a>:</p>
+<ul>
+<li><b>Streaming table</b>: a Unity Catalog managed table that is also a streaming target. Each input record is processed exactly once, assuming an append-only source. Use for ingestion and incremental, append-style transforms.</li>
+<li><b>Materialized view (MV)</b>: a managed table whose contents always equal the result of its query (batch semantics). Use for joins, aggregations and anything whose sources can update or delete.</li>
+<li><b>View</b>: not persisted; for intermediate logic and expectations inside one pipeline.</li>
+<li><b>Flow</b>: the unit of processing that reads a source and writes a target. Types: <i>append</i>, <i>update</i>, <i>AUTO CDC</i>, and the implicit <i>materialized view</i> flow. Several append flows can write into one streaming table (for example, two regions into one bronze table, or a one-time backfill flow with <code>ONCE</code>).</li>
+<li><b>Sink</b>: a streaming target outside the catalog tables (Delta, Kafka, Event Hubs, custom Python data source).</li>
+</ul>
+
+<h3>Intermediate: AUTO CDC, expectations, pipeline modes, editor <a class="cite" href="sources.html#t08-4">[4]</a><a class="cite" href="sources.html#t08-9">[9]</a><a class="cite" href="sources.html#t08-6">[6]</a><a class="cite" href="sources.html#t08-8">[8]</a></h3>
+<ul>
+<li><b>AUTO CDC</b> <span class="badge b-lvl">no release label</span> (formerly <code>APPLY CHANGES</code>; same syntax, the old name still works) applies a change feed to a streaming table. You give <b>keys</b>, a <b>sequence column</b> (<code>SEQUENCE BY</code>; use a <code>STRUCT</code> to break ties), how to spot deletes and truncates, and the target type:
+<b>SCD type 1</b> (overwrite, keep latest), <b>SCD type 2</b> (new row per version with <code>__START_AT</code>/<code>__END_AT</code>), or <b>bitemporal</b>. Out-of-order events are handled for you: a late update with a lower sequence number is ignored in SCD 1 and slotted into history in SCD 2 <a class="cite" href="sources.html#t08-4">[4]</a>.</li>
+<li><b>AUTO CDC FROM SNAPSHOT</b> computes changes by comparing successive full snapshots, for sources that can't produce a change feed. You can combine one snapshot flow with CDC flows into an SCD 1 target (triggered mode only) <a class="cite" href="sources.html#t08-4">[4]</a>.</li>
+<li>AUTO CDC needs serverless pipelines or the Pro/Advanced edition, and is <b>not</b> part of open-source Apache Spark Declarative Pipelines <a class="cite" href="sources.html#t08-4">[4]</a>.</li>
+<li><b>Expectations</b> <a class="cite" href="sources.html#t08-9">[9]</a>: named SQL Boolean constraints on a dataset, with an action: keep and record (<code>EXPECT</code>), drop the row (<code>ON VIOLATION DROP ROW</code>), or fail the update (<code>ON VIOLATION FAIL UPDATE</code>). Metrics land in the pipeline event log. Data quality in depth is Topic 11.</li>
+<li><b>Pipeline modes</b> <a class="cite" href="sources.html#t08-6">[6]</a>: <b>triggered</b> processes the data available at start and stops (streaming flows use the <code>AvailableNow</code> trigger), suited to updates every 10 minutes to daily; <b>continuous</b> keeps running (micro-batches at <code>pipelines.trigger.interval</code>), suited to freshness from about 10 seconds to minutes. Databricks recommends running continuous pipelines from a <b>continuous job</b>. A <b>target freshness</b> setting <span class="badge b-beta">Beta</span> lets continuous pipelines refresh each flow only as often as needed.</li>
+<li><b>Lakeflow Pipelines Editor</b> <a class="cite" href="sources.html#t08-8">[8]</a> (formerly the multi-file editor): an IDE for pipeline source folders with a live dependency graph, data previews, per-table execution insights, an issues panel, <b>Run file</b> / refresh single table, Git integration, and Genie Code (agent mode) built in.</li>
+</ul>
+
+<h3>Advanced: serverless, incremental MVs, MERGE, transactions, Spark jobs <a class="cite" href="sources.html#t08-5">[5]</a><a class="cite" href="sources.html#t08-7">[7]</a><a class="cite" href="sources.html#t08-10">[10]</a><a class="cite" href="sources.html#t08-11">[11]</a></h3>
+<ul>
+<li><b>Serverless pipelines</b> <a class="cite" href="sources.html#t08-7">[7]</a> are the default for new pipelines: Unity Catalog required, no cluster configuration. Choose <b>performance-optimized</b> (fast start) or <b>standard</b> mode (startup typically 4–6 minutes, fewer DBUs) on the job schedule. Attach a <b>serverless usage policy</b> <span class="badge b-beta">Public Preview</span> (formerly serverless budget policy) for cost tags.</li>
+<li><b>Incremental refresh of materialized views</b> <a class="cite" href="sources.html#t08-5">[5]</a> needs serverless. The engine tries to process only changed source rows; results are always equal to a full recompute. Best supported sources are Delta tables, MVs, streaming tables and Unity Catalog managed Iceberg tables. Enable <b>row tracking</b> and <b>deletion vectors</b> on sources. Some query shapes or source changes force a <b>full recompute</b>; a <b>refresh policy</b> can make the refresh fail instead of silently recomputing. Don't build MVs over sources that don't keep history (Kafka) or that you purge; use streaming tables.</li>
+<li><b>Standalone</b> streaming tables and MVs can be created from Databricks SQL (<code>CREATE STREAMING TABLE</code>, <code>CREATE MATERIALIZED VIEW</code>) without writing a pipeline; Databricks runs a managed pipeline for them (always triggered).</li>
+<li><b>MERGE INTO</b> <a class="cite" href="sources.html#t08-11">[11]</a>: the classic upsert on Delta tables: <code>WHEN MATCHED [AND cond] THEN UPDATE/DELETE</code>, <code>WHEN NOT MATCHED THEN INSERT</code>, <code>WHEN NOT MATCHED BY SOURCE THEN DELETE</code>. Make the source unique per key first (deduplicate on the sequence column) or the MERGE fails with multiple matches. Use it in jobs or <code>foreachBatch</code> when you need logic AUTO CDC doesn't offer.</li>
+<li><b>Multi-statement transactions</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t08-10">[10]</a><a class="cite" href="sources.html#t08-19">[19]</a>: <code>BEGIN ATOMIC … END;</code> (non-interactive, auto commit/rollback) or <code>BEGIN TRANSACTION … COMMIT/ROLLBACK</code> (interactive, SQL warehouses). Tables must be Unity Catalog managed Delta or Iceberg tables with <b>catalog commits</b> enabled. Use them to publish several gold tables together, or to close and insert an SCD 2 row atomically.</li>
+<li><b>Spark batch jobs as the alternative</b>: plain PySpark/SQL notebooks or Python wheels in <b>Lakeflow Jobs</b>, using <code>MERGE</code>, <code>INSERT OVERWRITE … REPLACE WHERE</code> for partition-scoped rewrites, and Structured Streaming with <code>availableNow</code> for incremental batch. You own ordering, retries, checkpoints and quality checks, but get full control (custom libraries, any write pattern). Databricks positions pipelines as the default and jobs for imperative logic.</li>
+</ul>
+<div class="callout tip"><b class="t">Idempotency rules that work on both platforms</b><ul>
+<li>Bronze is append-only and keyed by source position (file name, offset, CDC LSN) so replays can be detected.</li>
+<li>Silver writes are <b>upserts on a business key ordered by a sequence column</b>, never blind inserts.</li>
+<li>Gold is either fully derived (MV) or rewritten per partition (<code>REPLACE WHERE</code> / partition overwrite) so re-running a day gives the same answer.</li>
+<li>Reprocessing = full refresh of the affected silver/gold tables from bronze. Keep bronze long enough to make that possible.</li></ul></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: medallion as BigQuery datasets</h3>
+<p>Google Cloud has no product called "medallion"; teams use the same idea with <b>one BigQuery dataset per layer</b> (for example <code>retail_bronze</code>, <code>retail_silver</code>, <code>retail_gold</code>), or with raw files in Cloud Storage as an extra layer before bronze.
+Raw data arrives by load jobs, BigQuery Data Transfer Service, Datastream, Pub/Sub BigQuery subscriptions or the Storage Write API (Topic 7). Then transformations run <b>inside BigQuery</b> as SQL (ELT).</p>
+<ul>
+<li><b>BigQuery MERGE</b> <a class="cite" href="sources.html#t08-20">[20]</a>: GoogleSQL DML with <code>WHEN MATCHED</code>, <code>WHEN NOT MATCHED [BY TARGET]</code> and <code>WHEN NOT MATCHED BY SOURCE</code>. Same rule as Databricks: deduplicate the source per key first. Partition and cluster the target so MERGE prunes.</li>
+<li><b>Scheduled queries</b> <a class="cite" href="sources.html#t08-16">[16]</a> <span class="badge b-lvl">no release label</span>: run any GoogleSQL (DDL, DML, scripts) on a schedule through BigQuery Data Transfer Service, with run-time parameters such as <code>@run_date</code>. Simple, but no dependency graph. Docs warn that schedules exactly on the hour may fire more than once; use an off-the-hour time or make the SQL idempotent.</li>
+<li><b>Materialized views</b> <a class="cite" href="sources.html#t08-15">[15]</a> <span class="badge b-lvl">no release label</span>: <b>incremental</b> MVs support a limited SQL subset, always return fresh results (BigQuery merges the cached result with recent base-table changes) and can be used automatically for matching queries (<b>smart tuning</b>). <b>Non-incremental</b> MVs (<code>allow_non_incremental_definition = true</code>) support most SQL but each refresh recomputes everything.</li>
+</ul>
+
+<h3>Intermediate: Dataform and BigQuery pipelines <a class="cite" href="sources.html#t08-12">[12]</a><a class="cite" href="sources.html#t08-13">[13]</a><a class="cite" href="sources.html#t08-14">[14]</a></h3>
+<ul>
+<li><b>Dataform</b> <a class="cite" href="sources.html#t08-12">[12]</a> <span class="badge b-lvl">no release label</span>: a free service for SQL transformation workflows in BigQuery. You write <b>SQLX</b> files (SQL plus a <code>config { }</code> block and JavaScript templating) in a Git-backed <b>repository</b>, develop in <b>workspaces</b>, and Dataform <b>compiles</b> to plain SQL, builds the dependency graph from <code>${ref("…")}</code> calls, and runs it in order. Action types include <code>declaration</code> (a source), <code>table</code>, <code>view</code>, <code>incremental</code>, <code>operations</code> (custom SQL) and <code>assertion</code> (data quality test). Compilation is hermetic and doesn't touch BigQuery; validation happens in dry runs or execution.</li>
+<li><b>Incremental tables</b> <a class="cite" href="sources.html#t08-13">[13]</a>: <code>type: "incremental"</code> builds the table fully on first run, then only inserts or merges new rows. Use <code>${when(incremental(), …)}</code> to filter new rows (for example <code>WHERE ts &gt; (SELECT MAX(ts) FROM ${self()})</code>) and <code>uniqueKey</code> to turn inserts into a MERGE. <code>updatePartitionFilter</code> limits the target partitions scanned by that MERGE. A run with <b>full refresh</b> rebuilds from scratch (your reprocessing path).</li>
+<li><b>Assertions</b>: built-in (<code>nonNull</code>, <code>uniqueKey</code>, <code>rowConditions</code>) and custom SQL; a failing assertion fails dependent actions.</li>
+<li><b>Release configurations and workflow configurations</b> compile a Git branch with variables per environment and run selected actions on a schedule. Orchestration across services goes to Managed Service for Apache Airflow (formerly Cloud Composer) or Workflows (Topic 12).</li>
+<li><b>BigQuery pipelines</b> <a class="cite" href="sources.html#t08-14">[14]</a> <span class="badge b-lvl">no release label</span>: a BigQuery Studio code asset, powered by Dataform, that chains SQL queries, notebooks, data preparations, SQLX tasks and property graphs <span class="badge b-beta">Preview</span> into a scheduled sequence. Console only; a run that overlaps the next schedule causes the next run to be skipped. Good for analysts; Dataform repositories are better for engineering teams with CI/CD.</li>
+</ul>
+
+<h3>Advanced: heavy transforms outside SQL, transactions, reprocessing <a class="cite" href="sources.html#t08-17">[17]</a><a class="cite" href="sources.html#t08-18">[18]</a></h3>
+<ul>
+<li><b>Managed Service for Apache Spark batches</b> <a class="cite" href="sources.html#t08-17">[17]</a>: submit PySpark, Spark SQL, SparkR or Scala/Java batches to serverless (<code>gcloud dataproc batches submit</code>), billed only while running, or run on an ephemeral cluster. Use the Spark BigQuery connector or Lakehouse (formerly BigLake) Iceberg tables. Choose this for existing Spark code, complex Python logic or ML feature engineering.</li>
+<li><b>Dataflow batch</b> <a class="cite" href="sources.html#t08-18">[18]</a>: Apache Beam pipelines (Java, Python, Go) with <b>Dataflow Shuffle</b> outside the workers and <b>FlexRS</b> (about 40% cheaper vCPU and memory, start delayed up to 6 hours). Pick it when the same Beam code must run in batch and streaming, or for file-to-file and non-BigQuery sinks.</li>
+<li><b>Transactions in BigQuery</b>: multi-statement transactions inside scripts (<code>BEGIN TRANSACTION; … COMMIT TRANSACTION;</code>) can change several tables atomically. Dataform <code>operations</code> actions can wrap them. <span class="badge b-unk">unknown — not verified</span> for any limits in your edition; verify against the current transactions doc.</li>
+<li><b>SCD type 2 on BigQuery</b>: there is no AUTO CDC equivalent; write it yourself as a MERGE that closes the current row and inserts the new one (often a two-step MERGE or a MERGE on a union of "close" and "insert" rows), or use a Dataform package. Datastream's CDC into BigQuery keeps only current state (SCD 1).</li>
+<li><b>Reprocessing</b>: keep bronze tables (time travel covers only up to 7 days; keep raw files or bronze tables longer), run Dataform with full refresh for affected actions, and backfill by date range with variables.</li>
+</ul>
+<div class="callout pain"><b class="t">Biggest gap to know</b><p>Databricks gives you SCD 1/2 and out-of-order CDC handling as one declaration (AUTO CDC). On BigQuery you build and test that MERGE logic yourself. Budget engineering time for it.</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> in the Lakeflow Pipelines Editor creates, edits and debugs pipelines in agent mode: it explores tables, writes streaming tables and MVs, runs the pipeline and reads errors <a class="cite" href="sources.html#t08-8">[8]</a>.</li>
+<li><b>Lakeflow Designer</b> lets analysts build pipelines visually or by natural language that compile to pipeline code (Topic 6).</li>
+<li>Governance: agents act with the user's Unity Catalog permissions; generated code still goes through Git and review.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b> and the <b>Data Engineering Agent</b> generate and modify Dataform SQLX and pipelines from natural language (Topic 6).</li>
+<li><b>Data Agent Kit</b> lets coding agents build and deploy Dataform and Spark pipelines from the IDE.</li>
+<li>Governance: runs under the user's IAM; Dataform executes as a configured service account.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail here</b><p>Agents happily write a plain <code>INSERT</code> where a keyed MERGE or AUTO CDC is needed, ignore late and out-of-order events, and skip deduplication. Review every generated silver step for: key, sequence column, delete handling, and what happens on re-run.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: retail medallion in one Lakeflow pipeline</div><pre class="mermaid">flowchart LR
+  SRC[&quot;Sources&lt;br/&gt;files, Kafka, DB CDC&quot;] --&gt; AL[&quot;Auto Loader / Lakeflow Connect&quot;]
+  subgraph PIPE[&quot;Lakeflow pipeline (serverless, triggered)&quot;]
+    B1[&quot;bronze_orders&lt;br/&gt;streaming table&quot;]
+    B2[&quot;bronze_customers_cdc&lt;br/&gt;streaming table&quot;]
+    S1[&quot;silver_orders&lt;br/&gt;AUTO CDC SCD 1&quot;]
+    S2[&quot;silver_customers&lt;br/&gt;AUTO CDC SCD 2&quot;]
+    G1[&quot;gold_daily_revenue&lt;br/&gt;materialized view&quot;]
+    G2[&quot;gold_customer_ltv&lt;br/&gt;materialized view&quot;]
+  end
+  AL --&gt; B1 &amp; B2
+  B1 -- &quot;expectations&quot; --&gt; S1
+  B2 --&gt; S2
+  S1 --&gt; G1
+  S1 &amp; S2 --&gt; G2
+  G1 &amp; G2 --&gt; BI[&quot;AI/BI dashboards, Genie Agents&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[&quot;Sources&lt;br/&gt;files, Kafka, DB CDC&quot;] --&gt; AL[&quot;Auto Loader / Lakeflow Connect&quot;]
+  subgraph PIPE[&quot;Lakeflow pipeline (serverless, triggered)&quot;]
+    B1[&quot;bronze_orders&lt;br/&gt;streaming table&quot;]
+    B2[&quot;bronze_customers_cdc&lt;br/&gt;streaming table&quot;]
+    S1[&quot;silver_orders&lt;br/&gt;AUTO CDC SCD 1&quot;]
+    S2[&quot;silver_customers&lt;br/&gt;AUTO CDC SCD 2&quot;]
+    G1[&quot;gold_daily_revenue&lt;br/&gt;materialized view&quot;]
+    G2[&quot;gold_customer_ltv&lt;br/&gt;materialized view&quot;]
+  end
+  AL --&gt; B1 &amp; B2
+  B1 -- &quot;expectations&quot; --&gt; S1
+  B2 --&gt; S2
+  S1 --&gt; G1
+  S1 &amp; S2 --&gt; G2
+  G1 &amp; G2 --&gt; BI[&quot;AI/BI dashboards, Genie Agents&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: ELT in BigQuery with Dataform, Spark/Dataflow for heavy steps</div><pre class="mermaid">flowchart LR
+  SRC[&quot;Sources&lt;br/&gt;files, DBs, events&quot;] --&gt; L[&quot;Load jobs / Datastream /&lt;br/&gt;Pub/Sub BigQuery subscription&quot;]
+  L --&gt; B[&quot;retail_bronze&lt;br/&gt;raw tables&quot;]
+  subgraph DF[&quot;Dataform repository (Git) - workflow configuration&quot;]
+    D1[&quot;declarations&quot;]
+    S1[&quot;silver_orders&lt;br/&gt;incremental + uniqueKey&quot;]
+    S2[&quot;silver_customers_scd2&lt;br/&gt;operations: MERGE&quot;]
+    A[&quot;assertions&quot;]
+    G[&quot;gold_daily_revenue&lt;br/&gt;table&quot;]
+  end
+  B --&gt; D1 --&gt; S1 &amp; S2
+  S1 --&gt; A --&gt; G
+  S2 --&gt; G
+  G --&gt; MV[&quot;materialized view&lt;br/&gt;for dashboards&quot;]
+  HEAVY[&quot;Managed Spark batch /&lt;br/&gt;Dataflow batch&quot;] -. &quot;heavy or non-SQL steps&quot; .-&gt; S1</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[&quot;Sources&lt;br/&gt;files, DBs, events&quot;] --&gt; L[&quot;Load jobs / Datastream /&lt;br/&gt;Pub/Sub BigQuery subscription&quot;]
+  L --&gt; B[&quot;retail_bronze&lt;br/&gt;raw tables&quot;]
+  subgraph DF[&quot;Dataform repository (Git) - workflow configuration&quot;]
+    D1[&quot;declarations&quot;]
+    S1[&quot;silver_orders&lt;br/&gt;incremental + uniqueKey&quot;]
+    S2[&quot;silver_customers_scd2&lt;br/&gt;operations: MERGE&quot;]
+    A[&quot;assertions&quot;]
+    G[&quot;gold_daily_revenue&lt;br/&gt;table&quot;]
+  end
+  B --&gt; D1 --&gt; S1 &amp; S2
+  S1 --&gt; A --&gt; G
+  S2 --&gt; G
+  G --&gt; MV[&quot;materialized view&lt;br/&gt;for dashboards&quot;]
+  HEAVY[&quot;Managed Spark batch /&lt;br/&gt;Dataflow batch&quot;] -. &quot;heavy or non-SQL steps&quot; .-&gt; S1</pre></details></div><div class="diagram"><div class="cap">Comparison: choosing the batch engine</div><pre class="mermaid">flowchart TB
+  Q[&quot;New batch transform&quot;] --&gt; SQLQ{&quot;Pure SQL over&lt;br/&gt;warehouse tables?&quot;}
+  SQLQ -- &quot;yes&quot; --&gt; CDC{&quot;Needs CDC / SCD 2?&quot;}
+  CDC -- &quot;Databricks&quot; --&gt; A1[&quot;Lakeflow pipeline + AUTO CDC&quot;]
+  CDC -- &quot;Google Cloud&quot; --&gt; A2[&quot;Dataform + hand-written MERGE&quot;]
+  SQLQ -- &quot;no, Python/Spark logic&quot; --&gt; SP[&quot;Databricks job or pipeline in Python&lt;br/&gt;vs Managed Spark batch&quot;]
+  SQLQ -- &quot;same code for batch + stream&quot; --&gt; BM[&quot;Pipelines with streaming tables&lt;br/&gt;vs Dataflow / Beam&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q[&quot;New batch transform&quot;] --&gt; SQLQ{&quot;Pure SQL over&lt;br/&gt;warehouse tables?&quot;}
+  SQLQ -- &quot;yes&quot; --&gt; CDC{&quot;Needs CDC / SCD 2?&quot;}
+  CDC -- &quot;Databricks&quot; --&gt; A1[&quot;Lakeflow pipeline + AUTO CDC&quot;]
+  CDC -- &quot;Google Cloud&quot; --&gt; A2[&quot;Dataform + hand-written MERGE&quot;]
+  SQLQ -- &quot;no, Python/Spark logic&quot; --&gt; SP[&quot;Databricks job or pipeline in Python&lt;br/&gt;vs Managed Spark batch&quot;]
+  SQLQ -- &quot;same code for batch + stream&quot; --&gt; BM[&quot;Pipelines with streaming tables&lt;br/&gt;vs Dataflow / Beam&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: retail orders medallion <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> an online retailer lands order events (JSON files, hourly) and a customer CDC feed from Postgres. Orders can be updated (status changes) and arrive late. Finance wants daily net revenue by store by 06:00; marketing wants customer lifetime value with address history.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Bronze: Auto Loader streaming tables <code>bronze_orders</code>, <code>bronze_customers_cdc</code>.</li>
+<li>Silver: AUTO CDC into <code>silver_orders</code> (SCD 1, key <code>order_id</code>, sequence <code>updated_at</code>) and <code>silver_customers</code> (SCD 2, track address only). Expectations drop rows with null keys or negative amounts.</li>
+<li>Gold: MVs <code>gold_daily_revenue</code> and <code>gold_customer_ltv</code>, incrementally refreshed. Triggered serverless pipeline in standard mode, scheduled at 04:00.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Bronze: load jobs (or BigQuery Data Transfer Service from Cloud Storage) into <code>retail_bronze.orders_raw</code>; Datastream into <code>retail_bronze.customers</code> in append-only mode to keep change history.</li>
+<li>Silver: Dataform incremental <code>silver_orders</code> with <code>uniqueKey: ["order_id"]</code> and a dedup <code>QUALIFY ROW_NUMBER()</code>; <code>operations</code> action with a MERGE for <code>silver_customers_scd2</code>; assertions on keys.</li>
+<li>Gold: Dataform table <code>gold_daily_revenue</code> partitioned by date, plus an incremental MV for the dashboard. Workflow configuration at 04:00.</li></ul></div></div>
+<h3>Scenario B: logic change needs a 2-year backfill <span class="badge b-unk">made up for illustration</span></h3>
+<p>The definition of "net revenue" changes to exclude marketplace fees. On Databricks: update the gold MV query; the next refresh recomputes fully (the engine detects the definition change), or run a full refresh of the affected tables only. Silver and bronze stay as they are.
+On Google Cloud: change the SQLX, run the gold action with <b>full refresh</b> (or a date-ranged backfill using a variable), and check cost first with a dry run. In both cases the backfill is only possible because bronze/silver kept history.</p>
+<h3>Scenario C: warehouse-style transactions on the lakehouse <span class="badge b-ok">from a published source</span></h3>
+<p>Databricks' GA announcement for multi-statement transactions (2026) quotes customers who previously couldn't close an old record and insert its replacement atomically; with transactions, both commit as one unit <a class="cite" href="sources.html#t08-19">[19]</a>. Treat as a vendor claim.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Duplicates after re-runs</b> (blind <code>INSERT</code> into silver, or scheduled query firing twice).</td><td>Count by business key &gt; 1; row counts jump after retries.</td><td>Keyed MERGE / AUTO CDC / Dataform <code>uniqueKey</code>; dedupe source with <code>ROW_NUMBER()</code> on a sequence column.</td></tr>
+<tr><td>2</td><td><b>MERGE fails with "multiple source rows matched"</b>.</td><td>Job errors on MERGE.</td><td>Deduplicate the source per key before MERGE; pick latest by sequence.</td></tr>
+<tr><td>3</td><td><b>Materialized view silently does full recomputes</b> (cost spike).</td><td>Pipeline event log / refresh details show full recompute; BigQuery refresh jobs in <code>INFORMATION_SCHEMA</code> scan whole tables.</td><td>Enable row tracking and deletion vectors on Databricks sources; set a refresh policy that fails instead; on BigQuery keep MVs within the incremental SQL subset.</td></tr>
+<tr><td>4</td><td><b>Can't reprocess</b> because bronze was truncated or the source (Kafka) no longer has the data.</td><td>Backfill requests that can't be met.</td><td>Keep bronze append-only with long retention; never build MVs directly over Kafka; archive raw files.</td></tr>
+<tr><td>5</td><td><b>Streaming table over a source that updates</b> (Databricks) breaks with errors about non-append changes.</td><td>Stream failures after upstream UPDATE/DELETE.</td><td>Use an MV, AUTO CDC from a change feed, or <code>skipChangeCommits</code> knowingly.</td></tr>
+<tr><td>6</td><td><b>Hand-written SCD 2 bugs</b> on BigQuery (overlapping validity ranges, lost deletes).</td><td>Assertion: more than one current row per key; gaps in date ranges.</td><td>Tested Dataform package or carefully reviewed MERGE; assertions for one-current-row and no overlaps.</td></tr>
+<tr><td>7</td><td><b>Gold changes break dashboards</b> (renamed columns).</td><td>Broken BI queries after deploy.</td><td>Treat gold as an API: additive changes only, versioned tables or views, lineage checks before deploy (Topic 14).</td></tr>
+<tr><td>8</td><td><b>Pipeline sprawl</b>: one pipeline or Dataform repo per table.</td><td>Hundreds of tiny jobs; startup overhead dominates cost.</td><td>Group tables by domain and freshness SLA into a few pipelines/workflows.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build the same small retail medallion (orders + customers) on both platforms. Each part takes about 30 minutes and costs a few dollars at most.</p>
+<h3>Databricks (serverless pipeline; needs Unity Catalog and serverless)</h3>
+<p><b>Setup:</b> run in the SQL editor to create a landing schema with synthetic raw data.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">CATALOG</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t08;
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t08.landing;
+<span class="k">CREATE</span> <span class="k">TABLE</span> t08.landing.orders_raw (order_id <span class="k">INT</span>, customer_id <span class="k">INT</span>, store <span class="k">STRING</span>,
+  amount DECIMAL(10,2), status <span class="k">STRING</span>, updated_at <span class="k">TIMESTAMP</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> t08.landing.orders_raw <span class="k">VALUES</span>
+ (1, 10, <span class="s">&#x27;NYC&#x27;</span>,  50.00, <span class="s">&#x27;PLACED&#x27;</span>,    <span class="s">&#x27;2026-12-01 10:00&#x27;</span>),
+ (2, 11, <span class="s">&#x27;SFO&#x27;</span>, 120.00, <span class="s">&#x27;PLACED&#x27;</span>,    <span class="s">&#x27;2026-12-01 11:00&#x27;</span>),
+ (1, 10, <span class="s">&#x27;NYC&#x27;</span>,  45.00, <span class="s">&#x27;ADJUSTED&#x27;</span>,  <span class="s">&#x27;2026-12-01 12:00&#x27;</span>),
+ (3, 10, <span class="s">&#x27;NYC&#x27;</span>, -5.00,  <span class="s">&#x27;PLACED&#x27;</span>,    <span class="s">&#x27;2026-12-02 09:00&#x27;</span>),   <span class="c">-- bad row</span>
+ (2, 11, <span class="s">&#x27;SFO&#x27;</span>, 120.00, <span class="s">&#x27;CANCELLED&#x27;</span>, <span class="s">&#x27;2026-12-02 10:00&#x27;</span>);
+<span class="k">CREATE</span> <span class="k">TABLE</span> t08.landing.customers_cdc (customer_id <span class="k">INT</span>, name <span class="k">STRING</span>, city <span class="k">STRING</span>,
+  op <span class="k">STRING</span>, seq BIGINT);
+<span class="k">INSERT</span> <span class="k">INTO</span> t08.landing.customers_cdc <span class="k">VALUES</span>
+ (10, <span class="s">&#x27;Ana&#x27;</span>,  <span class="s">&#x27;Boston&#x27;</span>, <span class="s">&#x27;INSERT&#x27;</span>, 1), (11, <span class="s">&#x27;Raj&#x27;</span>, <span class="s">&#x27;Austin&#x27;</span>, <span class="s">&#x27;INSERT&#x27;</span>, 1),
+ (10, <span class="s">&#x27;Ana&#x27;</span>,  <span class="s">&#x27;Denver&#x27;</span>, <span class="s">&#x27;UPDATE&#x27;</span>, 2);</code></pre></div>
+<p><b>Pipeline:</b> New → ETL pipeline, default catalog <code>t08</code>, schema <code>retail</code>, serverless. In the Lakeflow Pipelines Editor add this file:</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="k">from</span> pyspark <span class="k">import</span> pipelines <span class="k">as</span> dp
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+<span class="c"># Bronze: append-only copies of landing data, with load metadata</span>
+@dp.table(name=<span class="s">&quot;bronze_orders&quot;</span>)
+<span class="k">def</span> bronze_orders():
+    <span class="k">return</span> spark.readStream.table(<span class="s">&quot;t08.landing.orders_raw&quot;</span>).withColumn(<span class="s">&quot;_ingest_ts&quot;</span>, F.current_timestamp())
+
+@dp.table(name=<span class="s">&quot;bronze_customers_cdc&quot;</span>)
+<span class="k">def</span> bronze_customers_cdc():
+    <span class="k">return</span> spark.readStream.table(<span class="s">&quot;t08.landing.customers_cdc&quot;</span>)
+
+<span class="c"># Silver orders: quality rules, then SCD type 1 (latest state per order)</span>
+@dp.temporary_view
+@dp.expect_or_drop(<span class="s">&quot;positive_amount&quot;</span>, <span class="s">&quot;amount &gt; 0&quot;</span>)
+@dp.expect_or_drop(<span class="s">&quot;has_key&quot;</span>, <span class="s">&quot;order_id IS NOT NULL&quot;</span>)
+<span class="k">def</span> orders_clean():
+    <span class="k">return</span> spark.readStream.table(<span class="s">&quot;bronze_orders&quot;</span>)
+
+dp.create_streaming_table(<span class="s">&quot;silver_orders&quot;</span>)
+dp.create_auto_cdc_flow(target=<span class="s">&quot;silver_orders&quot;</span>, source=<span class="s">&quot;orders_clean&quot;</span>,
+    keys=[<span class="s">&quot;order_id&quot;</span>], sequence_by=F.col(<span class="s">&quot;updated_at&quot;</span>),
+    except_column_list=[<span class="s">&quot;_ingest_ts&quot;</span>], stored_as_scd_type=1)
+
+<span class="c"># Silver customers: SCD type 2 (full history)</span>
+dp.create_streaming_table(<span class="s">&quot;silver_customers&quot;</span>)
+dp.create_auto_cdc_flow(target=<span class="s">&quot;silver_customers&quot;</span>, source=<span class="s">&quot;bronze_customers_cdc&quot;</span>,
+    keys=[<span class="s">&quot;customer_id&quot;</span>], sequence_by=F.col(<span class="s">&quot;seq&quot;</span>),
+    apply_as_deletes=F.expr(<span class="s">&quot;op = &#x27;DELETE&#x27;&quot;</span>),
+    except_column_list=[<span class="s">&quot;op&quot;</span>, <span class="s">&quot;seq&quot;</span>], stored_as_scd_type=<span class="s">&quot;2&quot;</span>)
+
+<span class="c"># Gold: materialized views (incrementally refreshed on serverless when possible)</span>
+@dp.materialized_view(name=<span class="s">&quot;gold_daily_revenue&quot;</span>)
+<span class="k">def</span> gold_daily_revenue():
+    <span class="k">return</span> (spark.read.table(<span class="s">&quot;silver_orders&quot;</span>).where(<span class="s">&quot;status &lt;&gt; &#x27;CANCELLED&#x27;&quot;</span>)
+            .groupBy(F.to_date(<span class="s">&quot;updated_at&quot;</span>).alias(<span class="s">&quot;day&quot;</span>), <span class="s">&quot;store&quot;</span>)
+            .agg(F.sum(<span class="s">&quot;amount&quot;</span>).alias(<span class="s">&quot;net_revenue&quot;</span>)))</code></pre></div>
+<p class="small">Decorator names follow the current Python reference (<code>dp.table</code>, <code>dp.materialized_view</code>, <code>dp.expect_or_drop</code>, <code>dp.create_auto_cdc_flow</code>); verify against the current doc if the editor flags one.</p>
+<p><b>Run</b> the pipeline, then query:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">SELECT</span> * <span class="k">FROM</span> t08.retail.silver_orders <span class="k">ORDER</span> <span class="k">BY</span> order_id;      <span class="c">-- order 1 amount 45.00 (latest), order 3 dropped</span>
+<span class="k">SELECT</span> customer_id, city, __START_AT, __END_AT <span class="k">FROM</span> t08.retail.silver_customers <span class="k">ORDER</span> <span class="k">BY</span> 1, 3;
+<span class="k">SELECT</span> * <span class="k">FROM</span> t08.retail.gold_daily_revenue;                    <span class="c">-- 2026-12-01 NYC 45.00 only</span>
+
+<span class="c">-- Re-run the pipeline without new data: counts don&#x27;t change (idempotent).</span>
+<span class="c">-- Atomic publish with a multi-statement transaction (UC managed tables with catalog commits enabled):</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> t08.retail.rev_published (day <span class="k">DATE</span>, store <span class="k">STRING</span>, net_revenue DECIMAL(20,2));
+<span class="k">CREATE</span> <span class="k">TABLE</span> t08.retail.audit_publish (ts <span class="k">TIMESTAMP</span>, tbl <span class="k">STRING</span>);
+BEGIN ATOMIC
+  DELETE <span class="k">FROM</span> t08.retail.rev_published;
+  <span class="k">INSERT</span> <span class="k">INTO</span> t08.retail.rev_published <span class="k">SELECT</span> * <span class="k">FROM</span> t08.retail.gold_daily_revenue;
+  <span class="k">INSERT</span> <span class="k">INTO</span> t08.retail.audit_publish <span class="k">SELECT</span> current_timestamp(), <span class="s">&#x27;rev_published&#x27;</span>;
+END;</code></pre></div>
+<p><b>Expected:</b> silver_orders has orders 1 (45.00, ADJUSTED) and 2 (CANCELLED); customer 10 has two versions (Boston closed at seq 2, Denver open). Expectation metrics show 1 dropped row.
+The transaction step needs catalog commits enabled on the two tables (see the transactions doc for the table property); if it isn't, skip that step.
+<b>Cleanup:</b> delete the pipeline, then <code>DROP CATALOG t08 CASCADE;</code></p>
+
+<h3>Google Cloud (BigQuery + Dataform)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> retail_bronze &amp;&amp; <span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> retail_silver &amp;&amp; <span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> retail_gold
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false &quot;
+CREATE TABLE retail_bronze.orders_raw AS
+SELECT * FROM UNNEST([
+ STRUCT(1 AS order_id, 10 AS customer_id, <span class="s">&#x27;NYC&#x27;</span> AS store, 50.00 AS amount, <span class="s">&#x27;PLACED&#x27;</span> AS status, TIMESTAMP <span class="s">&#x27;2026-12-01 10:00&#x27;</span> AS updated_at),
+ (2, 11, <span class="s">&#x27;SFO&#x27;</span>, 120.00, <span class="s">&#x27;PLACED&#x27;</span>,    TIMESTAMP <span class="s">&#x27;2026-12-01 11:00&#x27;</span>),
+ (1, 10, <span class="s">&#x27;NYC&#x27;</span>,  45.00, <span class="s">&#x27;ADJUSTED&#x27;</span>,  TIMESTAMP <span class="s">&#x27;2026-12-01 12:00&#x27;</span>),
+ (3, 10, <span class="s">&#x27;NYC&#x27;</span>,  -5.00, <span class="s">&#x27;PLACED&#x27;</span>,    TIMESTAMP <span class="s">&#x27;2026-12-02 09:00&#x27;</span>),
+ (2, 11, <span class="s">&#x27;SFO&#x27;</span>, 120.00, <span class="s">&#x27;CANCELLED&#x27;</span>, TIMESTAMP <span class="s">&#x27;2026-12-02 10:00&#x27;</span>)])&quot;</code></pre></div>
+<p>In BigQuery → Dataform, create a repository and a development workspace (or use the open-source CLI: <code>npm i -g @dataform/cli</code>, <code>dataform init</code>; verify current CLI flags). Add these files:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- definitions/bronze_orders.sqlx</span>
+config { type: <span class="s">&quot;declaration&quot;</span>, <span class="k">schema</span>: <span class="s">&quot;retail_bronze&quot;</span>, name: <span class="s">&quot;orders_raw&quot;</span> }
+
+<span class="c">-- definitions/silver_orders.sqlx</span>
+config {
+  type: <span class="s">&quot;incremental&quot;</span>,
+  <span class="k">schema</span>: <span class="s">&quot;retail_silver&quot;</span>,
+  uniqueKey: [<span class="s">&quot;order_id&quot;</span>],
+  bigquery: { partitionBy: <span class="s">&quot;DATE(updated_at)&quot;</span> },
+  assertions: { nonNull: [<span class="s">&quot;order_id&quot;</span>], rowConditions: [<span class="s">&quot;amount &gt; 0&quot;</span>] }
+}
+<span class="k">SELECT</span> * EXCEPT(rn) <span class="k">FROM</span> (
+  <span class="k">SELECT</span> *, ROW_NUMBER() OVER (PARTITION <span class="k">BY</span> order_id <span class="k">ORDER</span> <span class="k">BY</span> updated_at <span class="k">DESC</span>) <span class="k">AS</span> rn
+  <span class="k">FROM</span> ${ref(<span class="s">&quot;orders_raw&quot;</span>)}
+  <span class="k">WHERE</span> amount &gt; 0
+  ${when(incremental(), `<span class="k">AND</span> updated_at &gt; (<span class="k">SELECT</span> MAX(updated_at) <span class="k">FROM</span> ${self()})`)}
+) <span class="k">WHERE</span> rn = 1
+
+<span class="c">-- definitions/gold_daily_revenue.sqlx</span>
+config { type: <span class="s">&quot;table&quot;</span>, <span class="k">schema</span>: <span class="s">&quot;retail_gold&quot;</span>, bigquery: { partitionBy: <span class="s">&quot;day&quot;</span> } }
+<span class="k">SELECT</span> <span class="k">DATE</span>(updated_at) <span class="k">AS</span> day, store, SUM(amount) <span class="k">AS</span> net_revenue
+<span class="k">FROM</span> ${ref(<span class="s">&quot;silver_orders&quot;</span>)}
+<span class="k">WHERE</span> status != <span class="s">&quot;CANCELLED&quot;</span>
+<span class="k">GROUP</span> <span class="k">BY</span> day, store</code></pre></div>
+<p><b>Run:</b> Start execution → All actions. Then the same upsert by hand with BigQuery MERGE, to see what Dataform generates:</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false &quot;
+MERGE retail_silver.silver_orders T
+USING (SELECT * FROM retail_bronze.orders_raw WHERE amount &gt; 0
+       QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1) S
+ON T.order_id = S.order_id
+WHEN MATCHED AND S.updated_at &gt; T.updated_at THEN
+  UPDATE SET amount = S.amount, status = S.status, updated_at = S.updated_at
+WHEN NOT MATCHED THEN INSERT ROW&quot;
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&quot;SELECT * FROM retail_gold.gold_daily_revenue&quot;</span>
+
+<span class="c"># Optional: a scheduled query (verify flags against the current bq reference)</span>
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--transfer_config</span> <span class="n">--data_source</span>=scheduled_query <span class="n">--display_name</span>=<span class="s">&quot;t08 gold refresh&quot;</span> \
+  <span class="n">--schedule</span>=<span class="s">&quot;every day 04:07&quot;</span> \
+  <span class="n">--params</span>=<span class="s">&#x27;{&quot;query&quot;:&quot;CREATE OR REPLACE TABLE retail_gold.rev_copy AS SELECT * FROM retail_gold.gold_daily_revenue&quot;}&#x27;</span> </code></pre></div>
+<p><b>Expected:</b> silver has orders 1 (45.00) and 2 (CANCELLED); the MERGE reports 0 rows changed on re-run; gold shows <code>2026-12-01 NYC 45.00</code>. Dataform's execution log shows the compiled MERGE and assertion queries.
+<b>Cleanup:</b> <code>bq rm -r -f retail_bronze; bq rm -r -f retail_silver; bq rm -r -f retail_gold</code>; delete the Dataform repository and any transfer config (<code>bq ls --transfer_config --transfer_location=us</code>, then <code>bq rm --transfer_config &lt;name&gt;</code>).</p>
+</section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Orchestration / framework</td><td>Lakeflow pipelines: DBUs for pipeline compute (serverless rate, or classic by edition Core/Pro/Advanced). No separate framework fee.</td><td>Dataform, BigQuery pipelines, scheduled queries: no charge; you pay for the BigQuery queries they run.</td></tr>
+<tr><td>SQL transform compute</td><td>Serverless pipeline DBUs (standard mode costs less than performance-optimized), or SQL warehouse DBUs for standalone MVs/MERGE.</td><td>BigQuery on-demand (per TiB scanned) or editions (slot-hours).</td></tr>
+<tr><td>Incremental savings</td><td>Incremental MV refresh and streaming tables process only new data.</td><td>Incremental Dataform tables and incremental MVs scan less; MERGE cost depends on target pruning.</td></tr>
+<tr><td>Spark / Beam batch</td><td>Jobs compute DBUs (+ VMs on classic).</td><td>Managed Spark batch DCU-hours; Dataflow batch vCPU, memory, Shuffle (FlexRS ~40% off).</td></tr>
+<tr><td>Storage</td><td>Cloud object storage for all layers.</td><td>BigQuery storage (active/long-term, logical or physical billing).</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 200 GB of new raw orders per day; daily triggered run; silver and gold logic as in the lab; US region; list prices assumed, verify on the pricing pages.</p>
+<ul><li><b>Databricks:</b> serverless pipeline, standard mode, about 0.75 hour at an assumed 12 DBU/hour × an assumed $0.35/DBU ≈ <b>$3.15/day</b> (≈ $95/month). Without incremental refresh, gold recomputes over 2 years of silver could multiply this several times.</li>
+<li><b>Google Cloud on-demand:</b> Dataform runs scan about 200 GB (bronze new rows) + about 300 GB (MERGE target partitions + gold rebuild) ≈ 0.5 TiB × $6.25 ≈ <b>$3.10/day</b> (≈ $95/month). If gold is rebuilt over full history (say 20 TiB), it is ≈ $125/day: the incremental design matters more than the vendor.</li>
+<li><b>Lesson:</b> on both platforms, cost is driven by how much data each run touches. Partition/cluster targets, use incremental patterns, and avoid full rebuilds of large gold tables.</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Declarative pipeline</td><td>Lakeflow pipeline (Python/SQL)</td><td>Dataform repository (SQLX + JS)</td><td>Dataform is SQL-only on BigQuery; Python steps go to notebooks in BigQuery pipelines or to Spark.</td></tr>
+<tr><td>Incremental append table</td><td>Streaming table</td><td>Dataform <code>incremental</code> table</td><td>Dataform needs your own "new rows" filter; streaming tables track progress via checkpoints.</td></tr>
+<tr><td>Derived table</td><td>Materialized view</td><td>Dataform <code>table</code>, or BigQuery MV</td><td>BigQuery incremental MVs support less SQL than Databricks MVs.</td></tr>
+<tr><td>CDC / SCD 2</td><td>AUTO CDC (SCD 1/2, bitemporal)</td><td>Hand-written MERGE; Datastream for SCD 1</td><td>Biggest rewrite effort when moving Databricks → Google Cloud.</td></tr>
+<tr><td>Data quality rules</td><td>Expectations (warn/drop/fail)</td><td>Dataform assertions</td><td>Assertions run after the table is built; they don't drop rows inline.</td></tr>
+<tr><td>Scheduling</td><td>Pipeline schedule / Lakeflow Jobs</td><td>Workflow configurations, scheduled queries, Managed Airflow</td><td>Scheduled queries have no dependency graph.</td></tr>
+<tr><td>Atomic multi-table publish</td><td>Multi-statement transactions</td><td>BigQuery multi-statement transactions in scripts</td><td>Check table-type requirements (catalog commits on Databricks).</td></tr>
+<tr><td>Heavy Spark batch</td><td>Lakeflow Jobs on serverless</td><td>Managed Spark serverless batches</td><td><code>dbutils</code>, Delta-specific writes and Unity Catalog names need rewriting.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> convert MVs to Dataform tables, streaming tables to incremental tables, rewrite AUTO CDC as MERGE, expectations as assertions. <b>Google Cloud → Databricks:</b> SQLX bodies usually port to pipeline SQL after dialect fixes; replace <code>${ref()}</code> with table names; hand-written SCD MERGEs can often be replaced by AUTO CDC. dbt users can keep dbt on either side (dbt-databricks, dbt-bigquery).</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What belongs in bronze, silver and gold?</summary><p>Bronze: raw, append-only, replayable source data plus load metadata. Silver: typed, validated, deduplicated entities with CDC applied (current state or history). Gold: business-level aggregates, facts and dimensions for consumers, with stable contracts.</p></details><details class="qa"><summary>2. (Basic) Streaming table vs materialized view in a Lakeflow pipeline?</summary><p>A streaming table processes each new record once from an append-only source (ingestion, incremental appends). A materialized view always equals its query result over current data, refreshed incrementally when possible; use it for joins, aggregates and sources that update or delete.</p></details><details class="qa"><summary>3. (Intermediate) How does a Dataform incremental table work, and how do you make it idempotent?</summary><p>First run builds it fully; later runs insert or merge only rows selected by the <code>when(incremental(), …)</code> filter. Setting <code>uniqueKey</code> turns the insert into a MERGE, so re-running the same window doesn't duplicate rows. Deduplicate inside the source query too.</p></details><details class="qa"><summary>4. (Intermediate) How does AUTO CDC handle out-of-order events?</summary><p>It orders changes by the <code>SEQUENCE BY</code> column per key. In SCD 1 an older change arriving after a newer one is ignored; in SCD 2 it is placed in the right position in history with correct <code>__START_AT</code>/<code>__END_AT</code>. Deletes and truncates are recognized via expressions you supply.</p></details><details class="qa"><summary>5. (Senior) A gold metric definition changes. How do you reprocess two years safely on each platform?</summary><p>Pre-requisite: bronze/silver retained. Databricks: change the MV, run a full refresh of just that table (or let the definition change trigger a recompute), validate in a dev pipeline first, publish atomically with a transaction if several tables must switch together. Google Cloud: change SQLX, dry-run to estimate bytes, run with full refresh or date-ranged backfill into a new table, validate, then swap a view. Communicate the contract change to consumers.</p></details><details class="qa"><summary>6. (Senior / system design) Design a retail medallion that serves daily finance reports and hourly ops dashboards.</summary><p>Bronze streaming ingestion; silver with keyed CDC (SCD 1 orders, SCD 2 customers) and quality rules; gold split by SLA: an hourly incremental gold for ops, a daily finance gold with stricter checks and atomic publish. Databricks: one serverless pipeline per domain, continuous or hourly triggered for ops, nightly for finance; incremental MVs. Google Cloud: Dataform with tags per schedule, incremental tables, assertions, incremental MVs for dashboards; Managed Spark/Dataflow only for non-SQL steps. Add lineage, freshness monitoring and cost guardrails.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What was AUTO CDC called before?</li>
+<li>Which compute type is required for incremental refresh of Databricks materialized views?</li>
+<li>Which Dataform config property turns an incremental insert into a merge?</li>
+<li>Name the two Lakeflow pipeline modes and the Structured Streaming trigger used by streaming flows in the first one.</li>
+<li>True or false: BigQuery scheduled queries resolve dependencies between queries.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>APPLY CHANGES (same syntax; still accepted).</li><li>Serverless.</li><li><code>uniqueKey</code>.</li><li>Triggered (uses <code>AvailableNow</code>) and continuous.</li><li>False. Use Dataform, BigQuery pipelines or Airflow for dependencies.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Auto Loader, Lakeflow Connect, Zerobus Ingest, Datastream, BigQuery Data Transfer Service</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Streaming tables in continuous mode, real-time mode, Dataflow streaming</td><td>Both</td><td>Topic 9</td></tr>
+<tr><td>Dataform in depth, dbt, dimensional modeling</td><td>Both</td><td>Topic 10</td></tr>
+<tr><td>Lakeflow Jobs, Managed Airflow, Workflows orchestration</td><td>Both</td><td>Topic 12</td></tr>
+<tr><td>Expectations and assertions in depth, Data profiling, Knowledge Catalog data quality</td><td>Both</td><td>Topic 11</td></tr>
+<tr><td>Lakeflow Designer, Data Engineering Agent</td><td>Both</td><td>Topic 6</td></tr>
+<tr><td>Declarative Automation Bundles for pipelines, Dataform CI/CD</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Bitemporal AUTO CDC; Databricks stored procedures and SQL scripting; BigQuery data preparation</td><td>Both</td><td><b>Not covered in depth.</b> Proposed: Topic 10 (data modeling and SQL transformations) for all three.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t08-1"><a href="https://docs.databricks.com/aws/en/lakehouse/medallion">Databricks: What is the medallion lakehouse architecture?</a> (Nov 19, 2026)</li>
+<li id="t08-2"><a href="https://docs.databricks.com/aws/en/ldp/">Databricks: Spark Declarative Pipelines on Lakeflow</a> (Oct 22, 2026)</li>
+<li id="t08-3"><a href="https://docs.databricks.com/aws/en/ldp/concepts/">Databricks: Pipeline concepts</a> (Nov 13, 2026)</li>
+<li id="t08-4"><a href="https://docs.databricks.com/aws/en/ldp/cdc">Databricks: The AUTO CDC APIs</a> (Dec 16, 2026)</li>
+<li id="t08-5"><a href="https://docs.databricks.com/aws/en/ldp/incremental-refresh">Databricks: Incremental refresh for materialized views</a> (Dec 18, 2026)</li>
+<li id="t08-6"><a href="https://docs.databricks.com/aws/en/ldp/concepts/pipeline-mode">Databricks: Triggered vs. continuous pipeline mode</a> (Dec 7, 2026)</li>
+<li id="t08-7"><a href="https://docs.databricks.com/aws/en/ldp/serverless">Databricks: Configure a serverless pipeline</a> (Nov 13, 2026)</li>
+<li id="t08-8"><a href="https://docs.databricks.com/aws/en/ldp/multi-file-editor">Databricks: Lakeflow Pipelines Editor</a> (Nov 19, 2026)</li>
+<li id="t08-9"><a href="https://docs.databricks.com/aws/en/ldp/expectations">Databricks: Manage data quality with pipeline expectations</a> (Dec 4, 2026)</li>
+<li id="t08-10"><a href="https://docs.databricks.com/aws/en/transactions/">Databricks: Transactions</a> (Dec 10, 2026)</li>
+<li id="t08-11"><a href="https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into">Databricks: MERGE INTO</a> (Dec 15, 2026)</li>
+<li id="t08-12"><a href="https://docs.cloud.google.com/dataform/docs/overview">Google Cloud: Dataform overview</a></li>
+<li id="t08-13"><a href="https://docs.cloud.google.com/dataform/docs/create-tables">Google Cloud: Dataform — Create tables (incremental tables, uniqueKey)</a> (Nov 10, 2026, per search index)</li>
+<li id="t08-14"><a href="https://docs.cloud.google.com/bigquery/docs/pipelines-introduction">Google Cloud: Introduction to BigQuery pipelines</a></li>
+<li id="t08-15"><a href="https://docs.cloud.google.com/bigquery/docs/materialized-views-intro">Google Cloud: Introduction to materialized views</a></li>
+<li id="t08-16"><a href="https://docs.cloud.google.com/bigquery/docs/scheduling-queries">Google Cloud: Scheduling queries</a></li>
+<li id="t08-17"><a href="https://docs.cloud.google.com/managed-spark/docs/serverless-overview">Google Cloud: Managed Service for Apache Spark serverless overview</a></li>
+<li id="t08-18"><a href="https://cloud.google.com/dataflow/pricing">Google Cloud: Dataflow pricing (FlexRS, Shuffle)</a></li>
+<li id="t08-19"><a href="https://www.databricks.com/blog/transactions-are-generally-available-advancing-warehousing-lakehouse">Databricks blog: Transactions are Generally Available</a> (2026, vendor blog)</li>
+<li id="t08-20"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax">Google Cloud: GoogleSQL DML syntax (MERGE)</a> (not re-fetched this session; syntax from prior knowledge, verify)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles, not opened and not used: <i>Fundamentals of Data Engineering</i> (Reis &amp; Housley), <i>Delta Lake: The Definitive Guide</i>, <i>Data Pipelines Pocket Reference</i>.</p></div>
+<p><b>Blogs/talks:</b> Databricks transactions GA blog (2026) [19]. <b>Customer stories:</b> only the quotes inside [19], treated as vendor claims. Scenarios A and B are <i>made up for illustration</i>.</p>
+<p><b>Confidence: high</b> for Databricks concepts and API names (fetched today); <b>medium</b> for BigQuery transaction limits, CLI flags marked "verify", and all prices (assumed rates).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Medallion is a contract pattern: bronze replayable, silver keyed and clean, gold stable for consumers.</li>
+<li>Idempotency comes from keyed upserts ordered by a sequence column and from deterministic gold rebuilds.</li>
+<li>Databricks: Lakeflow pipelines with streaming tables, incremental MVs and AUTO CDC (SCD 1/2) cover most batch ETL declaratively; MERGE and transactions cover the rest.</li>
+<li>Google Cloud: Dataform on BigQuery is the default ELT tool; SCD 2 is hand-written MERGE; Managed Spark and Dataflow handle non-SQL work.</li>
+<li>Cost is driven by bytes touched per run on both platforms.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/data-engineering/choose-etl-approach">Choose an ETL approach on Databricks</a> · <a href="https://docs.databricks.com/aws/en/ldp/best-practices/">Pipeline best practices</a> · <a href="https://docs.databricks.com/aws/en/ldp/limitations">Pipeline limitations</a></li>
+<li><a href="https://docs.cloud.google.com/dataform/docs/overview">Dataform</a> · <a href="https://docs.cloud.google.com/bigquery/docs/materialized-views-intro">BigQuery materialized views</a> · <a href="https://docs.cloud.google.com/bigquery/docs/pipelines-introduction">BigQuery pipelines</a> · <a href="https://docs.cloud.google.com/managed-spark/docs/serverless-overview">Managed Spark serverless</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
