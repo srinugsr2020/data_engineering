@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 14 — Data catalog, discovery, lineage, and semantic layer</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 14</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 14 of 27 — Data catalog, discovery, lineage, and semantic layer</h1>
+<p>How people and AI agents find data, trust it, trace it, and agree on what a metric means: Catalog Explorer, Discover, Unity Search, governed tags, certification,
+AI comments, lineage, metric views and Unity Ontology vs Knowledge Catalog (formerly Dataplex Universal Catalog), its context graph, glossary, data products,
+lineage, verified queries, MCP servers, LookML and BigQuery natural-language resource search.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>A table nobody can find is wasted. A table people find but don't trust is worse: they copy it, redefine "revenue" and build a second truth.
+AI agents make this sharper. An agent that writes SQL against raw schemas guesses join keys and metric logic. It needs <b>context</b>: descriptions,
+certified sources, business terms, verified queries and governed metric definitions.</p>
+<p>This topic covers four layers that sit on top of storage and access control (Topic 1, Topic 15):</p>
+<ol><li><b>Catalog and discovery</b>: what exists, who owns it, search.</li>
+<li><b>Trust signals</b>: tags, certification, deprecation, documentation, quality.</li>
+<li><b>Lineage</b>: where data came from and what breaks if it changes.</li>
+<li><b>Semantic layer</b>: governed business definitions (metrics, concepts) that BI tools and agents reuse.</li></ol>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: <b>Unity Catalog</b> is both the access-control layer and the catalog. Discovery (Catalog Explorer, Discover page), lineage (captured automatically at runtime)
+and semantics (<b>metric views</b>, domains, Pages, certification &mdash; grouped as <b>Unity Catalog semantics</b>) all hang off the same securable objects and permissions.
+<b>Unity Ontology</b> (formerly Genie Ontology) packages that modeled knowledge plus learned knowledge for agents.</li>
+<li><b>Google Cloud</b>: <b>Knowledge Catalog</b> (formerly Dataplex Universal Catalog; API and CLI still <code>dataplex</code>) is a metadata service <i>next to</i> the data services.
+It harvests entries from BigQuery, Cloud Storage, Spanner and more, enriches them with aspects, glossary terms and data products, records lineage through the
+<b>Data Lineage API</b>, and exposes a <b>context graph</b> to agents through search and MCP. The semantic layer for BI is <b>LookML</b> in Looker. Access control stays in IAM.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: the catalog you already have</h3>
+<ul>
+<li><b>Object model</b>: metastore → catalog → schema → table / view / volume / function / model / metric view. See Topic 1 for the namespace and Topic 15 for privileges.</li>
+<li><b>Catalog Explorer</b> (formerly Data Explorer) <span class="badge b-lvl">no release label</span>: browse objects, see schema, sample data, details, permissions, history, lineage, insights (frequent users and queries), and policies.</li>
+<li><b>Comments</b>: every object and column has a comment. <b>AI-generated comments</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-6">[6]</a> (also called AI-generated documentation) suggest object and column
+descriptions in Catalog Explorer. You need ownership or <code>MODIFY</code> (views: owner). Saving runs an <code>ALTER</code> statement. They are not meant for PII classification.</li>
+<li><b>Discover page</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-2">[2]</a>: a curated storefront. Curators organize assets into <b>domains and subdomains</b> (up to 5 levels), highlight <b>certified</b> and
+AI-suggested assets, and publish Genie-recommended domains after review. It has an <b>Ontology</b> tab and a <b>Browse</b> tab. Account-scoped Discover is <span class="badge b-beta">Beta</span>.</li>
+</ul>
+<h3>Intermediate: tags, certification, search</h3>
+<ul>
+<li><b>Governed tags</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-4">[4]</a>: account-level tag policies with allowed values and <code>ASSIGN</code> / <code>MANAGE</code> permissions (max 1,000 per account).
+They drive ABAC policies (Topic 15) and discovery. Tag data is stored as plain text and may be replicated globally, so never put secrets in tags.</li>
+<li><b>Certification and deprecation</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-5">[5]</a>: the system tag <code>system.certification_status</code> with values <code>certified</code> or <code>deprecated</code>.
+Applies to catalogs, schemas, tables, views, metric views, volumes, functions, models, dashboards, Genie Agents, apps, notebooks and Pages. Badges show in Catalog
+Explorer, search and Discover. Setting it needs <code>ASSIGN</code> on the tag plus <code>APPLY TAG</code> on the object.</li>
+<li><b>Search</b>: workspace search finds tables, notebooks, dashboards and more, filtered by your permissions. <b>Unity Search</b> <a class="cite" href="sources.html#t14-3">[3]</a> (formerly Genie Search)
+goes further: an account admin connects Google Drive, Jira, Confluence, SharePoint and Workday; Databricks indexes content and each document's permissions in one
+chosen geography (Americas, Asia, ANZ, Europe, India), and Genie uses it. Users only see documents they can open in the source. Admins can limit which users get it <a class="cite" href="sources.html#t14-13">[13]</a>.</li>
+</ul>
+<h3>Intermediate: lineage <a class="cite" href="sources.html#t14-7">[7]</a></h3>
+<ul>
+<li><b>Automatic runtime lineage</b> <span class="badge b-lvl">no release label</span>: Unity Catalog records table- and column-level lineage for queries run on Databricks (notebooks, jobs, pipelines, SQL, dashboards),
+aggregated across all workspaces on the metastore. It also covers models, external assets and UDFs (UDF lineage <span class="badge b-ok">GA</span> December 2026 <a class="cite" href="sources.html#t14-13">[13]</a>). Lakehouse//RT table lineage is in Public Preview <a class="cite" href="sources.html#t14-13">[13]</a>.</li>
+<li><b>Where to see it</b>: Catalog Explorer <b>Lineage</b> tab and graph; system tables <code>system.access.table_lineage</code> and <code>system.access.column_lineage</code> (rolling 395 days);
+the lineage REST API. Viewing needs at least <code>BROWSE</code> on the parent catalog; objects you can't see are masked in the graph.</li>
+<li><b>Limits</b>: no lineage before September 1, 2024; path-based references (<code>delta.`s3://…`</code>) don't show column lineage in the UI; UDFs get table-level, not column-level, lineage.</li>
+<li><b>Impact analysis</b> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t14-8">[8]</a>: an account admin enables the <i>Impact Analysis</i> preview. On the Lineage tab, <b>Conduct impact analysis</b> lists downstream assets with impact level,
+owner and certified items first; Genie Code can summarize; export to CSV.</li>
+<li><b>External lineage</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-9">[9]</a> (formerly Bring Your Own Lineage): register <b>external metadata</b> objects (for example a Salesforce source or a Tableau dashboard) and link them to
+UC tables, so first-mile ETL and last-mile BI appear in the graph. Needs <code>CREATE EXTERNAL METADATA</code> on the metastore. Lakeflow Connect and Power BI connections add it automatically.</li>
+</ul>
+<h3>Advanced: semantics &mdash; metric views and Unity Ontology</h3>
+<ul>
+<li><b>Metric views</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-10">[10]</a><a class="cite" href="sources.html#t14-11">[11]</a><a class="cite" href="sources.html#t14-12">[12]</a>: the core of Unity Catalog semantics. A metric view is a UC object defined in <b>YAML</b> with a <code>source</code>, optional
+<code>joins</code> (star and snowflake), <code>filter</code>, <code>parameters</code>, <b>fields</b> (formerly called dimensions) and <b>measures</b>. You query it with
+<code>MEASURE(measure_name)</code>, and the engine computes the measure correctly at any grouping (ratios, distinct counts) instead of summing pre-aggregated rows.
+Extras: agent metadata (synonyms, display names, formats), <b>materialization</b> for speed, relationships <span class="badge b-beta">Beta</span>, SQL joins <span class="badge b-beta">Beta</span>. Creating one needs <code>SELECT</code> on sources and
+<code>CREATE TABLE</code> on the schema, and DBR 16.4+ (wildcards like <code>source.*</code> need DBR 18.2 and spec version 1.1).</li>
+<li><b>Publishing metric views to Power BI</b> <span class="badge b-ok">GA</span> (Dec 8, 2026) <a class="cite" href="sources.html#t14-13">[13]</a>: the Power BI semantic model queries the metric view directly and measures are converted to DAX, so the definition stays in UC.</li>
+<li><b>Unity Ontology</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-1">[1]</a> (formerly Genie Ontology, renamed Dec 17, 2026 <a class="cite" href="sources.html#t14-14">[14]</a>): the shared context layer for all agents. Two kinds of knowledge:
+<ul><li><b>Modeled knowledge</b>: what you define and certify &mdash; metric views, domains, <b>Pages</b> (governed definitions of business concepts by domain), certification, curated Genie Agents.</li>
+<li><b>Learned knowledge</b>: <b>snippets</b> built automatically from metric views, dashboards, SQL queries (including dbt runs) and external sources such as Power BI. Each snippet has an
+authority score (source, usage, freshness). Modeled knowledge ranks above learned.</li></ul>
+Snippets respect UC permissions, but snippets from external sources are visible to all account users. Snippets don't support customer-managed keys. No charge today for snippet curation.
+The <b>Ontology Manager</b> <span class="badge b-ok">GA</span> (Dec 16, 2026) is the Ontology tab of the Discover page. Unity Ontology <b>MCP tools</b> let agents on any platform read context and save draft Pages, with the caller's permissions <a class="cite" href="sources.html#t14-13">[13]</a>.</li>
+</ul>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Certify a table and document it (syntax: verify against the current docs)</span>
+ALTER <span class="k">TABLE</span> prod.sales.orders SET TAGS (<span class="s">&#x27;system.certification_status&#x27;</span> = <span class="s">&#x27;certified&#x27;</span>);
+<span class="k">COMMENT</span> <span class="k">ON</span> <span class="k">TABLE</span> prod.sales.orders IS <span class="s">&#x27;One row per order. Source of truth for revenue.&#x27;</span>;
+
+<span class="c">-- Lineage from system tables: who reads my table?</span>
+<span class="k">SELECT</span> DISTINCT target_table_full_name, entity_type, created_by
+<span class="k">FROM</span> system.access.table_lineage
+<span class="k">WHERE</span> source_table_full_name = <span class="s">&#x27;prod.sales.orders&#x27;</span>
+  <span class="k">AND</span> event_date &gt;= current_date() - INTERVAL 30 DAYS;</code></pre></div></section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Knowledge Catalog and what replaced Data Catalog</h3>
+<ul>
+<li><b>Knowledge Catalog</b> <a class="cite" href="sources.html#t14-15">[15]</a><a class="cite" href="sources.html#t14-16">[16]</a>: renamed from Dataplex Universal Catalog on April 10, 2026. API, client libraries, CLI (<code>gcloud dataplex</code>) and IAM role names are unchanged.</li>
+<li><b>Data Catalog</b> is being shut down (since June 1, 2026). Its old documentation URLs now redirect to the Knowledge Catalog overview. Note: BigQuery <b>policy tags</b> for
+column-level security are still described as "managed through Data Catalog" (Topic 15).</li>
+<li><b>Metamodel</b> <a class="cite" href="sources.html#t14-16">[16]</a>: <b>entry groups</b> hold <b>entries</b> (one per asset, with schema columns). <b>Aspect types</b> define schemas; <b>aspects</b> attach structured metadata to entries,
+columns or relationships. <b>Entry types</b> enforce required aspects. <b>Entry link types / entry links</b> <span class="badge b-ok">GA</span> (Nov 30, 2026) connect related entries and glossary terms <a class="cite" href="sources.html#t14-25">[25]</a>.
+System entry groups like <code>@bigquery</code>, <code>@spanner</code>, <code>@pubsub</code> fill automatically; you create custom ones for other systems.</li>
+<li><b>Search</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-23">[23]</a>: natural-language semantic search plus keywords and predicates (<code>system=bigquery</code>, <code>type=table</code>, <code>projectid:…</code>,
+<code>column:customer_id</code>). Results are limited to the most relevant set, not full enumeration.</li>
+<li><b>BigQuery natural-language resource search</b> <span class="badge b-beta">Preview</span> <a class="cite" href="sources.html#t14-27">[27]</a>: Knowledge Catalog search inside BigQuery Studio; sign-up through your account team; needs a Dataplex Catalog Viewer/Editor/Admin role.</li>
+</ul>
+<h3>Intermediate: enrichment, glossary, discovery, data products</h3>
+<ul>
+<li><b>Context layers</b> <a class="cite" href="sources.html#t14-17">[17]</a>: technical metadata, semantic metadata (glossaries, metric relationships, classifications, <b>verified queries</b> &mdash; also called <b>golden queries</b>,
+which map natural-language questions to verified SQL), operational metadata (profiles, quality scores), relationships, trust signals (ownership, certification) and agent guidance (READMEs).</li>
+<li><b>Business glossary</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-19">[19]</a>: glossaries with categories and terms, synonyms and related terms, linked to entries and columns. Import and export with Google Sheets or JSON.</li>
+<li><b>Automatic discovery</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-24">[24]</a>: a discovery scan reads a Cloud Storage bucket, groups files into tables and creates BigLake external or object tables in BigQuery.
+Data profiling and data quality scans publish results as aspects (Topic 22).</li>
+<li><b>Data products</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-20">[20]</a>: package BigQuery datasets, tables, views, Cloud Storage buckets, Looker assets (and since late 2026 Bigtable, Spanner, feature store assets,
+data agents and entries in custom entry groups such as Databricks connector entries) with documentation, access groups, access requests and <b>data contracts</b>
+(the <code>data-contract</code> system aspect: refresh cadence and quality thresholds, Dec 18, 2026) <a class="cite" href="sources.html#t14-25">[25]</a>.</li>
+<li><b>Governance extras</b> <a class="cite" href="sources.html#t14-25">[25]</a>: batch metadata change requests (up to 250 operations), metadata change history and revert <span class="badge b-beta">Preview</span>, Palantir Foundry Ontology connector (Dec 21, 2026).</li>
+</ul>
+<h3>Intermediate: lineage <a class="cite" href="sources.html#t14-21">[21]</a></h3>
+<ul>
+<li><b>Data lineage</b> <span class="badge b-lvl">no release label</span>: automatic for BigQuery jobs and other supported services (Dataform and BigQuery pipelines <span class="badge b-ok">GA</span> Nov 2026; Managed Spark; Gemini platform pipelines),
+plus custom lineage via the <b>Data Lineage API</b> (processes, runs, events) or <b>OpenLineage</b> events. Table- and column-level graphs in the console with filtering <span class="badge b-ok">GA</span>.</li>
+<li><b>Regional</b>: lineage is stored in the region where the transformation ran. <code>searchLineageStreaming</code> <span class="badge b-ok">GA</span> (Dec 11, 2026) walks cross-region graphs in one request.</li>
+<li><b>Limits</b>: retained for <b>30 days</b> only; no CMEK for harvested lineage metadata; no direct lineage for BigQuery routines; enable or disable ingestion per project and service.
+Export to BigQuery yourself if you need longer history.</li>
+</ul>
+<h3>Advanced: semantic layer and agent context</h3>
+<ul>
+<li><b>LookML</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t14-28">[28]</a>: Looker's modeling language. A <b>project</b> (in Git) has <b>model</b> files (connection + <b>explores</b>, which define joins users can start from) and
+<b>view</b> files (one per table or derived table, with <b>dimensions</b> and <b>measures</b>). Looker generates SQL from the model. The Looker semantic layer can also be used
+by other BI tools and by Gemini conversational analytics.</li>
+<li><b>Context sets</b> <span class="badge b-beta">Preview</span> <a class="cite" href="sources.html#t14-18">[18]</a>: a special entry group (<code>type="context-set"</code>) that packages schemas, business terms, SQL templates and Markdown guidance for one domain,
+to ground Gemini Enterprise and custom agents. Curated locally with the Data Agent Kit <code>curate-context</code> skill (Open Knowledge Format bundles) <a class="cite" href="sources.html#t14-25">[25]</a>.</li>
+<li><b>MCP servers</b> <a class="cite" href="sources.html#t14-22">[22]</a>: remote MCP servers for Knowledge Catalog (search, entries, data products) and a <b>data lineage MCP server</b> <span class="badge b-ok">GA</span> (Dec 17, 2026) for upstream/downstream
+and impact questions <a class="cite" href="sources.html#t14-25">[25]</a>. They use the caller's IAM permissions.</li>
+</ul>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Search the catalog (CLI name is still dataplex)</span>
+<span class="k">gcloud</span> dataplex entries search <span class="s">&quot;orders revenue system=bigquery&quot;</span> <span class="n">--project</span>=&lt;PROJECT_ID&gt; <span class="n">--location</span>=global
+
+<span class="c"># Look up the catalog entry for a BigQuery table, with its aspects</span>
+<span class="k">gcloud</span> dataplex entries lookup \
+  <span class="k">projects</span>/&lt;PROJECT_ID&gt;/locations/us/entryGroups/@bigquery/entries/bigquery.googleapis.com/<span class="k">projects</span>/&lt;PROJECT_ID&gt;/datasets/sales/tables/orders \
+  <span class="n">--project</span>=&lt;PROJECT_ID&gt; <span class="n">--location</span>=us <span class="n">--view</span>=ALL</code></pre></div></section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>AI-generated comments</b> draft table and column docs <a class="cite" href="sources.html#t14-6">[6]</a>; Data Classification (Topic 15) auto-tags sensitive columns.</li>
+<li><b>Unity Ontology</b> feeds Genie Agents, Genie One and external agents (via MCP) with metric views, Pages, certified assets and snippets <a class="cite" href="sources.html#t14-1">[1]</a>.</li>
+<li><b>Unity Search</b> adds documents from Drive, Confluence, Jira, SharePoint, Workday to Genie answers <a class="cite" href="sources.html#t14-3">[3]</a>.</li>
+<li><b>Genie-recommended domains</b> on Discover; <b>Genie Code</b> summarizes impact analysis <a class="cite" href="sources.html#t14-2">[2]</a><a class="cite" href="sources.html#t14-8">[8]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini-generated descriptions</b> and enrichment tasks in Knowledge Studio, with human review and evaluation against an agent (evaluation <span class="badge b-beta">Preview</span>) <a class="cite" href="sources.html#t14-25">[25]</a>.</li>
+<li><b>Context sets</b> and <b>verified queries</b> ground Gemini Enterprise, conversational analytics and custom agents <a class="cite" href="sources.html#t14-17">[17]</a><a class="cite" href="sources.html#t14-18">[18]</a>.</li>
+<li><b>Knowledge Catalog personalization in Gemini Enterprise</b> <span class="badge b-beta">Preview</span> uses query history to rank assets <a class="cite" href="sources.html#t14-25">[25]</a>.</li>
+<li><b>MCP servers</b> for catalog and lineage <a class="cite" href="sources.html#t14-22">[22]</a>.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail</b><p>Agents trust whatever context they get. Uncertified duplicate tables, stale descriptions, and learned snippets from bad dashboards all become &quot;truth&quot;. Certify a small set of assets, put metric logic in metric views or LookML (not in prompts), review AI-generated descriptions before saving, and remember that external-source snippets in Unity Ontology are visible to all account users.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one catalog for access, discovery, lineage and semantics</div><pre class="mermaid">flowchart LR
+  SRC[&quot;Queries, jobs, pipelines&lt;br/&gt;on Databricks&quot;] --&gt;|&quot;runtime capture&quot;| LIN[&quot;UC lineage&lt;br/&gt;system.access.*_lineage&quot;]
+  EXT[&quot;External systems&lt;br/&gt;Salesforce, Tableau, Power BI&quot;] --&gt;|&quot;external lineage&quot;| LIN
+  UC[&quot;Unity Catalog objects&lt;br/&gt;tables, views, volumes, models&quot;] --&gt; TAG[&quot;Governed tags&lt;br/&gt;certified / deprecated&quot;]
+  UC --&gt; MV[&quot;Metric views&lt;br/&gt;YAML fields + measures&quot;]
+  MV --&gt; PBI[&quot;Power BI semantic model&quot;]
+  MV --&gt; ONT[&quot;Unity Ontology&lt;br/&gt;modeled + learned knowledge&quot;]
+  TAG --&gt; ONT
+  PAGES[&quot;Pages and domains&quot;] --&gt; ONT
+  USRCH[&quot;Unity Search&lt;br/&gt;Drive, Jira, Confluence&quot;] --&gt; GEN[&quot;Genie Agents / Genie One&quot;]
+  ONT --&gt; GEN
+  ONT --&gt;|&quot;MCP&quot;| AG[&quot;External agents&quot;]
+  UC --&gt; CE[&quot;Catalog Explorer&lt;br/&gt;Discover page&quot;]
+  LIN --&gt; CE</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[&quot;Queries, jobs, pipelines&lt;br/&gt;on Databricks&quot;] --&gt;|&quot;runtime capture&quot;| LIN[&quot;UC lineage&lt;br/&gt;system.access.*_lineage&quot;]
+  EXT[&quot;External systems&lt;br/&gt;Salesforce, Tableau, Power BI&quot;] --&gt;|&quot;external lineage&quot;| LIN
+  UC[&quot;Unity Catalog objects&lt;br/&gt;tables, views, volumes, models&quot;] --&gt; TAG[&quot;Governed tags&lt;br/&gt;certified / deprecated&quot;]
+  UC --&gt; MV[&quot;Metric views&lt;br/&gt;YAML fields + measures&quot;]
+  MV --&gt; PBI[&quot;Power BI semantic model&quot;]
+  MV --&gt; ONT[&quot;Unity Ontology&lt;br/&gt;modeled + learned knowledge&quot;]
+  TAG --&gt; ONT
+  PAGES[&quot;Pages and domains&quot;] --&gt; ONT
+  USRCH[&quot;Unity Search&lt;br/&gt;Drive, Jira, Confluence&quot;] --&gt; GEN[&quot;Genie Agents / Genie One&quot;]
+  ONT --&gt; GEN
+  ONT --&gt;|&quot;MCP&quot;| AG[&quot;External agents&quot;]
+  UC --&gt; CE[&quot;Catalog Explorer&lt;br/&gt;Discover page&quot;]
+  LIN --&gt; CE</pre></details></div><div class="diagram"><div class="cap">Google Cloud: a metadata service beside the data, plus LookML for BI semantics</div><pre class="mermaid">flowchart LR
+  BQ[&quot;BigQuery, Spanner,&lt;br/&gt;Cloud SQL, Pub/Sub&quot;] --&gt;|&quot;automatic harvest&quot;| KC[&quot;Knowledge Catalog&lt;br/&gt;entries + aspects&quot;]
+  GCS[&quot;Cloud Storage&quot;] --&gt;|&quot;discovery scan&quot;| BL[&quot;BigLake tables&quot;] --&gt; KC
+  CON[&quot;Connectors&lt;br/&gt;Databricks, Palantir, custom&quot;] --&gt; KC
+  GL[&quot;Business glossary&quot;] --&gt; KC
+  DP[&quot;Data products&lt;br/&gt;+ data contracts&quot;] --&gt; KC
+  JOBS[&quot;BigQuery jobs, Dataform,&lt;br/&gt;Spark, OpenLineage&quot;] --&gt; LAPI[&quot;Data Lineage API&lt;br/&gt;30-day retention&quot;]
+  KC --&gt; CS[&quot;Context sets&lt;br/&gt;verified queries&quot;]
+  KC --&gt; MCP[&quot;Knowledge Catalog MCP&quot;]
+  LAPI --&gt; LMCP[&quot;Lineage MCP&quot;]
+  CS --&gt; GE[&quot;Gemini Enterprise,&lt;br/&gt;custom agents&quot;]
+  MCP --&gt; GE
+  LOOK[&quot;Looker LookML&lt;br/&gt;explores, views, measures&quot;] --&gt; BI[&quot;Looker, Data Studio,&lt;br/&gt;other BI tools&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  BQ[&quot;BigQuery, Spanner,&lt;br/&gt;Cloud SQL, Pub/Sub&quot;] --&gt;|&quot;automatic harvest&quot;| KC[&quot;Knowledge Catalog&lt;br/&gt;entries + aspects&quot;]
+  GCS[&quot;Cloud Storage&quot;] --&gt;|&quot;discovery scan&quot;| BL[&quot;BigLake tables&quot;] --&gt; KC
+  CON[&quot;Connectors&lt;br/&gt;Databricks, Palantir, custom&quot;] --&gt; KC
+  GL[&quot;Business glossary&quot;] --&gt; KC
+  DP[&quot;Data products&lt;br/&gt;+ data contracts&quot;] --&gt; KC
+  JOBS[&quot;BigQuery jobs, Dataform,&lt;br/&gt;Spark, OpenLineage&quot;] --&gt; LAPI[&quot;Data Lineage API&lt;br/&gt;30-day retention&quot;]
+  KC --&gt; CS[&quot;Context sets&lt;br/&gt;verified queries&quot;]
+  KC --&gt; MCP[&quot;Knowledge Catalog MCP&quot;]
+  LAPI --&gt; LMCP[&quot;Lineage MCP&quot;]
+  CS --&gt; GE[&quot;Gemini Enterprise,&lt;br/&gt;custom agents&quot;]
+  MCP --&gt; GE
+  LOOK[&quot;Looker LookML&lt;br/&gt;explores, views, measures&quot;] --&gt; BI[&quot;Looker, Data Studio,&lt;br/&gt;other BI tools&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: where semantics and agent context live</div><pre class="mermaid">flowchart TB
+  Q[&quot;Where is a metric defined?&quot;] --&gt; A[&quot;Databricks: metric view in Unity Catalog&lt;br/&gt;governed by UC grants&quot;]
+  Q --&gt; B[&quot;Google Cloud: LookML measure in a Looker project&lt;br/&gt;governed by Looker roles + IAM&quot;]
+  A --&gt; A1[&quot;Consumers: SQL, AI/BI, Genie, Power BI, agents&quot;]
+  B --&gt; B1[&quot;Consumers: Looker, connected BI tools, conversational analytics&quot;]
+  C[&quot;Agent context&quot;] --&gt; C1[&quot;Unity Ontology&quot;]
+  C --&gt; C2[&quot;Knowledge Catalog context sets&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q[&quot;Where is a metric defined?&quot;] --&gt; A[&quot;Databricks: metric view in Unity Catalog&lt;br/&gt;governed by UC grants&quot;]
+  Q --&gt; B[&quot;Google Cloud: LookML measure in a Looker project&lt;br/&gt;governed by Looker roles + IAM&quot;]
+  A --&gt; A1[&quot;Consumers: SQL, AI/BI, Genie, Power BI, agents&quot;]
+  B --&gt; B1[&quot;Consumers: Looker, connected BI tools, conversational analytics&quot;]
+  C[&quot;Agent context&quot;] --&gt; C1[&quot;Unity Ontology&quot;]
+  C --&gt; C2[&quot;Knowledge Catalog context sets&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: three definitions of revenue <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> finance, sales and the CEO dashboard show different quarterly revenue. An agent pilot gives a fourth number.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Create one metric view <code>finance.semantic.revenue</code> with measures for gross and net revenue; certify it; deprecate the old tables.</li>
+<li>Publish it to Power BI so the BI team stops re-implementing DAX; add synonyms so Genie maps &quot;sales&quot; to net revenue.</li>
+<li>Run impact analysis before dropping the deprecated tables.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Define revenue measures once in a LookML view; expose an explore; point Data Studio and other BI at the Looker semantic layer.</li>
+<li>Add the glossary term &quot;Net revenue&quot;, link it to the columns, and add verified queries in a context set for agents.</li>
+<li>Check the lineage graph (within the 30-day window) before retiring old tables.</li></ul></div></div>
+<h3>Scenario B: mixed estate &mdash; BigQuery plus Databricks <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> the bank runs Databricks for ML and BigQuery for marketing analytics. Stewards want one place to search.</p>
+<div class="cols"><div class="col db"><h4>Databricks side</h4><ul>
+<li>Use Lakehouse Federation to read BigQuery tables in UC (Topic 13); register external lineage for BigQuery-side jobs.</li></ul></div>
+<div class="col gc"><h4>Google Cloud side</h4><ul>
+<li>Import Databricks metadata into a Knowledge Catalog custom entry group with a connector; include those entries in data products (supported since Dec 10, 2026).</li></ul></div></div>
+<p>Pick one catalog as the steward&#39;s system of record per domain; sync the other one-way. Two-way sync of descriptions and tags usually drifts.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Empty or stale descriptions.</b></td><td>Count tables with null comments in <code>information_schema.tables</code>; entries without overview aspects.</td><td>AI-generated comments / Gemini enrichment with mandatory human review; owner per domain.</td></tr>
+<tr><td>2</td><td><b>Duplicate &quot;gold&quot; tables, no trust signal.</b></td><td>Many similar names; search returns 10 candidates.</td><td>Certify a few; deprecate the rest; Discover domains or data products as the front door.</td></tr>
+<tr><td>3</td><td><b>Lineage gaps</b> (external ETL, BI, path-based reads).</td><td>Orphan tables with no upstream in the graph.</td><td>External lineage (Databricks) or Data Lineage API / OpenLineage (Google Cloud); reference tables by name, not path.</td></tr>
+<tr><td>4</td><td><b>Lineage history too short</b> for audits.</td><td>Google Cloud: 30-day retention; Databricks: system tables 395 days, nothing before Sept 2024.</td><td>Snapshot lineage into your own tables on a schedule.</td></tr>
+<tr><td>5</td><td><b>Metric logic duplicated</b> in dashboards, notebooks and prompts.</td><td>Same KPI with different numbers.</td><td>Metric views or LookML as the only definition; BI tools query them.</td></tr>
+<tr><td>6</td><td><b>Agents give confident wrong answers.</b></td><td>Evaluation sets fail; users report mismatches.</td><td>Verified queries, context sets, Pages, certified metric views; evaluate before rollout (Topic 6).</td></tr>
+<tr><td>7</td><td><b>Sensitive text leaks through metadata</b> (tags, descriptions, indexed docs).</td><td>PII in tag values or comments; external snippets visible to all.</td><td>Never store secrets in tags; review Unity Search sources and geography; restrict who can see external snippets.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build a governed metric, certify it, and trace lineage on both platforms. Uses sample data.</p>
+<h3>Databricks (serverless SQL warehouse; metric views need DBR 16.4+ or a current warehouse)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. A schema you own</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t14_lab;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t14_lab.orders <span class="k">AS</span> <span class="k">SELECT</span> * <span class="k">FROM</span> samples.tpch.orders;
+
+<span class="c">-- 2. Metric view in YAML (syntax per the metric view YAML reference; verify version field)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW main.t14_lab.order_metrics
+WITH METRICS LANGUAGE YAML <span class="k">AS</span> $$
+version: 1.1
+<span class="k">comment</span>: <span class="s">&quot;Order KPIs. Certified definition.&quot;</span>
+source: main.t14_lab.orders
+fields:
+  - name: order_month
+    expr: DATE_TRUNC(<span class="s">&#x27;MONTH&#x27;</span>, o_orderdate)
+  - name: order_status
+    expr: o_orderstatus
+measures:
+  - name: order_count
+    expr: COUNT(1)
+  - name: total_revenue
+    expr: SUM(o_totalprice)
+  - name: avg_order_value
+    expr: SUM(o_totalprice) / COUNT(1)
+$$;
+
+<span class="c">-- 3. Query it: measures need MEASURE()</span>
+<span class="k">SELECT</span> order_month, MEASURE(total_revenue), MEASURE(avg_order_value)
+<span class="k">FROM</span> main.t14_lab.order_metrics
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span> <span class="k">ORDER</span> <span class="k">BY</span> order_month <span class="k">LIMIT</span> 5;
+
+<span class="c">-- 4. Certify and document</span>
+ALTER VIEW main.t14_lab.order_metrics SET TAGS (<span class="s">&#x27;system.certification_status&#x27;</span> = <span class="s">&#x27;certified&#x27;</span>);
+<span class="k">COMMENT</span> <span class="k">ON</span> <span class="k">TABLE</span> main.t14_lab.orders IS <span class="s">&#x27;Copy of TPC-H orders for the Topic 14 lab&#x27;</span>;
+
+<span class="c">-- 5. Lineage (may take a few minutes to appear)</span>
+<span class="k">SELECT</span> source_table_full_name, target_table_full_name, entity_type
+<span class="k">FROM</span> system.access.table_lineage
+<span class="k">WHERE</span> target_table_full_name LIKE <span class="s">&#x27;main.t14_lab.%&#x27;</span> <span class="k">AND</span> event_date &gt;= current_date() - 1;</code></pre></div>
+<p><b>Expected:</b> five months with revenue and average order value; a <b>Certified</b> badge on the metric view in Catalog Explorer; the Lineage tab shows
+<code>samples.tpch.orders → main.t14_lab.orders → order_metrics</code>. Try <b>Conduct impact analysis</b> on <code>orders</code> only if your admin enabled the Beta.
+<b>Cleanup:</b> <code>DROP SCHEMA main.t14_lab CASCADE;</code></p>
+<h3>Google Cloud (BigQuery sandbox works for steps 1–3; Knowledge Catalog lineage processing is billed at the premium rate)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Enable APIs and create a dataset</span>
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> dataplex.googleapis.com datalineage.googleapis.com bigquery.googleapis.com
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t14_lab</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 2. Create a derived table (BigQuery job: lineage is recorded automatically)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t14_lab.daily_trips <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="k">DATE</span>(pickup_datetime) <span class="k">AS</span> trip_date, COUNT(*) <span class="k">AS</span> trips, SUM(total_amount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> `bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022`
+<span class="k">GROUP</span> <span class="k">BY</span> trip_date;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. Find it in Knowledge Catalog and read its lineage links</span>
+<span class="k">gcloud</span> dataplex entries search <span class="s">&quot;daily_trips&quot;</span> <span class="n">--project</span>=&lt;PROJECT_ID&gt; <span class="n">--location</span>=global
+curl <span class="n">-s</span> -X POST -H <span class="s">&quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;</span> \
+  -H <span class="s">&quot;Content-Type: application/json&quot;</span> \
+  <span class="s">&quot;https://datalineage.googleapis.com/v1/projects/&lt;PROJECT_ID&gt;/locations/us:searchLinks&quot;</span> \
+  <span class="n">-d</span> <span class="s">&#x27;{&quot;target&quot;: {&quot;fullyQualifiedName&quot;: &quot;bigquery:&lt;PROJECT_ID&gt;.t14_lab.daily_trips&quot;}}&#x27;</span>
+
+<span class="c"># 4. (Console) Knowledge Catalog &gt; Glossaries: create glossary &quot;Finance&quot;, term &quot;Trip revenue&quot;,</span>
+<span class="c">#    then link the term to column daily_trips.revenue. Open the table in BigQuery &gt; Lineage tab.</span></code></pre></div><div class="codewrap"><span class="lang">lookml</span><button class="copy">Copy</button><pre class="code"><code># 5. LookML (needs a Looker instance - paid): a view with dimensions and measures
+view: daily_trips {
+  sql_table_name: `&lt;PROJECT_ID&gt;.t14_lab.daily_trips` ;;
+  dimension_group: trip { type: time timeframes: [date, month] datatype: date sql: ${TABLE}.trip_date ;; }
+  measure: total_revenue { type: sum sql: ${TABLE}.revenue ;; value_format_name: usd }
+  measure: total_trips   { type: sum sql: ${TABLE}.trips ;; }
+}
+# in the model file:  explore: daily_trips {}</code></pre></div>
+<p><b>Expected:</b> the search returns the <code>daily_trips</code> entry; <code>searchLinks</code> returns a link from the public taxi table; the console lineage graph shows both tables.
+<b>Cleanup:</b> <code>bq rm -r -f -d t14_lab</code>; delete the glossary; lineage metadata expires after 30 days.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Catalog, search, tags, comments</td><td>Included with Unity Catalog; you pay compute for queries</td><td>Metadata storage SKU; harvesting from Google sources; Cloud Storage discovery billed as standard processing</td></tr>
+<tr><td>Lineage</td><td>Included (system tables queried on your compute)</td><td>Knowledge Catalog <b>premium</b> processing + metadata storage <a class="cite" href="sources.html#t14-26">[26]</a></td></tr>
+<tr><td>AI enrichment</td><td>AI comments: no separate list price shown; Data Classification billed as serverless (Topic 15)</td><td>Enrichment tasks and data insights: data tokens, $3 per million input / $20 per million output (enrichment billing starts after Preview)</td></tr>
+<tr><td>Semantic layer</td><td>Metric views: compute for queries and materialization refresh</td><td>Looker: platform edition + user licenses (quote-based)</td></tr>
+<tr><td>Agent context</td><td>Unity Ontology snippet curation: no charge today</td><td>Context sets / MCP: underlying API usage</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example &mdash; estimate, not a quote</b><p><b>Assumptions:</b> 5,000 tables, Gemini enrichment generates descriptions once; about 2,000 input tokens and 400 output tokens per table. Google Cloud: 5,000 × 2,000 = 10M input tokens × $3/M = <b>$30</b>, plus 2M output × $20/M = <b>$40</b>, so about <b>$70</b> one-off, plus ongoing lineage premium processing that depends on job volume. Databricks: AI comments are generated per object in the UI; the real cost is steward time to review 5,000 tables (for example 2 minutes each ≈ 170 hours). On both platforms, review time costs more than tokens.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Catalog of assets</td><td>Unity Catalog / Catalog Explorer</td><td>Knowledge Catalog entries</td><td>UC is also the permission system; Knowledge Catalog permissions are separate from BigQuery IAM.</td></tr>
+<tr><td>Custom metadata</td><td>Tags, governed tags, comments</td><td>Aspects (typed schemas)</td><td>Tags are key/value; aspects are structured JSON. Map carefully.</td></tr>
+<tr><td>Trust signal</td><td><code>system.certification_status</code></td><td>Trust-signal aspects, data products, contracts</td><td>No one-to-one &quot;certified&quot; badge mapping.</td></tr>
+<tr><td>Business vocabulary</td><td>Pages and domains (Unity Ontology)</td><td>Business glossary terms</td><td>Glossary terms link to columns; Pages define concepts for agents.</td></tr>
+<tr><td>Lineage</td><td>Automatic UC lineage, 395 days in system tables</td><td>Data Lineage API, 30 days</td><td>Export lineage before migrating; history is not portable.</td></tr>
+<tr><td>Third-party lineage</td><td>External lineage API</td><td>Data Lineage API / OpenLineage</td><td>Both accept custom events; formats differ.</td></tr>
+<tr><td>Metrics</td><td>Metric views (YAML)</td><td>LookML measures / explores</td><td>LookML lives in Looker projects; metric views are UC objects queried by SQL. Rewrite, no converter.</td></tr>
+<tr><td>Agent context</td><td>Unity Ontology, Unity Search</td><td>Context sets, verified queries, MCP</td><td>Both evolve monthly; re-check status labels.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> export comments, tags and lineage from <code>information_schema</code> and system tables; load as Knowledge Catalog custom entries and aspects; rewrite metric views as LookML.
+<b>Google Cloud → Databricks:</b> UC harvests nothing from BigQuery automatically except through federation; translate aspects to governed tags and comments; rewrite LookML measures as metric view YAML; rebuild glossary terms as Pages.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What replaced Google Cloud Data Catalog?</summary><p>Knowledge Catalog (formerly Dataplex Universal Catalog). Data Catalog is being shut down since June 1, 2026. API and CLI still use <code>dataplex</code>.</p></details><details class="qa"><summary>2. (Basic) How does Databricks mark a table as trusted or obsolete?</summary><p>The system governed tag <code>system.certification_status</code> = <code>certified</code> or <code>deprecated</code>, shown as badges in Catalog Explorer, search and Discover.</p></details><details class="qa"><summary>3. (Intermediate) Compare lineage on both platforms.</summary><p>Databricks: automatic runtime table and column lineage across workspaces, Lineage tab, system tables with 395 days, external lineage, impact analysis (Beta). Google Cloud: Data Lineage API with automatic capture for BigQuery and other services, OpenLineage ingest, console graph, MCP server, but 30-day retention and regional storage.</p></details><details class="qa"><summary>4. (Intermediate) Why use a metric view instead of a regular view?</summary><p>A regular view fixes the grouping; aggregating it again can give wrong ratios and distinct counts. A metric view separates fields from measures and computes <code>MEASURE()</code> correctly at any grouping, with agent metadata, materialization and certification.</p></details><details class="qa"><summary>5. (Senior) Compare metric views and LookML as a semantic layer.</summary><p>Metric views: UC objects in YAML, governed by UC grants, queried via SQL by any engine/tool that talks to Databricks, published to Power BI, consumed by Genie and Unity Ontology. LookML: a mature modeling language in Looker projects (Git), with explores and rich modeling, consumed by Looker and connected BI tools; governance in Looker roles. Choose based on where BI runs and where the data lives; avoid defining metrics in both.</p></details><details class="qa"><summary>6. (Senior) Design discovery and grounding for an enterprise data agent.</summary><p>Certify a small set of assets per domain; put metric logic in metric views or LookML; add verified queries and business terms (Pages or glossary/context sets); expose through Unity Ontology MCP or Knowledge Catalog MCP so the agent uses caller permissions; evaluate with a question set; monitor lineage-based impact before changes; review AI-generated descriptions before publishing.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What is the new name of Genie Ontology?</li>
+<li>How long does Google Cloud keep data lineage metadata?</li>
+<li>Which function do you use to query a measure in a metric view?</li>
+<li>What are verified queries also called in Knowledge Catalog?</li>
+<li>In LookML, which file type defines explores?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Unity Ontology (renamed Dec 17, 2026).</li><li>30 days.</li><li><code>MEASURE()</code>.</li><li>Golden queries.</li><li>The model file.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Unity Catalog object model, metastores, BigLake / Lakehouse runtime catalog</td><td>Both</td><td>Topic 1</td></tr>
+<tr><td>Privileges, ABAC, row filters and masks, policy tags, Data Classification, Sensitive Data Protection</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Lakehouse Federation, BigQuery Omni, external connectors</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>Genie Agents, Genie One, Gemini conversational analytics, data agents</td><td>Both</td><td>Topics 6 and 17</td></tr>
+<tr><td>Data profiling, data quality scans, Lakeflow expectations</td><td>Both</td><td>Topic 22</td></tr>
+<tr><td>Delta Sharing / OpenSharing, BigQuery sharing, data products as a sharing unit</td><td>Both</td><td>Topic 16</td></tr>
+<tr><td>Looker administration, Looker MCP, LookML testing and CI</td><td>Google Cloud</td><td><b>Not covered in depth.</b> Proposed: Topic 17 (BI) with a LookML CI subsection in Topic 23.</td></tr>
+<tr><td>Third-party semantic layers (dbt Semantic Layer, AtScale, Cube) against both</td><td>Both</td><td><b>Not covered.</b> Proposed: a short sidebar in Topic 17.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t14-1"><a href="https://docs.databricks.com/aws/en/unity-ontology/">Databricks: Unity Ontology</a> (Dec 15, 2026)</li>
+<li id="t14-2"><a href="https://docs.databricks.com/aws/en/discover/discover-page">Databricks: Discover page</a> (Dec 16, 2026)</li>
+<li id="t14-3"><a href="https://docs.databricks.com/aws/en/unity-ontology/search-index">Databricks: Set up Unity Search</a> (Dec 22, 2026)</li>
+<li id="t14-4"><a href="https://docs.databricks.com/aws/en/admin/governed-tags/">Databricks: Governed tags</a> (Nov 17, 2026)</li>
+<li id="t14-5"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data">Databricks: Certify and deprecate data</a> (Nov 17, 2026)</li>
+<li id="t14-6"><a href="https://docs.databricks.com/aws/en/comments/ai-comments">Databricks: AI-generated comments</a> (Sep 11, 2026)</li>
+<li id="t14-7"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage">Databricks: Data lineage in Unity Catalog</a> (Dec 16, 2026)</li>
+<li id="t14-8"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/impact-analysis">Databricks: Impact analysis</a> (Nov 23, 2026)</li>
+<li id="t14-9"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/external-lineage">Databricks: External lineage</a> (Dec 15, 2026)</li>
+<li id="t14-10"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/">Databricks: Unity Catalog metric views</a> (Nov 24, 2026)</li>
+<li id="t14-11"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/create">Databricks: Create a metric view</a> (Oct 12, 2026)</li>
+<li id="t14-12"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/yaml-reference">Databricks: Metric view YAML reference</a> (Dec 8, 2026)</li>
+<li id="t14-13"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: December 2026 release notes</a> (Dec 23, 2026)</li>
+<li id="t14-14"><a href="https://docs.databricks.com/aws/en/resources/product-name-changes">Databricks: Product name changes</a> (Dec 15, 2026)</li>
+<li id="t14-15"><a href="https://docs.cloud.google.com/dataplex/docs/introduction">Google Cloud: Knowledge Catalog overview</a> (2026-12-19)</li>
+<li id="t14-16"><a href="https://docs.cloud.google.com/dataplex/docs/catalog-overview">Google Cloud: About metadata in Knowledge Catalog</a></li>
+<li id="t14-17"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/about-context">Google Cloud: About data context in Knowledge Catalog</a> (2026-12-22)</li>
+<li id="t14-18"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/context-sets">Google Cloud: Context sets overview</a> (2026-12-17)</li>
+<li id="t14-19"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/manage-glossaries">Google Cloud: Manage a business glossary</a> (2026-12-10)</li>
+<li id="t14-20"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/data-products-overview">Google Cloud: About data products</a> (2026-12-21)</li>
+<li id="t14-21"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/about-data-lineage">Google Cloud: About data lineage</a> (2026-12-18)</li>
+<li id="t14-22"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/mcp-overview">Google Cloud: About MCP servers in Knowledge Catalog</a> (2026-12-17)</li>
+<li id="t14-23"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/about-search">Google Cloud: About search in Knowledge Catalog</a> (2026-12-10)</li>
+<li id="t14-24"><a href="https://docs.cloud.google.com/knowledge-catalog/docs/cloud-storage-discovery">Google Cloud: Discover and catalog Cloud Storage data</a> (2026-12-10)</li>
+<li id="t14-25"><a href="https://docs.cloud.google.com/dataplex/docs/release-notes">Google Cloud: Knowledge Catalog release notes</a> (latest entry Dec 21, 2026)</li>
+<li id="t14-26"><a href="https://cloud.google.com/dataplex/pricing">Google Cloud: Knowledge Catalog (Dataplex) pricing</a></li>
+<li id="t14-27"><a href="https://docs.cloud.google.com/bigquery/docs/search-resources">Google Cloud: Search for resources in BigQuery</a> (2026-12-10)</li>
+<li id="t14-28"><a href="https://docs.cloud.google.com/looker/docs/what-is-lookml">Google Cloud: Introduction to LookML</a> (2026-12-10)</li>
+</ol>
+<p>The Data Catalog shutdown date (June 1, 2026) comes from the project naming list; Data Catalog doc URLs now redirect to the Knowledge Catalog overview.
+SQL syntax for <code>WITH METRICS LANGUAGE YAML</code> and <code>SET TAGS</code> was not re-run this turn: verify against the current docs.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Catalog and semantic features changed monthly in 2026, so current docs were the primary evidence.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>. <b>Confidence: medium-high</b>: statuses and dates come from docs checked today; some code syntax is unverified and Looker licensing is quote-based.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks puts catalog, permissions, lineage and semantics in one object model (Unity Catalog); Google Cloud keeps metadata in Knowledge Catalog beside the data services, with IAM separate.</li>
+<li>Trust needs a few certified assets, not a perfect catalog. Use certification/deprecation (Databricks) or data products and contracts (Google Cloud).</li>
+<li>Lineage: Databricks keeps 395 days in system tables; Google Cloud keeps 30 days. Export if you need more.</li>
+<li>Define metrics once: metric views (Databricks) or LookML (Looker). Both now feed AI agents.</li>
+<li>Agent grounding is the new driver: Unity Ontology vs Knowledge Catalog context sets, verified queries and MCP servers.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/catalog-explorer/">Catalog Explorer</a> · <a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/">Metric views</a> · <a href="https://docs.databricks.com/aws/en/unity-ontology/">Unity Ontology</a> · <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage">Lineage</a></li>
+<li><a href="https://docs.cloud.google.com/dataplex/docs/introduction">Knowledge Catalog</a> · <a href="https://docs.cloud.google.com/knowledge-catalog/docs/about-data-lineage">Data lineage</a> · <a href="https://docs.cloud.google.com/knowledge-catalog/docs/context-sets">Context sets</a> · <a href="https://docs.cloud.google.com/looker/docs/what-is-lookml">LookML</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
