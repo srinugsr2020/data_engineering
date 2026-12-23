@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 18 — Conversational analytics and business-user agents</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 18</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 18 of 27 — Conversational analytics and business-user agents</h1>
+<p>Letting business users ask questions in plain language and get governed, correct answers: Genie One, Genie Agents, Unity Ontology, Unity Search, the Genie One MCP server and Genie for Industries
+vs Conversational Analytics in BigQuery and Looker, the Conversational Analytics API (data agents, authored context, verified queries), embedded agents, Gemini Enterprise and Knowledge Catalog context.
+The central question: how each platform grounds answers in business context and stops the agent from inventing metrics.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Dashboards answer the questions someone predicted. Business users ask new ones every day, and today they wait for an analyst. A chat agent that writes SQL removes the wait,
+but it creates a new risk: an answer that <b>looks</b> right and uses the wrong definition of "revenue" or "active customer". Both platforms now sell the same idea:
+an agent that writes and runs SQL <b>with the user&#39;s own permissions</b>, grounded in curated business context, checked by evaluation, and cited back to its sources.
+The work is not switching it on; the work is curating the context and proving accuracy before users trust it.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: <b>Genie One</b> is the business-user front door (chat, documents, dashboards, scheduled tasks, Slack/Teams). Behind it, <b>Genie Agents</b> are curated, domain-specific
+agents (tables, example SQL, SQL functions, instructions, benchmarks). <b>Unity Ontology</b> holds business knowledge for everyone: modeled knowledge (metric views, Pages, certified assets)
+beats learned knowledge (snippets mined from dashboards and query history). Everything runs as the user through Unity Catalog.</li>
+<li><b>Google Cloud</b>: <b>data agents</b> are the unit. You build them in BigQuery (tables, graphs, UDFs, instructions, glossary, <b>verified queries</b>) or in Looker (grounded in the
+<b>LookML semantic layer</b>), and call them from the console, Looker, Data Studio, the <b>Conversational Analytics API</b>, MCP, A2A or <b>Gemini Enterprise</b>.
+Context comes from the agent plus <b>Knowledge Catalog</b> metadata. Queries run with the end user&#39;s IAM credentials.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: Genie One for business users <a class="cite" href="sources.html#t18-1">[1]</a></h3>
+<ul>
+<li><b>Genie One</b> (formerly Databricks One) <span class="badge b-lvl">no release label</span>: a business-user UI. You ask a question; Genie finds the relevant Genie Agent or asset, writes and runs SQL, and cites its sources.
+Queries run as <b>you</b>, so Unity Catalog privileges, row filters and column masks apply <a class="cite" href="sources.html#t18-1">[1]</a>.</li>
+<li>Beyond chat: documents and slide decks as artifacts (Beta), scheduled tasks that email results, connectors through MCP (Slack, GitHub, Jira), people lookup from org directories,
+mobile and desktop apps, Slack and Microsoft Teams apps <a class="cite" href="sources.html#t18-1">[1]</a><a class="cite" href="sources.html#t18-9">[9]</a>.</li>
+<li>December 2026 additions <a class="cite" href="sources.html#t18-8">[8]</a>: <b>code execution in Genie One</b> <span class="badge b-ok">GA</span> (Python sandbox, runs with user permissions); <b>web search</b> in Genie One and Genie Code <span class="badge b-ok">GA</span>;
+<b>dashboards in Genie One</b> <span class="badge b-beta">Beta</span>; live data in artifacts <span class="badge b-beta">Beta</span>; MCP Apps; Okta-managed auth for MCP connectors; a model and reasoning-effort picker across Genie.</li>
+</ul>
+<h3>Intermediate: curating Genie Agents <a class="cite" href="sources.html#t18-2">[2]</a><a class="cite" href="sources.html#t18-3">[3]</a></h3>
+<ul>
+<li><b>Genie Agents</b> (formerly Genie Spaces) <span class="badge b-lvl">no release label</span>: a domain expert curates Unity Catalog tables and views (or metric views), plus:
+<ul><li><b>Text instructions</b> (business rules, tone, defaults);</li>
+<li><b>Example SQL queries</b>, optionally <b>parameterized</b> with <code>:name</code> syntax (String, Date, Date and Time, Decimal, Integer);</li>
+<li><b>SQL expressions</b>: reusable measures, filters and dimensions;</li>
+<li><b>Unity Catalog SQL functions</b> used as tools.</li></ul></li>
+<li><b>Trusted assets</b>: parameterized example SQL and UC SQL functions. When Genie answers from one, the response is marked as a <b>verified answer</b>, so users know the logic was authored by a person <a class="cite" href="sources.html#t18-3">[3]</a>.</li>
+<li>Limits to design around: about <b>100 instructions per agent</b> (each example SQL and each SQL function counts as one; the general instructions block counts as one) <a class="cite" href="sources.html#t18-3">[3]</a>.</li>
+<li>Agents can also read files in <b>volumes</b>, call <b>MCP tools</b>, accept CSV/Excel upload, and run in Chat mode or Agent mode (multi-step research) <a class="cite" href="sources.html#t18-2">[2]</a>.
+<b>Agents using other Genie Agents as subagents</b> <span class="badge b-beta">Beta</span> arrived in December 2026 <a class="cite" href="sources.html#t18-8">[8]</a>.</li>
+<li><b>Conversation API</b>: REST endpoints under <code>/api/2.0/genie/spaces/…</code> to create agents, start conversations and fetch results, for embedding Genie in your own apps;
+keep under the 200,000-conversations-per-agent limit by deleting old threads <a class="cite" href="sources.html#t18-12">[12]</a>.</li>
+</ul>
+<h3>Advanced: Unity Ontology, evaluation and distribution <a class="cite" href="sources.html#t18-5">[5]</a><a class="cite" href="sources.html#t18-4">[4]</a></h3>
+<ul>
+<li><b>Unity Ontology</b> (formerly Genie Ontology; GA November 2026, renamed December 2026) <a class="cite" href="sources.html#t18-5">[5]</a><a class="cite" href="sources.html#t18-8">[8]</a>:
+<ul><li><b>Modeled knowledge</b>: metric views <a class="cite" href="sources.html#t18-13">[13]</a>, domains, Pages, certification, curated Genie Agents. It ranks <b>above</b> learned knowledge.</li>
+<li><b>Learned knowledge</b>: <b>Ontology Snippets</b> built automatically from metric views, dashboards, SQL query history (including dbt) and external sources such as Power BI.
+Types: metric definitions, authoritative sources, business rules. Each has an authority score (source, usage, freshness). You cannot edit learned snippets; you fix them by modeling.</li>
+<li>Gated by Unity Catalog permissions, but snippets from external sources are visible to all account users <a class="cite" href="sources.html#t18-5">[5]</a>. Genie One and Genie Code use it automatically; other agents use
+<b>Unity Ontology MCP tools</b>. <b>Ontology Manager</b> <span class="badge b-ok">GA</span> (Discover page) lets stewards review conflicts <a class="cite" href="sources.html#t18-8">[8]</a>.</li></ul></li>
+<li><b>Evaluation</b> <a class="cite" href="sources.html#t18-4">[4]</a>: users rate answers (Yes / Fix it / Request review); authors use the <b>Monitor</b> tab, "Add as instruction", and <b>benchmarks</b> (question + expected SQL)
+that score accuracy at scale. Feedback alone does not change behavior; a person must turn it into an instruction or example.</li>
+<li><b>Unity Search</b> (formerly Genie Search) <span class="badge b-ok">GA</span>: a permission-aware index over Google Drive, Jira, Confluence, Workday (SharePoint <span class="badge b-beta">Beta</span>) used by Genie One <a class="cite" href="sources.html#t18-6">[6]</a><a class="cite" href="sources.html#t18-9">[9]</a>.</li>
+<li><b>Genie One MCP server</b> <span class="badge b-ok">GA</span> (September 2026): outside agents (ChatGPT, Claude, Cursor via Genie plugins) call Genie with the user&#39;s identity <a class="cite" href="sources.html#t18-11">[11]</a><a class="cite" href="sources.html#t18-9">[9]</a>.</li>
+<li><b>Genie for Industries</b> <span class="badge b-ok">GA</span> (December 2026): packaged "context engines" (ontology as skills, metrics, partner connectors, data), starting with financial services <a class="cite" href="sources.html#t18-7">[7]</a>.</li>
+<li><b>Knowledge Assistant</b> and <b>Supervisor Agent</b> (Agent Bricks) are now <span class="badge b-unk">Legacy</span>; new builds should use Genie Agents and Genie One <a class="cite" href="sources.html#t18-10">[10]</a>.</li>
+</ul>
+<div class="callout tip"><b class="t">Start with metric views</b><p>If "net revenue" is defined once in a metric view, every Genie Agent, dashboard and Genie One answer inherits it, and Unity Ontology ranks it above anything mined from query history. Defining it in 12 agents&#39; instructions is how drift starts.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Conversational Analytics in BigQuery and Looker <a class="cite" href="sources.html#t18-15">[15]</a><a class="cite" href="sources.html#t18-17">[17]</a></h3>
+<ul>
+<li><b>Conversational analytics in BigQuery</b> <span class="badge b-ok">GA</span> (June 23, 2026) <a class="cite" href="sources.html#t18-24">[24]</a>: chat with <b>data agents</b> or directly with tables, views, datasets or graphs in the console. It runs SQL or GQL
+and returns text, tables, charts and its reasoning. Direct conversations without an agent are less accurate, because they lack the agent&#39;s context <a class="cite" href="sources.html#t18-15">[15]</a>.</li>
+<li><b>Conversational Analytics in Looker</b> <span class="badge b-ok">GA</span>: grounded in the <b>LookML semantic layer</b>. Chat with one Explore or with a data agent over up to five Explores; dashboard agents;
+Advanced Analytics (Python); private and signed embedding <a class="cite" href="sources.html#t18-17">[17]</a>.</li>
+<li>Data Studio (formerly Looker Studio) also has conversational analytics, and all these surfaces share data agents <a class="cite" href="sources.html#t18-15">[15]</a>.</li>
+</ul>
+<h3>Intermediate: data agents and context <a class="cite" href="sources.html#t18-16">[16]</a><a class="cite" href="sources.html#t18-18">[18]</a><a class="cite" href="sources.html#t18-21">[21]</a></h3>
+<ul>
+<li>A BigQuery <b>data agent</b> = knowledge sources (tables, views, graphs, UDFs, Lakehouse tables) + custom table/field metadata + instructions (synonyms, key fields, default filters) +
+<b>verified queries</b> (formerly <i>golden queries</i>, with parameters) + <b>glossary terms</b> (custom, or imported from Knowledge Catalog) <a class="cite" href="sources.html#t18-15">[15]</a><a class="cite" href="sources.html#t18-16">[16]</a>.</li>
+<li>Agents also use <b>Knowledge Catalog</b> context about each source, column-value embeddings (so "Texas" matches "TX"), partitions and search indexes <a class="cite" href="sources.html#t18-15">[15]</a>.</li>
+<li>Looker Explore data agents add instructions and <b>verified queries</b> on top of LookML; measures are already defined in the model, so the agent picks fields rather than writing raw SQL <a class="cite" href="sources.html#t18-18">[18]</a>.</li>
+<li>Agents can call BigQuery AI functions (AI.FORECAST, AI.DETECT_ANOMALIES, AI.KEY_DRIVERS, AI.CLASSIFY, AI.SEARCH, AI.TRANSLATE …) in answers and in verified queries <a class="cite" href="sources.html#t18-15">[15]</a>.</li>
+<li><b>Recommendation hub</b> <span class="badge b-ok">GA</span> (December 16, 2026): system suggestions to improve instructions, sources, verified queries and glossary terms <a class="cite" href="sources.html#t18-24">[24]</a>.</li>
+</ul>
+<h3>Advanced: the Conversational Analytics API, embedding and Gemini Enterprise <a class="cite" href="sources.html#t18-19">[19]</a><a class="cite" href="sources.html#t18-20">[20]</a></h3>
+<ul>
+<li><b>Conversational Analytics API</b> (<code>geminidataanalytics.googleapis.com</code>, formerly Data QnA / Gemini Data Analytics) <span class="badge b-ok">GA</span> for BigQuery, Looker and Data Studio;
+AlloyDB, Cloud SQL and Spanner sources are <span class="badge b-beta">Preview</span> in <code>v1beta</code> <a class="cite" href="sources.html#t18-19">[19]</a><a class="cite" href="sources.html#t18-22">[22]</a>. Modes: stateful conversations, stateless chat with an agent reference, or stateless chat with
+<b>inline context</b>. Authored context = system instructions, schema descriptions, example queries <a class="cite" href="sources.html#t18-21">[21]</a>.</li>
+<li>Integration: remote <b>MCP server</b> <span class="badge b-ok">GA</span> (November 12, 2026, tools <code>list_data_agents</code>, <code>get_data_agent</code>, <code>chat</code>, end-user OAuth) <a class="cite" href="sources.html#t18-20">[20]</a><a class="cite" href="sources.html#t18-23">[23]</a>;
+<b>A2A</b> endpoints for multi-agent systems <a class="cite" href="sources.html#t18-19">[19]</a>; conversation logging to BigQuery <span class="badge b-ok">GA</span>; agent observability <span class="badge b-ok">GA</span>; CMEK, VPC-SC, HIPAA, data residency <a class="cite" href="sources.html#t18-20">[20]</a>.
+Deep Dive thinking mode is <span class="badge b-beta">Preview</span> with allowlist <a class="cite" href="sources.html#t18-20">[20]</a>.</li>
+<li><b>Gemini Enterprise</b> <a class="cite" href="sources.html#t18-25">[25]</a>: the employee assistant and agent platform with permission-aware connectors (SharePoint, Jira, Confluence, ServiceNow …), the Agent Gallery,
+<b>Workflow Builder</b> (formerly Agent Designer) <span class="badge b-ok">GA</span> for no-code chat agents and workflows <a class="cite" href="sources.html#t18-26">[26]</a><a class="cite" href="sources.html#t18-27">[27]</a>, and <b>Gemini Notebook for business</b> (formerly NotebookLM Enterprise).
+Looker data agents can be published into Gemini Enterprise <a class="cite" href="sources.html#t18-17">[17]</a>; the Made-by-Google <b>Data Insights agent</b> is GA with allowlist <a class="cite" href="sources.html#t18-26">[26]</a>.</li>
+</ul>
+<div class="callout pain"><b class="t">Status trap</b><p>Looker Conversational Analytics features differ in status: Explore chat and data agents are GA, but end-user query review and agentic workflows are Preview, and some need the "Trusted Tester" toggle. Check each feature before promising it to users.</p></div>
+
+<h3>Central comparison: how answers stay grounded</h3>
+<table class="vs"><thead><tr><th>Mechanism</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Semantic layer (one definition of a metric)</td><td>Unity Catalog <b>metric views</b>; SQL expressions in agents <a class="cite" href="sources.html#t18-13">[13]</a></td><td><b>LookML</b> (Looker); BigQuery has no semantic layer, so use views, UDFs, glossary terms</td></tr>
+<tr><td>Human-verified logic</td><td><b>Trusted assets</b>: parameterized example SQL, UC SQL functions → "verified answer" <a class="cite" href="sources.html#t18-3">[3]</a></td><td><b>Verified queries</b> with parameters (BigQuery, Looker, API) <a class="cite" href="sources.html#t18-16">[16]</a><a class="cite" href="sources.html#t18-18">[18]</a></td></tr>
+<tr><td>Business vocabulary</td><td>Instructions; <b>Unity Ontology</b> snippets (metric definitions, authoritative sources, business rules) <a class="cite" href="sources.html#t18-5">[5]</a></td><td>Glossary terms (custom or from <b>Knowledge Catalog</b>), field synonyms, instructions <a class="cite" href="sources.html#t18-16">[16]</a></td></tr>
+<tr><td>Organization-wide knowledge</td><td>Unity Ontology modeled &gt; learned, with authority scores <a class="cite" href="sources.html#t18-5">[5]</a></td><td>Knowledge Catalog metadata on each source <a class="cite" href="sources.html#t18-15">[15]</a></td></tr>
+<tr><td>Evaluation</td><td>Benchmarks, feedback, Monitor tab <a class="cite" href="sources.html#t18-4">[4]</a></td><td>Recommendation hub, conversation logging, observability; Evals for custom agents <a class="cite" href="sources.html#t18-24">[24]</a><a class="cite" href="sources.html#t18-20">[20]</a></td></tr>
+<tr><td>Identity at query time</td><td>The user (UC privileges, row filters, masks); service principals for embedded apps</td><td>The user&#39;s IAM credentials (3-legged OAuth for MCP); Looker user permissions</td></tr>
+<tr><td>Transparency</td><td>Show code, cited sources, verified-answer marker</td><td>Agent reasoning, context citations, generated SQL</td></tr>
+</tbody></table>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie One</b> routes the question to the right Genie Agent or asset, runs SQL, Python (code execution <span class="badge b-ok">GA</span>) and web search, and drafts documents or dashboards <a class="cite" href="sources.html#t18-8">[8]</a>.</li>
+<li><b>Genie Agents</b> in Agent mode plan multi-step research; subagents <span class="badge b-beta">Beta</span> let a finance agent ask a sales agent <a class="cite" href="sources.html#t18-8">[8]</a>.</li>
+<li><b>Genie Code</b> helps authors debug wrong answers in the Monitor tab <a class="cite" href="sources.html#t18-4">[4]</a>.</li>
+<li><b>Outside agents</b> use the Genie One MCP server and Unity Ontology MCP tools <a class="cite" href="sources.html#t18-9">[9]</a><a class="cite" href="sources.html#t18-8">[8]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Data agents</b> generate SQL/GQL (and Python in Looker Advanced Analytics), charts, and clarifying questions <a class="cite" href="sources.html#t18-15">[15]</a><a class="cite" href="sources.html#t18-17">[17]</a>.</li>
+<li><b>Deep Dive</b> <span class="badge b-beta">Preview</span> breaks complex questions into sub-questions <a class="cite" href="sources.html#t18-20">[20]</a>.</li>
+<li><b>Looker agentic workflows</b> <span class="badge b-beta">Preview</span>: alerts and scheduled reports set up from chat <a class="cite" href="sources.html#t18-17">[17]</a>.</li>
+<li><b>Gemini Enterprise</b> hosts data agents next to search, Workflow Builder agents and Gemini Notebook; ADK and A2A agents can call data agents <a class="cite" href="sources.html#t18-19">[19]</a><a class="cite" href="sources.html#t18-25">[25]</a>.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where they fail</b><ul><li>Ambiguous terms ("customers", "last quarter") resolved differently from finance&#39;s definition.</li><li>Joins across tables the author never described: wrong grain, double counting.</li><li>Learned context from bad history: Unity Ontology mines query history; a popular but wrong query becomes a snippet until someone models the right one.</li><li>Over-trust: users stop reading the SQL. Show the verified-answer marker or verified-query badge, and train users to check it.</li></ul></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: Genie One routes to curated Genie Agents grounded in Unity Ontology; queries run as the user</div><pre class="mermaid">flowchart LR
+  U[&quot;Business user&lt;br/&gt;Genie One, Slack, Teams&quot;] --&gt; G1[&quot;Genie One&quot;]
+  X[&quot;External agent&lt;br/&gt;ChatGPT, Claude, Cursor&quot;] -- &quot;Genie One MCP server&quot; --&gt; G1
+  G1 --&gt; GA[&quot;Genie Agents&lt;br/&gt;instructions, example SQL,&lt;br/&gt;UC functions, benchmarks&quot;]
+  G1 --&gt; US[&quot;Unity Search&lt;br/&gt;Drive, Jira, Confluence&quot;]
+  GA --&gt; UO[&quot;Unity Ontology&lt;br/&gt;modeled over learned&quot;]
+  UO --&gt; MV[&quot;Metric views&lt;br/&gt;certified assets, Pages&quot;]
+  GA --&gt; WH[&quot;SQL warehouse&lt;br/&gt;runs as the user&quot;]
+  WH --&gt; UC[(&quot;Unity Catalog tables&lt;br/&gt;row filters, masks&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  U[&quot;Business user&lt;br/&gt;Genie One, Slack, Teams&quot;] --&gt; G1[&quot;Genie One&quot;]
+  X[&quot;External agent&lt;br/&gt;ChatGPT, Claude, Cursor&quot;] -- &quot;Genie One MCP server&quot; --&gt; G1
+  G1 --&gt; GA[&quot;Genie Agents&lt;br/&gt;instructions, example SQL,&lt;br/&gt;UC functions, benchmarks&quot;]
+  G1 --&gt; US[&quot;Unity Search&lt;br/&gt;Drive, Jira, Confluence&quot;]
+  GA --&gt; UO[&quot;Unity Ontology&lt;br/&gt;modeled over learned&quot;]
+  UO --&gt; MV[&quot;Metric views&lt;br/&gt;certified assets, Pages&quot;]
+  GA --&gt; WH[&quot;SQL warehouse&lt;br/&gt;runs as the user&quot;]
+  WH --&gt; UC[(&quot;Unity Catalog tables&lt;br/&gt;row filters, masks&quot;)]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: one data agent, many surfaces; context from the agent, Knowledge Catalog and LookML</div><pre class="mermaid">flowchart LR
+  U1[&quot;BigQuery console&quot;] --&gt; DA[&quot;Data agent&quot;]
+  U2[&quot;Looker, Data Studio&quot;] --&gt; DA
+  U3[&quot;Gemini Enterprise&quot;] --&gt; DA
+  U4[&quot;Custom app&lt;br/&gt;Conversational Analytics API&quot;] --&gt; DA
+  U5[&quot;External agent&lt;br/&gt;MCP or A2A&quot;] --&gt; DA
+  DA --&gt; CTX[&quot;Context&lt;br/&gt;instructions, verified queries,&lt;br/&gt;glossary, field metadata&quot;]
+  DA --&gt; KC[&quot;Knowledge Catalog&lt;br/&gt;metadata&quot;]
+  DA --&gt; LM[&quot;LookML model&lt;br/&gt;Looker sources&quot;]
+  DA --&gt; BQ[(&quot;BigQuery&lt;br/&gt;user IAM credentials&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  U1[&quot;BigQuery console&quot;] --&gt; DA[&quot;Data agent&quot;]
+  U2[&quot;Looker, Data Studio&quot;] --&gt; DA
+  U3[&quot;Gemini Enterprise&quot;] --&gt; DA
+  U4[&quot;Custom app&lt;br/&gt;Conversational Analytics API&quot;] --&gt; DA
+  U5[&quot;External agent&lt;br/&gt;MCP or A2A&quot;] --&gt; DA
+  DA --&gt; CTX[&quot;Context&lt;br/&gt;instructions, verified queries,&lt;br/&gt;glossary, field metadata&quot;]
+  DA --&gt; KC[&quot;Knowledge Catalog&lt;br/&gt;metadata&quot;]
+  DA --&gt; LM[&quot;LookML model&lt;br/&gt;Looker sources&quot;]
+  DA --&gt; BQ[(&quot;BigQuery&lt;br/&gt;user IAM credentials&quot;)]</pre></details></div><div class="diagram"><div class="cap">Comparison: verified logic first, semantic context second, evaluation always</div><pre class="mermaid">flowchart TB
+  Q[&quot;User question&quot;] --&gt; A{&quot;Verified logic exists?&quot;}
+  A -- &quot;yes&quot; --&gt; V1[&quot;Databricks: trusted asset&lt;br/&gt;verified answer&quot;]
+  A -- &quot;yes&quot; --&gt; V2[&quot;Google Cloud: verified query&quot;]
+  A -- &quot;no&quot; --&gt; B[&quot;Generate SQL from semantic context&quot;]
+  B --&gt; B1[&quot;Databricks: metric views, Unity Ontology&quot;]
+  B --&gt; B2[&quot;Google Cloud: LookML, glossary, Knowledge Catalog&quot;]
+  B1 --&gt; E[&quot;Benchmarks and feedback&quot;]
+  B2 --&gt; E2[&quot;Logging, recommendation hub&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q[&quot;User question&quot;] --&gt; A{&quot;Verified logic exists?&quot;}
+  A -- &quot;yes&quot; --&gt; V1[&quot;Databricks: trusted asset&lt;br/&gt;verified answer&quot;]
+  A -- &quot;yes&quot; --&gt; V2[&quot;Google Cloud: verified query&quot;]
+  A -- &quot;no&quot; --&gt; B[&quot;Generate SQL from semantic context&quot;]
+  B --&gt; B1[&quot;Databricks: metric views, Unity Ontology&quot;]
+  B --&gt; B2[&quot;Google Cloud: LookML, glossary, Knowledge Catalog&quot;]
+  B1 --&gt; E[&quot;Benchmarks and feedback&quot;]
+  B2 --&gt; E2[&quot;Logging, recommendation hub&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: "Why do finance and sales report different revenue?" <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a retailer launches a chat agent. Sales asks "revenue last quarter" and gets gross bookings; finance expects net of returns.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Define <code>net_revenue</code> once in a certified metric view; add it to the Genie Agent.</li>
+<li>Add a parameterized example SQL "revenue for :quarter" as a trusted asset; add 30 benchmark questions from finance.</li>
+<li>Check Ontology Manager for conflicting learned snippets from old dashboards.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>If the data is in Looker: define the measure in LookML, build an Explore data agent with a verified query.</li>
+<li>If BigQuery only: a view with the definition, a glossary term "revenue = net revenue", and a parameterized verified query.</li>
+<li>Turn on conversation logging and review wrong answers weekly.</li></ul></div></div>
+<h3>Scenario B: Chat in the tools people already use <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> 5,000 field staff live in Teams or Google Workspace and never open a BI tool.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Genie One Teams app <a class="cite" href="sources.html#t18-9">[9]</a> with curated agents per region; row filters by region in Unity Catalog do the security.</li>
+<li>Scheduled tasks email a weekly summary; Genie free usage (150 DBUs/user/month) covers light users <a class="cite" href="sources.html#t18-14">[14]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Publish a Looker data agent to Gemini Enterprise; staff ask in the Gemini Enterprise app with their own identity <a class="cite" href="sources.html#t18-17">[17]</a>.</li>
+<li>Workflow Builder schedules a recurring report agent <a class="cite" href="sources.html#t18-27">[27]</a>.</li></ul></div></div>
+<h3>Scenario C: Industry starter kit <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t18-7">[7]</a></h3>
+<p>Databricks documents <b>Genie for Financial Services</b> context engines (banking, insurance, capital markets) as packaged ontology, metrics and connectors, so a bank starts from industry definitions instead of an empty agent. Google Cloud has no direct equivalent in these docs; the closest is the Agent Gallery and the Made-by-Google Data Insights agent <a class="cite" href="sources.html#t18-26">[26]</a>.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Invented or inconsistent metrics</b>.</td><td>Same question, different numbers across agents; benchmark failures.</td><td>One definition in metric views / LookML; trusted assets or verified queries for top questions.</td></tr>
+<tr><td>2</td><td><b>Too many tables in one agent</b>; wrong joins.</td><td>Low benchmark accuracy; SQL joins tables at the wrong grain.</td><td>Small domain agents (5–10 curated tables); subagents or Genie One routing for breadth.</td></tr>
+<tr><td>3</td><td><b>No evaluation before launch</b>.</td><td>No benchmark set; accuracy known only from complaints.</td><td>Benchmarks (Databricks) or a logged test set (Google Cloud) of 30–100 real questions with expected SQL; rerun after each change.</td></tr>
+<tr><td>4</td><td><b>Feedback collected but ignored</b>.</td><td>"Fix it" clicks pile up in the Monitor tab or logs.</td><td>Weekly triage owner; convert each fix to an instruction, example or verified query.</td></tr>
+<tr><td>5</td><td><b>Permissions surprise</b>: users see too much, or embedded apps run as a service account.</td><td>Audit queries run by service principals; access reviews.</td><td>Run as the end user (UC row filters/masks; IAM and OAuth); use service identities only with scoped data.</td></tr>
+<tr><td>6</td><td><b>Runaway query cost</b> from exploratory chat.</td><td>Warehouse or BigQuery cost spikes from agent queries.</td><td>Warehouse sizing and budgets (Unity AI Gateway budgets for Genie); <code>bigQueryMaxBilledBytes</code>, quotas.</td></tr>
+<tr><td>7</td><td><b>Learned knowledge from bad history</b>.</td><td>Snippets cite deprecated tables or old dashboards.</td><td>Model the correct metric (modeled beats learned); deprecate or delete stale sources.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build a small curated agent on each platform, add one piece of verified logic, and query it through an API. Both platforms bill for the queries; agent LLM usage is noted below.</p>
+<h3>Databricks (Genie Agent + trusted asset + Conversation API)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. SQL editor on a serverless SQL warehouse: a curated table and a trusted SQL function</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t18;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t18.orders <span class="k">AS</span>
+<span class="k">SELECT</span> o_orderkey <span class="k">AS</span> order_id, o_orderdate <span class="k">AS</span> order_date, o_orderstatus <span class="k">AS</span> status,
+       o_totalprice <span class="k">AS</span> gross_amount,
+       CASE WHEN o_orderstatus = <span class="s">&#x27;F&#x27;</span> THEN o_totalprice ELSE 0 END <span class="k">AS</span> net_amount
+<span class="k">FROM</span> samples.tpch.orders;
+<span class="k">COMMENT</span> <span class="k">ON</span> COLUMN main.t18.orders.net_amount IS <span class="s">&#x27;Net revenue: only fulfilled (F) orders count&#x27;</span>;
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE FUNCTION main.t18.net_revenue_for_year(yr <span class="k">INT</span>)
+RETURNS <span class="k">TABLE</span> (year <span class="k">INT</span>, net_revenue DECIMAL(38,2))
+<span class="k">COMMENT</span> <span class="s">&#x27;Official net revenue for one year. Use for any revenue question.&#x27;</span>
+RETURN <span class="k">SELECT</span> year(order_date), CAST(sum(net_amount) <span class="k">AS</span> DECIMAL(38,2))
+       <span class="k">FROM</span> main.t18.orders <span class="k">WHERE</span> year(order_date) = yr <span class="k">GROUP</span> <span class="k">BY</span> 1;</code></pre></div>
+<ol><li>New → <b>Genie Agent</b>; add <code>main.t18.orders</code>; pick the serverless warehouse.</li>
+<li>Instructions: <i>"Revenue always means net_amount. Fiscal year = calendar year."</i></li>
+<li>Add the SQL function <code>main.t18.net_revenue_for_year</code> and one parameterized example SQL:
+<code>SELECT status, count(*) FROM main.t18.orders WHERE year(order_date) = :yr GROUP BY status</code>.</li>
+<li>Ask "What was revenue in 1995?" → the answer is marked as a <b>verified answer</b>. Click <b>Add as benchmark</b>; run benchmarks.</li>
+<li>Copy the agent (space) ID from Settings.</li></ol>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 2. Ask the same agent from Python (pip install databricks-sdk; auth with `databricks auth login`)</span>
+<span class="k">from</span> databricks.sdk <span class="k">import</span> WorkspaceClient
+w = WorkspaceClient(profile=<span class="s">&quot;dev&quot;</span>)
+msg = w.genie.start_conversation_and_wait(space_id=<span class="s">&quot;&lt;SPACE_ID&gt;&quot;</span>, content=<span class="s">&quot;Net revenue in 1995 vs 1996?&quot;</span>)
+<span class="k">for</span> a <span class="k">in</span> msg.attachments or []:
+    <span class="k">if</span> a.query:
+        <span class="k">print</span>(a.query.query)            <span class="c"># generated SQL</span>
+    <span class="k">if</span> a.text:
+        <span class="k">print</span>(a.text.content)           <span class="c"># natural-language answer</span></code></pre></div>
+<p><b>Expected:</b> SQL that calls the function or filters <code>net_amount</code>, and two yearly totals. <b>Cost:</b> warehouse compute is billed; Genie LLM usage draws from the 150 DBU/user/month free amount.
+<b>Cleanup:</b> delete the Genie Agent in the UI; <code>DROP SCHEMA main.t18 CASCADE;</code></p>
+<h3>Google Cloud (BigQuery data agent + verified query + Conversational Analytics API)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Setup</span>
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> geminidataanalytics.googleapis.com bigquery.googleapis.com cloudaicompanion.googleapis.com
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t18
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false \
+ &#x27;CREATE OR REPLACE TABLE t18.orders AS
+  SELECT order_id, DATE(created_at) AS order_date, status, sale_price AS gross_amount,
+         IF(status = <span class="s">&quot;Complete&quot;</span>, sale_price, 0) AS net_amount
+  FROM `bigquery-public-data.thelook_ecommerce.order_items`&#x27; </code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 2. Create a data agent with authored context (pip install requests google-auth)</span>
+<span class="k">import</span> google.auth, google.auth.transport.requests, requests
+creds, project = google.auth.default()
+creds.refresh(google.auth.transport.requests.Request())
+H = {<span class="s">&quot;Authorization&quot;</span>: f<span class="s">&quot;Bearer {creds.token}&quot;</span>}
+base = f<span class="s">&quot;https://geminidataanalytics.googleapis.com/v1/projects/{project}/locations/global&quot;</span>
+agent = {
+  <span class="s">&quot;description&quot;</span>: <span class="s">&quot;Orders agent for lab t18&quot;</span>,
+  <span class="s">&quot;data_analytics_agent&quot;</span>: {<span class="s">&quot;published_context&quot;</span>: {
+    <span class="s">&quot;datasource_references&quot;</span>: {<span class="s">&quot;bq&quot;</span>: {<span class="s">&quot;tableReferences&quot;</span>: [
+        {<span class="s">&quot;projectId&quot;</span>: project, <span class="s">&quot;datasetId&quot;</span>: <span class="s">&quot;t18&quot;</span>, <span class="s">&quot;tableId&quot;</span>: <span class="s">&quot;orders&quot;</span>}]}},
+    <span class="s">&quot;system_instruction&quot;</span>: <span class="s">&quot;Revenue always means SUM(net_amount). Only Complete orders count.&quot;</span>,
+    <span class="s">&quot;options&quot;</span>: {<span class="s">&quot;datasource&quot;</span>: {<span class="s">&quot;bigQueryMaxBilledBytes&quot;</span>: <span class="s">&quot;104857600&quot;</span>}}}}}
+r = requests.post(f<span class="s">&quot;{base}/dataAgents:createSync&quot;</span>, params={<span class="s">&quot;data_agent_id&quot;</span>: <span class="s">&quot;t18_orders&quot;</span>}, headers=H, json=agent)
+<span class="k">print</span>(r.status_code)
+
+<span class="c"># 3. Stateless chat that references the saved agent; the response is a stream of messages</span>
+chat = {<span class="s">&quot;parent&quot;</span>: f<span class="s">&quot;projects/{project}/locations/global&quot;</span>,
+        <span class="s">&quot;messages&quot;</span>: [{<span class="s">&quot;userMessage&quot;</span>: {<span class="s">&quot;text&quot;</span>: <span class="s">&quot;What was revenue by month this year?&quot;</span>}}],
+        <span class="s">&quot;data_agent_context&quot;</span>: {<span class="s">&quot;data_agent&quot;</span>: f<span class="s">&quot;projects/{project}/locations/global/dataAgents/t18_orders&quot;</span>}}
+<span class="k">print</span>(requests.post(f<span class="s">&quot;{base}:chat&quot;</span>, headers=H, json=chat).text[:3000])</code></pre></div>
+<p>Then in the console: <b>BigQuery → Agents</b>, open <code>t18_orders</code>, add a <b>verified query</b> with a parameter (for example revenue for <code>@month</code>), and ask again; the answer cites it.</p>
+<p><b>Expected:</b> streamed messages containing generated SQL using <code>net_amount</code>, a result table and a chart spec. <b>Cost:</b> BigQuery query bytes (capped at 100 MiB above);
+no charge for API agent usage until further notice <a class="cite" href="sources.html#t18-22">[22]</a>.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+curl -X DELETE -H <span class="s">&quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;</span> \
+  <span class="s">&quot;https://geminidataanalytics.googleapis.com/v1/projects/$(gcloud config get-value project)/locations/global/dataAgents/t18_orders&quot;</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> t18</code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Cost item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Agent / LLM usage</td><td>Genie: consumption-based, <b>150 DBUs free per named user per month</b> (≈ $10.50 in US East) across Genie One, Genie Agents, Genie Code; service principals pay all usage <a class="cite" href="sources.html#t18-14">[14]</a></td>
+<td>Conversational Analytics API agent usage: <b>no charge until further notice</b> (billing planned for January 1, 2027 was postponed) <a class="cite" href="sources.html#t18-20">[20]</a><a class="cite" href="sources.html#t18-22">[22]</a>. Looker: Gemini-assisted features billed above the instance token allocation from <b>February 1, 2027</b> <a class="cite" href="sources.html#t18-28">[28]</a></td></tr>
+<tr><td>Query compute</td><td>SQL warehouse (serverless DBUs), billed separately <a class="cite" href="sources.html#t18-14">[14]</a></td><td>BigQuery on-demand bytes or slots; Looker queries hit your warehouse</td></tr>
+<tr><td>Seats</td><td>No seat fee for Genie <a class="cite" href="sources.html#t18-14">[14]</a></td><td>Gemini Enterprise is licensed per edition/user (see its pricing page); BigQuery CA needs no extra license</td></tr>
+<tr><td>Cost controls</td><td>Unity AI Gateway budgets and alerts for Genie; warehouse size and auto-stop</td><td><code>bigQueryMaxBilledBytes</code>, custom quotas, reservations</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 500 named users, 20 questions each per month, 2 SQL queries per question (20,000 queries), average 2 GB scanned per query on Google Cloud,
+or 3 seconds on a Medium serverless SQL warehouse on Databricks; US list prices as assumed: BigQuery on-demand $6.25/TiB; Databricks serverless SQL warehouse $0.70/DBU and 24 DBU/hour for Medium.</p>
+<ul><li><b>Databricks:</b> LLM usage most likely within the 150 DBU free amount per user → ~$0. Compute: if queries are packed on one warehouse running ~6 hours/day × 22 days = 132 h × 24 DBU × $0.70 ≈ <b>$2,200/month</b>.</li>
+<li><b>Google Cloud:</b> agent usage $0 today. Compute: 20,000 × 2 GB = 40 TB ≈ 39 TiB × $6.25 ≈ <b>$244/month</b> on-demand (much less with partitioning, more with wide scans).</li></ul>
+<p>Compute dominates and depends on data design, not on the chat tool. Re-run this with your own warehouse sizing and bytes scanned; both vendors may start or change agent charges.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Business-user chat front door</td><td>Genie One</td><td>BigQuery conversations, Looker CA, Gemini Enterprise</td><td>Google Cloud splits this across several surfaces; pick one per audience.</td></tr>
+<tr><td>Curated domain agent</td><td>Genie Agent</td><td>Data agent (BigQuery or Looker)</td><td>Looker agents max 5 Explores; Genie Agents have an instruction limit (~100).</td></tr>
+<tr><td>Verified logic</td><td>Trusted assets (parameterized SQL, UC functions)</td><td>Verified queries (parameters)</td><td>Parameter syntax differs (<code>:name</code> vs <code>@name</code>); rewrite SQL dialect.</td></tr>
+<tr><td>Semantic layer</td><td>Metric views</td><td>LookML</td><td>No automatic conversion; metric views are YAML in UC, LookML is a Looker project. BigQuery-only agents have no semantic layer.</td></tr>
+<tr><td>Org knowledge</td><td>Unity Ontology (snippets, Pages)</td><td>Knowledge Catalog metadata and glossary</td><td>Learned snippets have no Google Cloud equivalent; export definitions as glossary terms.</td></tr>
+<tr><td>Evaluation</td><td>Benchmarks</td><td>Logged test questions; recommendation hub; Evals</td><td>Move benchmark question/SQL pairs into a test table and script the API calls.</td></tr>
+<tr><td>External agents</td><td>Genie One MCP server, Unity Ontology MCP</td><td>Conversational Analytics MCP server, A2A</td><td>Auth differs: Databricks OAuth vs Google 3-legged OAuth; Looker needs separate API credentials.</td></tr>
+<tr><td>Enterprise search</td><td>Unity Search</td><td>Gemini Enterprise connectors</td><td>Connector lists differ; check each source.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> start from the semantic layer (rebuild metric views in LookML or as BigQuery views + glossary), then port trusted assets to verified queries, then benchmarks to a scripted test set.
+<b>Google Cloud → Databricks:</b> convert LookML measures to metric views first; verified queries become parameterized example SQL; publish through Genie One instead of Gemini Enterprise.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is the difference between Genie One and a Genie Agent?</summary><p>Genie One is the business-user UI that routes questions to assets and agents and also does documents, dashboards, search and scheduled tasks. A Genie Agent (formerly Genie Space) is a curated, domain-specific agent with its own tables, instructions, example SQL, functions and benchmarks.</p></details><details class="qa"><summary>2. (Basic) What is a verified query in BigQuery or Looker Conversational Analytics?</summary><p>A human-written, optionally parameterized SQL (or Looker query) attached to a data agent. The agent reuses it for matching questions and learns business logic from it. It was previously called a golden query.</p></details><details class="qa"><summary>3. (Intermediate) How does Unity Ontology decide which definition of a metric to use?</summary><p>Modeled knowledge (metric views, certified assets, Pages, curated agents) ranks above learned knowledge (snippets mined from dashboards, query history, external tools). Snippets carry an authority score from source, usage and freshness; Ontology Manager shows conflicts for stewards.</p></details><details class="qa"><summary>4. (Intermediate) Why can a Looker-backed data agent be more reliable than a BigQuery-only agent?</summary><p>Looker agents choose fields from LookML, where joins and measures are already defined and tested; they do not invent aggregation logic. BigQuery agents write SQL over tables, so you must supply the logic through views, verified queries, glossary terms and instructions.</p></details><details class="qa"><summary>5. (Senior) Design an evaluation process before rolling a chat agent out to 2,000 users.</summary><p>Collect 50–100 real questions from target users with expected SQL/results signed off by data owners; load them as benchmarks (Databricks) or a scripted test set via the Conversational Analytics API (Google Cloud). Set an accuracy bar per domain; fix failures with metric definitions and verified logic, not more prose. Pilot with 50 users, log all conversations, triage feedback weekly, rerun the set after each change, and expand domain by domain.</p></details><details class="qa"><summary>6. (Senior) A partner wants their own AI assistant to query your governed data. Design it on each platform.</summary><p>Databricks: expose the Genie One MCP server (or the Conversation API for one agent); the partner&#39;s users authenticate with OAuth so queries run as them with UC row filters; budgets in Unity AI Gateway. Google Cloud: expose data agents through the Conversational Analytics remote MCP server or A2A with 3-legged OAuth, set <code>bigQueryMaxBilledBytes</code>, IAM on each agent, conversation logging and VPC-SC. In both, never give the external agent a broad service identity.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What was Genie One called before, and what was Genie Agents called before?</li>
+<li>Which two kinds of Genie trusted assets produce a "verified answer"?</li>
+<li>Name the three tools exposed by the Conversational Analytics API remote MCP server.</li>
+<li>True or false: user feedback ("Fix it") on a Genie answer automatically changes future answers.</li>
+<li>What is Workflow Builder, and what was it called before?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Databricks One; Genie Spaces.</li><li>Parameterized example SQL queries and Unity Catalog SQL functions.</li><li><code>list_data_agents</code>, <code>get_data_agent</code>, <code>chat</code>.</li><li>False. Someone must turn it into an instruction, example or benchmark.</li><li>The no-code/low-code builder for chat agents and workflows in Gemini Enterprise; formerly Agent Designer.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Metric views, Unity Ontology internals, Knowledge Catalog, glossary, LookML as semantic layer</td><td>Both</td><td>Topic 14</td></tr>
+<tr><td>Dashboards, Looker, Data Studio, AI/BI</td><td>Both</td><td>Topic 17</td></tr>
+<tr><td>Genie Code, Data Engineering Agent, Data Science Agent, MCP for developers</td><td>Both</td><td>Topic 6</td></tr>
+<tr><td>Unity Catalog row filters/masks, IAM, VPC-SC</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Custom agents (ADK, Agent Bricks), Evals, tracing, Unity Gateway</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Unstructured files in volumes and Cloud Storage used by agents</td><td>Both</td><td>Topic 19</td></tr>
+<tr><td>Genie budgets, Looker Gemini billing, cost monitoring</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td>Conversation logging, agent observability</td><td>Both</td><td>Topic 24 (partly)</td></tr>
+<tr><td>Unity Search vs Gemini Enterprise connectors / Agent search (enterprise document search)</td><td>Both</td><td><b>Only summarized here.</b> Proposed: Topic 21 alongside RAG.</td></tr>
+<tr><td>Genie for Industries context engines</td><td>Databricks</td><td><b>Only summarized here.</b> No other topic covers it.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t18-1"><a href="https://docs.databricks.com/aws/en/genie-one/">Databricks: Genie One</a> (Dec 15, 2026)</li>
+<li id="t18-2"><a href="https://docs.databricks.com/aws/en/genie-agents/">Databricks: Genie Agents</a> (Dec 2, 2026)</li>
+<li id="t18-3"><a href="https://docs.databricks.com/aws/en/genie-agents/tune-quality">Databricks: Tune Genie Agent quality (trusted assets, limits)</a> (Dec 1, 2026)</li>
+<li id="t18-4"><a href="https://docs.databricks.com/aws/en/genie-agents/monitor">Databricks: Monitor Genie Agents (feedback, benchmarks)</a> (Dec 21, 2026)</li>
+<li id="t18-5"><a href="https://docs.databricks.com/aws/en/unity-ontology/">Databricks: Unity Ontology</a> (Dec 15, 2026)</li>
+<li id="t18-6"><a href="https://docs.databricks.com/aws/en/unity-ontology/search-index">Databricks: Unity Search</a> (Dec 22, 2026)</li>
+<li id="t18-7"><a href="https://docs.databricks.com/aws/en/genie-one/genie-for-industries">Databricks: Genie for Industries</a> (Dec 10, 2026)</li>
+<li id="t18-8"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li>
+<li id="t18-9"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november">Databricks: Release notes, November 2026</a></li>
+<li id="t18-10"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">Databricks: Release notes, October 2026</a></li>
+<li id="t18-11"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/september">Databricks: Release notes, September 2026</a></li>
+<li id="t18-12"><a href="https://docs.databricks.com/aws/en/genie-agents/conversation-api">Databricks: Genie Conversation API</a> (Dec 8, 2026)</li>
+<li id="t18-13"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Databricks: Metric views</a> (Nov 24, 2026)</li>
+<li id="t18-14"><a href="https://www.databricks.com/product/pricing/genie">Databricks: Genie pricing</a> (checked 2026-12-23)</li>
+<li id="t18-15"><a href="https://docs.cloud.google.com/bigquery/docs/conversational-analytics">Google Cloud: Conversational analytics overview (BigQuery)</a></li>
+<li id="t18-16"><a href="https://docs.cloud.google.com/bigquery/docs/create-data-agents">Google Cloud: Create data agents (BigQuery)</a> (Dec 18, 2026)</li>
+<li id="t18-17"><a href="https://docs.cloud.google.com/looker/docs/conversational-analytics-overview">Google Cloud: Conversational Analytics in Looker overview</a></li>
+<li id="t18-18"><a href="https://docs.cloud.google.com/looker/docs/conversational-analytics-looker-data-agents">Google Cloud: Create and manage Explore data agents</a> (Dec 18, 2026)</li>
+<li id="t18-19"><a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/overview">Google Cloud: Conversational Analytics API overview</a></li>
+<li id="t18-20"><a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/release-notes">Google Cloud: Conversational Analytics API release notes</a> (latest entry Dec 16, 2026)</li>
+<li id="t18-21"><a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/data-agent-system-instructions">Google Cloud: Guide agent behavior with authored context</a> (Dec 21, 2026)</li>
+<li id="t18-22"><a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/frequently-asked-questions">Google Cloud: Conversational Analytics API FAQ (cost)</a> (Dec 22, 2026)</li>
+<li id="t18-23"><a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/connect-mcp">Google Cloud: Connect to a data agent using MCP</a> (Dec 14, 2026)</li>
+<li id="t18-24"><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">Google Cloud: BigQuery release notes</a> (entries to Dec 17, 2026)</li>
+<li id="t18-25"><a href="https://docs.cloud.google.com/gemini/enterprise/docs">Google Cloud: Gemini Enterprise overview</a></li>
+<li id="t18-26"><a href="https://docs.cloud.google.com/gemini/enterprise/docs/release-notes">Google Cloud: Gemini Enterprise (Classic) release notes</a> (Dec 16, 2026; entries to Dec 18)</li>
+<li id="t18-27"><a href="https://docs.cloud.google.com/gemini/enterprise/docs/workflow-builder">Google Cloud: Workflow Builder overview</a> (Dec 16, 2026)</li>
+<li id="t18-28"><a href="https://docs.cloud.google.com/looker/docs/gemini-looker-billing-overview">Google Cloud: Manage billing for Gemini-assisted features in Looker</a> (Dec 11, 2026)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Every product here was renamed or reshaped in late 2026, so books would be out of date; this page relies on current docs and release notes.</p></div>
+<p><b>Blogs, talks:</b> none used. <b>Customer stories:</b> none used; Scenario C cites product docs. Scenarios A and B are <i>made up for illustration</i>.
+<b>Confidence: medium-high.</b> Statuses come from docs and release notes checked today; Genie One and Genie Agents pages carry no release label, and Gemini Enterprise docs are labeled "classic version", so some Gemini Enterprise details may move.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Chat over data is easy to switch on and hard to make correct. Accuracy comes from curated context, not from the model.</li>
+<li>Put metric definitions in a semantic layer (metric views or LookML), then add human-verified logic (trusted assets or verified queries) for the top questions.</li>
+<li>Evaluate before launch and after every change: benchmarks on Databricks, logged test sets and the recommendation hub on Google Cloud.</li>
+<li>Both run queries as the end user; keep it that way for embedded and MCP access.</li>
+<li>Agent LLM usage is cheap or free today on both; query compute is the real cost.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/genie-one/">Genie One</a> · <a href="https://docs.databricks.com/aws/en/genie-agents/best-practices">Genie Agent best practices</a> · <a href="https://docs.databricks.com/aws/en/unity-ontology/">Unity Ontology</a> · <a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Metric views</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/create-data-agents">BigQuery data agents</a> · <a href="https://docs.cloud.google.com/looker/docs/conversational-analytics-overview">Looker Conversational Analytics</a> · <a href="https://docs.cloud.google.com/gemini/data-agents/conversational-analytics-api/overview">Conversational Analytics API</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs">Gemini Enterprise</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
