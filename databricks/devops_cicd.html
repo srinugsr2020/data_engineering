@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 23 — DevOps and CI/CD</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 23</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 23 of 27 — DevOps and CI/CD</h1>
+<p>Shipping data and AI code safely: Declarative Automation Bundles (formerly Databricks Asset Bundles), Git folders, the Databricks Terraform provider, keyless CI auth and MLOps Stacks vs Terraform, Cloud Build, Artifact Registry, Dataform release configurations, Managed Airflow DAG deployment, Dataflow Flex Templates and Infrastructure Manager.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for Databricks bundle and auth details, <b>medium</b> for some Google Cloud CLI flags marked "verify" · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Data teams used to deploy by clicking: edit a job in the UI, paste a notebook into production. That breaks the moment two people change the same thing, and nobody can tell what is running.
+<b>CI/CD</b> (continuous integration / continuous delivery) treats pipelines, jobs, dashboards and infrastructure as code in Git: every change is reviewed, tested automatically, and deployed the same way to dev, staging and prod.
+For data platforms this has two layers: <b>infrastructure</b> (workspaces, projects, catalogs, networks, permissions — slow-changing, owned by platform teams) and <b>workloads</b> (jobs, pipelines, SQL models, DAGs, models — fast-changing, owned by data teams).</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: <b>Terraform</b> for the platform (workspaces, Unity Catalog, identities), and <b>Declarative Automation Bundles</b> for workloads — one <code>databricks.yml</code> describes jobs, pipelines, dashboards, apps, models and more, with <b>targets</b> (dev/staging/prod). The Databricks CLI deploys it. CI logs in as a <b>service principal</b> with <b>workload identity federation</b> (no stored secrets).</li>
+<li><b>Google Cloud</b>: <b>Terraform</b> (google provider, optionally run by <b>Infrastructure Manager</b>) for infrastructure, then a <b>different deployment path per service</b>: Dataform release configurations for SQL, a DAG folder copy for Managed Airflow, container images in <b>Artifact Registry</b> plus Flex Templates for Dataflow, and <b>Cloud Build</b> or GitHub Actions to run it all. CI logs in with <b>workload identity federation</b> to a service account.</li></ul>
+<p>Same principles; Databricks has one bundle format for most workloads, Google Cloud stitches several tools together.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: Git folders and the CLI <a class="cite" href="sources.html#t23-1">[1]</a><a class="cite" href="sources.html#t23-6">[6]</a></h3>
+<ul>
+<li><b>Git folders</b> (formerly Repos) clone a Git repository into the workspace for development: branch, commit, pull from the UI (Topic 5). In CI/CD, production should <b>not</b> run from a developer's Git folder — deploy a tested version instead.</li>
+<li><b>Databricks CLI</b> runs the <code>bundle</code> commands and authenticates with OAuth (user or service principal).</li>
+<li><b>Declarative Automation Bundles</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-1">[1]</a> (renamed from Databricks Asset Bundles in March 2026): a project folder with <code>databricks.yml</code> plus source files. Commands: <code>databricks bundle init</code> (from a template), <code>validate</code>, <code>deploy</code>, <code>run</code>, <code>destroy</code>.</li>
+</ul>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># databricks.yml</span>
+bundle:
+  name: orders
+
+variables:
+  catalog:
+    description: Target Unity Catalog catalog
+    default: dev
+  warehouse_id:
+    lookup:
+      warehouse: <span class="s">&quot;Shared SQL&quot;</span>          <span class="c"># resolve an ID by name at deploy time</span>
+
+include:
+  - resources/*.yml                    <span class="c"># jobs, pipelines, dashboards...</span>
+
+targets:
+  dev:
+    mode: development                  <span class="c"># prefixes names with [dev user], pauses schedules</span>
+    default: true
+    workspace:
+      host: https://dbc-dev.cloud.databricks.com
+  staging:
+    workspace:
+      host: https://dbc-stg.cloud.databricks.com
+    variables:
+      catalog: staging
+  prod:
+    mode: production                   <span class="c"># checks: no dev-only overrides, run as a service principal</span>
+    workspace:
+      host: https://dbc-prod.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+      sync_mode: immutable             <span class="c"># Public Preview: read-only snapshot per deployment</span>
+    variables:
+      catalog: prod
+    run_as:
+      service_principal_name: 0a1b2c3d-1111-2222-3333-444455556666
+    permissions:
+      - group_name: data-eng
+        level: CAN_VIEW</code></pre></div>
+<h3>Intermediate: deployment modes, engines, templates <a class="cite" href="sources.html#t23-2">[2]</a><a class="cite" href="sources.html#t23-4">[4]</a></h3>
+<ul>
+<li><b>Deployment modes</b> <a class="cite" href="sources.html#t23-2">[2]</a>: <code>development</code> gives each developer an isolated copy (name prefix, paused schedules, <code>run_as</code> self); <code>production</code> enforces safer settings. <b>Presets</b> (name prefix, tags, trigger pause, concurrency) let you tune each target.</li>
+<li><b>Direct deployment engine</b> <span class="badge b-ok">GA</span> (CLI 1.3.0, June 2026) <a class="cite" href="sources.html#t23-4">[4]</a>: bundles call the Databricks APIs directly instead of running Terraform underneath. New bundles use it by default; existing ones can migrate.</li>
+<li><b>Resources</b> covered by bundles keep growing: jobs, Lakeflow pipelines, dashboards, apps, models and serving endpoints, Unity Catalog schemas/volumes, Genie spaces (Genie Agents), Databricks AI Search (formerly Vector Search) resources, Lakebase Postgres projects and synced tables <a class="cite" href="sources.html#t23-4">[4]</a>.</li>
+<li><b>Templates</b>: <code>default-python</code>, <code>default-sql</code>, <code>lakeflow-pipelines</code>, <code>mlops-stacks</code>, and custom templates (now storable in the workspace) for company standards.</li>
+<li><b>Bundles in the workspace UI</b>: you can also edit and deploy bundles from a Git folder in the workspace — handy for development; CI should still be the path to production.</li>
+</ul>
+
+<h3>Advanced: immutable deployments, keyless CI, Terraform, MLOps Stacks</h3>
+<ul>
+<li><b>Immutable deployments</b> <span class="badge b-beta">Public Preview</span> <a class="cite" href="sources.html#t23-3">[3]</a>: set <code>workspace.sync_mode: immutable</code> (CLI 1.23.0+; other values <code>overwrite</code> and <code>in-place</code>). Each deploy uploads files to a hidden, read-only snapshot folder (<code>…/.snapshots/&lt;bundle-id&gt;/&lt;deployment-id&gt;/files</code>); jobs point at that snapshot, so nobody can hot-edit production code and every run is traceable to one deployment. Needs the direct engine and workspace files. The older <code>experimental.immutable_folder</code> / <code>presets.source_linked_deployment</code> style settings are deprecated in favour of <code>sync_mode</code>.</li>
+<li><b>Service principals + OAuth</b> <a class="cite" href="sources.html#t23-6">[6]</a><a class="cite" href="sources.html#t23-7">[7]</a>: CI runs as a service principal. Best practice is <b>workload identity federation</b> (OAuth token federation): GitHub Actions, Azure DevOps, GitLab or other OIDC issuers exchange their short-lived token for a Databricks token. You create a <b>federation policy</b> on the service principal that pins issuer, audience and subject (for example <code>repo:org/repo:environment:prod</code>). No client secret is stored anywhere.</li>
+<li><b>Databricks Terraform provider</b> <a class="cite" href="sources.html#t23-9">[9]</a>: workspaces (with networking and storage), Unity Catalog (metastores, catalogs, external locations, grants), identities, cluster policies, jobs, Lakebase (<code>databricks_postgres_*</code> resources GA from provider v1.145.0) <a class="cite" href="sources.html#t23-10">[10]</a>. Use it for the platform layer; use bundles for workloads.</li>
+<li><b>MLOps Stacks</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-8">[8]</a>: <code>databricks bundle init mlops-stacks</code> generates a repository with ML code, bundle resources (training, validation, deployment, batch inference, monitoring jobs) and CI/CD workflows for GitHub Actions or Azure DevOps, following a dev → staging → prod model-promotion flow with Unity Catalog model aliases.</li>
+<li><b>Other CI systems</b> <a class="cite" href="sources.html#t23-5">[5]</a>: Azure DevOps, Jenkins and GitLab use the same CLI commands; Git webhooks can auto-deploy Databricks Apps.</li>
+</ul>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># One-time: create a federation policy on the service principal (account admin)</span>
+<span class="k">databricks</span> account service-principal-federation-policy <span class="k">create</span> &lt;SP_NUMERIC_ID&gt; <span class="n">--json</span> &#x27;{
+  <span class="s">&quot;oidc_policy&quot;</span>: {
+    <span class="s">&quot;issuer&quot;</span>: <span class="s">&quot;https://token.actions.githubusercontent.com&quot;</span>,
+    <span class="s">&quot;audiences&quot;</span>: [<span class="s">&quot;&lt;DATABRICKS_ACCOUNT_ID&gt;&quot;</span>],
+    <span class="s">&quot;subject&quot;</span>: <span class="s">&quot;repo:my-org/orders:environment:prod&quot;</span>
+  }
+}&#x27;
+<span class="c"># Reusable workflows: use subject_claim &quot;job_workflow_ref&quot; instead of the default sub claim</span></code></pre></div>
+<h4>Sample GitHub Actions workflow (Databricks)</h4>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code>name: databricks-bundle
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write     <span class="c"># lets the job request a GitHub OIDC token</span>
+  contents: read
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}   <span class="c"># service principal application ID, not a secret</span>
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: pip install -r requirements-dev.txt &amp;&amp; pytest tests/unit
+      - run: databricks bundle validate -t staging
+      - run: databricks bundle deploy -t staging
+      - run: databricks bundle run -t staging integration_tests   <span class="c"># a job defined in the bundle</span>
+
+  deploy-prod:
+    if: github.ref == <span class="s">&#x27;refs/heads/main&#x27;</span>
+    needs: validate-and-test
+    runs-on: ubuntu-latest
+    environment: prod    <span class="c"># GitHub environment with required reviewers; matches the federation policy subject</span>
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST_PROD }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID_PROD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t prod</code></pre></div></section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Terraform, Cloud Build, Artifact Registry</h3>
+<ul>
+<li><b>Terraform</b> with the <code>google</code> (and <code>google-beta</code>) provider is the standard way to create projects, BigQuery datasets, IAM, networks, Managed Airflow environments, Dataform repositories, Pub/Sub, etc. Store state in a Cloud Storage bucket.</li>
+<li><b>Infrastructure Manager</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-13">[13]</a>: Google's managed Terraform runner. You submit a Terraform configuration (from Git, Cloud Storage or local files) as a <b>deployment</b>; it runs plan/apply with Cloud Build under a service account, keeps state, supports <b>previews</b> and a Terraform version policy. It manages infrastructure only — app delivery uses Cloud Build or Cloud Deploy.</li>
+<li><b>Cloud Build</b> <a class="cite" href="sources.html#t23-15">[15]</a>: serverless CI. A <code>cloudbuild.yaml</code> lists container steps; triggers fire on GitHub/GitLab/Bitbucket pushes and pull requests. 2,500 free build-minutes per month on the default pool (e2-standard-2).</li>
+<li><b>Artifact Registry</b> <span class="badge b-unk">unknown — not verified</span> for exact pricing: stores Docker images, Python packages, npm packages and more; Dataflow Flex Templates, Cloud Run and custom Airflow images pull from it.</li>
+</ul>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># infra/main.tf (excerpt)</span>
+terraform {
+  backend <span class="s">&quot;gcs&quot;</span> {
+    bucket = <span class="s">&quot;my-tf-state&quot;</span>
+    prefix = <span class="s">&quot;data-platform&quot;</span>
+  }
+  required_providers { google = { source = <span class="s">&quot;hashicorp/google&quot;</span> } }   <span class="c"># pin a version you have tested</span>
+}
+resource <span class="s">&quot;google_bigquery_dataset&quot;</span> <span class="s">&quot;gold&quot;</span> {
+  dataset_id = <span class="s">&quot;gold&quot;</span>
+  location   = <span class="s">&quot;US&quot;</span>
+}
+resource <span class="s">&quot;google_artifact_registry_repository&quot;</span> <span class="s">&quot;dataflow&quot;</span> {
+  location      = <span class="s">&quot;us-central1&quot;</span>
+  repository_id = <span class="s">&quot;dataflow&quot;</span>
+  format        = <span class="s">&quot;DOCKER&quot;</span>
+}</code></pre></div>
+<p class="small">Shown with yaml highlighting because HCL is not a supported highlighter here.</p>
+
+<h3>Intermediate: per-service deployment <a class="cite" href="sources.html#t23-11">[11]</a><a class="cite" href="sources.html#t23-12">[12]</a><a class="cite" href="sources.html#t23-16">[16]</a><a class="cite" href="sources.html#t23-17">[17]</a></h3>
+<ul>
+<li><b>Dataform</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-11">[11]</a><a class="cite" href="sources.html#t23-12">[12]</a>: the repository is linked to Git. A <b>release configuration</b> compiles a Git commitish (branch, tag or SHA) with compile overrides (project, schema suffix, variables) on a schedule or on demand; a <b>workflow configuration</b> runs actions from the latest compilation on a schedule, as a service account (custom service accounts need <code>actAs</code>). Typical CI: <code>dataform compile</code> on every PR (and unit tests/assertions), then separate release configurations for staging (<code>main</code>) and prod (a release tag). Dataform resources can also be managed with Terraform.</li>
+<li><b>Managed Service for Apache Airflow</b> (formerly Cloud Composer) <a class="cite" href="sources.html#t23-16">[16]</a>: DAGs are files in the environment's Cloud Storage bucket. Google's documented CI/CD: a pull request triggers a Cloud Build presubmit that installs requirements and runs <code>pytest</code> on the DAGs; after merge, a Cloud Build trigger syncs <code>dags/</code> to the dev environment bucket; promote to prod after checks. <code>gcloud composer environments storage dags import</code> does the copy.</li>
+<li><b>Dataflow Flex Templates</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-17">[17]</a>: package a pipeline as a container image in Artifact Registry plus a JSON template spec in Cloud Storage (<code>gcloud dataflow flex-template build</code>); run it with <code>gcloud dataflow flex-template run</code> or from Airflow. CI builds a new image per commit and updates the spec.</li>
+<li><b>BigQuery</b> objects (UDFs, procedures, scheduled queries) are deployed by Terraform, Dataform or <code>bq</code> scripts; BigQuery Studio repositories link to Git for development (Topic 5).</li>
+</ul>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># cloudbuild-dags.yaml — presubmit test for Managed Airflow DAGs (pattern from the official sample)</span>
+steps:
+  - name: python:3.11-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install -r requirements.txt -c constraints.txt
+        pip install -r requirements-test.txt
+        pytest dags/
+options:
+  logging: CLOUD_LOGGING_ONLY</code></pre></div>
+<h3>Advanced: keyless CI and promotion</h3>
+<ul>
+<li><b>Workload identity federation for deployment pipelines</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t23-14">[14]</a>: create a workload identity pool and an OIDC provider for <code>https://token.actions.githubusercontent.com</code>, map claims (<code>google.subject</code>, <code>attribute.repository</code>…), and <b>always set an attribute condition</b> that limits it to your repository. Then let the GitHub identity impersonate a deployer service account (or grant roles directly to the federated principal). The <code>google-github-actions/auth</code> action handles the token exchange.</li>
+<li><b>Promotion</b>: separate projects per environment (dev/staging/prod), one deployer service account per project, Terraform workspaces or folders per environment, GitHub environments with required reviewers for prod.</li>
+<li><b>Policy checks</b>: <code>gcloud beta terraform vet</code> or Infrastructure Manager previews before apply; Organization Policy guards in prod.</li>
+</ul>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># One-time: GitHub OIDC provider limited to one repository</span>
+<span class="k">gcloud</span> iam workload-identity-pools <span class="k">create</span> github <span class="n">--location</span>=global <span class="n">--display-name</span>=<span class="s">&quot;GitHub&quot;</span>
+<span class="k">gcloud</span> iam workload-identity-pools providers <span class="k">create</span><span class="n">-oidc</span> my-repo \
+  <span class="n">--location</span>=global <span class="n">--workload-identity-pool</span>=github \
+  <span class="n">--issuer-uri</span>=<span class="s">&quot;https://token.actions.githubusercontent.com/&quot;</span> \
+  <span class="n">--attribute-mapping</span>=<span class="s">&quot;google.subject=assertion.sub,attribute.repository=assertion.repository&quot;</span> \
+  <span class="n">--attribute-condition</span>=<span class="s">&quot;assertion.repository == &#x27;my-org/data-platform&#x27;&quot;</span>
+<span class="k">gcloud</span> iam service-accounts add-iam-policy-binding deployer@my-data-prod.iam.gserviceaccount.com \
+  <span class="n">--role</span>=roles/iam.workloadIdentityUser \
+  <span class="n">--member</span>=<span class="s">&quot;principalSet://iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/github/attribute.repository/my-org/data-platform&quot;</span></code></pre></div>
+<h4>Sample GitHub Actions workflow (Google Cloud)</h4>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code>name: gcp-data-platform
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  PROJECT_ID: my-data-prod
+  REGION: us-central1
+  AR_REPO: us-central1-docker.pkg.dev/my-data-prod/dataflow
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3        <span class="c"># version: verify</span>
+        with:
+          workload_identity_provider: projects/123456789/locations/global/workloadIdentityPools/github/providers/my-repo
+          service_account: deployer@my-data-prod.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: hashicorp/setup-terraform@v4
+
+      <span class="c"># 1. Infrastructure</span>
+      - run: terraform -chdir=infra init &amp;&amp; terraform -chdir=infra plan -out=tfplan
+      - if: github.ref == <span class="s">&#x27;refs/heads/main&#x27;</span>
+        run: terraform -chdir=infra apply -auto-approve tfplan
+
+      <span class="c"># 2. Dataform: compile check on every PR</span>
+      - run: npm i -g @dataform/cli@^3.0.50 &amp;&amp; cd dataform &amp;&amp; dataform compile
+
+      <span class="c"># 3. Airflow DAGs: test, then copy to the environment bucket</span>
+      - run: pip install -r dags/requirements-test.txt &amp;&amp; pytest dags/
+      - if: github.ref == <span class="s">&#x27;refs/heads/main&#x27;</span>
+        run: &gt;
+          gcloud composer environments storage dags import
+          --environment=prod-airflow --location=$REGION --source=dags/
+
+      <span class="c"># 4. Dataflow Flex Template: build image and template spec</span>
+      - if: github.ref == <span class="s">&#x27;refs/heads/main&#x27;</span>
+        run: &gt;
+          gcloud dataflow flex-template build gs://my-data-prod-templates/orders.json
+          --image-gcr-path=$AR_REPO/orders:${{ github.sha }}
+          --sdk-language=PYTHON --flex-template-base-image=PYTHON3
+          --py-path=pipelines/orders
+          --env=FLEX_TEMPLATE_PYTHON_PY_FILE=pipelines/orders/main.py</code></pre></div></section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> (formerly Databricks Assistant) can help write and explain bundle YAML <span class="badge b-unk">unknown — not verified</span> for a dedicated bundle feature; the deterministic way to turn a UI-built job into YAML is <code>databricks bundle generate job --existing-job-id …</code> <a class="cite" href="sources.html#t23-1">[1]</a>.</li>
+<li>Coding agents (Cursor, Claude Code, Copilot) work well with bundles because everything is text; the Databricks CLI and managed MCP servers let them validate and deploy to a dev target (Topic 6).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini Code Assist</b> and Gemini CLI generate Terraform, <code>cloudbuild.yaml</code> and Dataform SQLX <span class="badge b-unk">unknown — not verified</span> for exact feature names.</li>
+<li>The BigQuery Data Engineering Agent can build Dataform pipelines, which then flow through the same release configurations (Topic 6).</li></ul></div></div>
+<div class="callout pain"><b class="t">Guardrails for agents in CI/CD</b><p>Never give a coding agent the production deployer identity. Let agents deploy only to <code>mode: development</code> targets or a sandbox project; production deploys should come from CI after review, with federation policies pinned to a protected GitHub environment.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: Terraform for the platform, bundles for workloads, keyless CI</div><pre class="mermaid">flowchart LR
+  DEV[&quot;Developer&lt;br/&gt;IDE or Git folder&quot;] -- &quot;bundle deploy -t dev&quot; --&gt; WSDEV[&quot;Dev workspace&lt;br/&gt;dev user prefixed copies&quot;]
+  DEV -- &quot;pull request&quot; --&gt; GH[&quot;GitHub&quot;]
+  GH -- &quot;Actions: OIDC token&quot; --&gt; FED[&quot;Databricks federation policy&lt;br/&gt;on service principal&quot;]
+  FED --&gt; CI[&quot;CI job: unit tests,&lt;br/&gt;bundle validate, deploy staging,&lt;br/&gt;run integration job&quot;]
+  CI --&gt; WSSTG[&quot;Staging workspace&quot;]
+  CI -- &quot;merge to main + approval&quot; --&gt; WSPRD[&quot;Prod workspace&lt;br/&gt;immutable snapshot&quot;]
+  TF[&quot;Terraform provider&lt;br/&gt;workspaces, UC, identities&quot;] --&gt; WSDEV
+  TF --&gt; WSSTG
+  TF --&gt; WSPRD</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  DEV[&quot;Developer&lt;br/&gt;IDE or Git folder&quot;] -- &quot;bundle deploy -t dev&quot; --&gt; WSDEV[&quot;Dev workspace&lt;br/&gt;dev user prefixed copies&quot;]
+  DEV -- &quot;pull request&quot; --&gt; GH[&quot;GitHub&quot;]
+  GH -- &quot;Actions: OIDC token&quot; --&gt; FED[&quot;Databricks federation policy&lt;br/&gt;on service principal&quot;]
+  FED --&gt; CI[&quot;CI job: unit tests,&lt;br/&gt;bundle validate, deploy staging,&lt;br/&gt;run integration job&quot;]
+  CI --&gt; WSSTG[&quot;Staging workspace&quot;]
+  CI -- &quot;merge to main + approval&quot; --&gt; WSPRD[&quot;Prod workspace&lt;br/&gt;immutable snapshot&quot;]
+  TF[&quot;Terraform provider&lt;br/&gt;workspaces, UC, identities&quot;] --&gt; WSDEV
+  TF --&gt; WSSTG
+  TF --&gt; WSPRD</pre></details></div><div class="diagram"><div class="cap">Google Cloud: one identity, several deployment targets</div><pre class="mermaid">flowchart LR
+  GH[&quot;GitHub repo&quot;] -- &quot;OIDC&quot; --&gt; WIF[&quot;Workload identity federation&lt;br/&gt;pool + provider&quot;] --&gt; SA[&quot;Deployer service account&quot;]
+  SA --&gt; TF[&quot;Terraform or Infrastructure Manager&quot;]
+  SA --&gt; CB[&quot;Cloud Build / Actions steps&quot;]
+  CB --&gt; AR[&quot;Artifact Registry&lt;br/&gt;Flex Template images&quot;]
+  CB --&gt; DAGS[&quot;Managed Airflow&lt;br/&gt;DAG bucket&quot;]
+  CB --&gt; DF[&quot;Dataform&lt;br/&gt;release configurations&quot;]
+  TF --&gt; BQ[&quot;BigQuery datasets, IAM,&lt;br/&gt;Airflow environments&quot;]
+  AR --&gt; DFLOW[&quot;Dataflow jobs&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  GH[&quot;GitHub repo&quot;] -- &quot;OIDC&quot; --&gt; WIF[&quot;Workload identity federation&lt;br/&gt;pool + provider&quot;] --&gt; SA[&quot;Deployer service account&quot;]
+  SA --&gt; TF[&quot;Terraform or Infrastructure Manager&quot;]
+  SA --&gt; CB[&quot;Cloud Build / Actions steps&quot;]
+  CB --&gt; AR[&quot;Artifact Registry&lt;br/&gt;Flex Template images&quot;]
+  CB --&gt; DAGS[&quot;Managed Airflow&lt;br/&gt;DAG bucket&quot;]
+  CB --&gt; DF[&quot;Dataform&lt;br/&gt;release configurations&quot;]
+  TF --&gt; BQ[&quot;BigQuery datasets, IAM,&lt;br/&gt;Airflow environments&quot;]
+  AR --&gt; DFLOW[&quot;Dataflow jobs&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: definition, tool and identity</div><pre class="mermaid">flowchart TB
+  A[&quot;Workload definition&quot;] --&gt; A1[&quot;Databricks: databricks.yml bundle&quot;]
+  A --&gt; A2[&quot;Google Cloud: Dataform SQLX, DAG files,&lt;br/&gt;Flex Template, Terraform&quot;]
+  B[&quot;Deploy tool&quot;] --&gt; B1[&quot;Databricks: databricks bundle deploy&quot;]
+  B --&gt; B2[&quot;Google Cloud: Cloud Build, gcloud, terraform&quot;]
+  C[&quot;CI identity&quot;] --&gt; C1[&quot;Databricks: SP + federation policy&quot;]
+  C --&gt; C2[&quot;Google Cloud: WIF + service account&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  A[&quot;Workload definition&quot;] --&gt; A1[&quot;Databricks: databricks.yml bundle&quot;]
+  A --&gt; A2[&quot;Google Cloud: Dataform SQLX, DAG files,&lt;br/&gt;Flex Template, Terraform&quot;]
+  B[&quot;Deploy tool&quot;] --&gt; B1[&quot;Databricks: databricks bundle deploy&quot;]
+  B --&gt; B2[&quot;Google Cloud: Cloud Build, gcloud, terraform&quot;]
+  C[&quot;CI identity&quot;] --&gt; C1[&quot;Databricks: SP + federation policy&quot;]
+  C --&gt; C2[&quot;Google Cloud: WIF + service account&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: from UI-built jobs to bundles <span class="badge b-unk">made up for illustration</span></h3>
+<p>A team has 40 jobs created by hand in production. Plan: <code>databricks bundle generate job</code> for each, commit the YAML, bind existing resources with <code>databricks bundle deployment bind</code> so they aren't recreated, add GitHub Actions with OIDC, then switch prod to <code>sync_mode: immutable</code> <span class="badge b-beta">Public Preview</span> and remove users' edit rights.
+On Google Cloud the same clean-up means importing hand-made resources into Terraform (<code>terraform import</code>), moving scheduled queries into Dataform, and turning off direct edits in the Airflow bucket.</p>
+
+<h3>Scenario B: Managed Airflow DAGs with presubmit tests <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t23-16">[16]</a></h3>
+<p>Google's documented pipeline: developers open a pull request against a DAG repository; a Cloud Build trigger runs unit tests on DAGs (import checks, structure tests); after merge, a second trigger syncs DAGs to a dev environment; once verified, changes are promoted to production. Databricks equivalent: Lakeflow Jobs defined in a bundle, <code>bundle validate</code> + unit tests in PR, deploy to staging, run an integration job, then prod.</p>
+
+<h3>Scenario C: ML model promotion <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t23-8">[8]</a></h3>
+<p>MLOps Stacks generates CI/CD where pull requests run unit and integration tests in staging, merges deploy training and inference jobs to prod, and model versions move through Unity Catalog with aliases (champion/challenger) instead of copying models between workspaces. On Google Cloud, the usual pattern is Cloud Build plus Gemini platform (formerly Vertex AI) pipelines and Model Registry (Topic 20).</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Long-lived secrets in CI</b> (PATs, JSON keys) leak.</td><td>Secret scanners; keys older than 90 days; tokens owned by people.</td><td>Workload identity federation on both platforms; disable service account key creation by org policy.</td></tr>
+<tr><td>2</td><td><b>Hot fixes in production</b> drift from Git.</td><td>Bundle deploy overwrites someone's fix; Terraform plan shows unexpected changes.</td><td>Immutable deployments; remove edit rights in prod; scheduled drift plans.</td></tr>
+<tr><td>3</td><td><b>Everyone shares one dev environment.</b></td><td>Jobs named "test_final_2"; colliding table writes.</td><td><code>mode: development</code> per-user copies; per-PR schemas (Dataform schema suffix); Lakebase branches.</td></tr>
+<tr><td>4</td><td><b>No tests for data code.</b></td><td>Failures appear only after deploy.</td><td>pytest for Python, Dataform assertions/unit tests, DAG import tests, integration jobs in staging.</td></tr>
+<tr><td>5</td><td><b>Terraform and bundles fighting over the same resource.</b></td><td>Resources flip between two definitions.</td><td>Clear ownership: Terraform for platform, bundles for workloads; never both on one job.</td></tr>
+<tr><td>6</td><td><b>Over-broad federation trust</b> (any repo in the org can deploy).</td><td>Provider without an attribute condition; policy subject with wildcards.</td><td>Pin repository and environment in the condition/subject; separate identities per environment.</td></tr>
+<tr><td>7</td><td><b>Slow, flaky Airflow deploys</b>.</td><td>Scheduler errors after DAG sync; dependency conflicts.</td><td>Presubmit tests with the environment's constraints file; stage PyPI package changes separately.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<h3>Databricks (bundles: no release label; immutable deployments step is Public Preview; needs workspace admin to create a service principal)</h3>
+<p><b>Setup:</b> Databricks CLI 1.23+ installed and logged in (<code>databricks auth login</code>), a GitHub repository.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Create a bundle from a template</span>
+<span class="k">databricks</span> bundle init default-python      <span class="c"># answer prompts: project name t23_demo</span>
+cd t23_demo
+<span class="k">databricks</span> bundle validate <span class="n">-t</span> dev
+<span class="k">databricks</span> bundle deploy <span class="n">-t</span> dev
+<span class="k">databricks</span> bundle run <span class="n">-t</span> dev t23_demo_job
+<span class="c"># expected: a run URL; the job is named &quot;[dev your_name] t23_demo_job&quot; and its schedule is paused</span>
+
+<span class="c"># 2. (Public Preview) add an immutable prod target in databricks.yml:</span>
+<span class="c">#    prod: { mode: production, workspace: { host: ..., sync_mode: immutable } }</span>
+<span class="k">databricks</span> bundle validate <span class="n">-t</span> prod</code></pre></div>
+<p>3. Account console → create a service principal <code>t23-ci</code>, grant it workspace access; create a federation policy for <code>repo:&lt;org&gt;/&lt;repo&gt;:environment:prod</code> (command in section 2). In GitHub, create an environment <code>prod</code> with variables <code>DATABRICKS_HOST</code> and <code>DATABRICKS_CLIENT_ID</code>.</p>
+<p>4. Add <code>.github/workflows/databricks.yml</code> (sample in section 2), push, and watch the Actions run: <b>expected</b> "Deployment complete!" in the deploy step, with no secrets configured.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">databricks</span> bundle destroy <span class="n">-t</span> dev <span class="n">--auto-approve</span>
+<span class="k">databricks</span> bundle destroy <span class="n">-t</span> prod <span class="n">--auto-approve</span>   <span class="c"># if you deployed prod</span>
+<span class="c"># delete the federation policy and service principal in the account console</span></code></pre></div>
+<h3>Google Cloud (Cloud Build has a free tier; the Managed Airflow step needs an existing environment, which is billed per hour)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Keyless GitHub auth (see section 3 for the provider and binding commands)</span>
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> iamcredentials.googleapis.com sts.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+<span class="k">gcloud</span> iam service-accounts <span class="k">create</span> deployer <span class="n">--display-name</span>=<span class="s">&quot;CI deployer&quot;</span>
+<span class="k">gcloud</span> <span class="k">projects</span> add-iam-policy-binding $PROJECT_ID \
+  <span class="n">--member</span>=<span class="s">&quot;serviceAccount:deployer@$PROJECT_ID.iam.gserviceaccount.com&quot;</span> <span class="n">--role</span>=roles/bigquery.dataEditor
+
+<span class="c"># 2. Dataform compile check locally (what CI runs on each PR)</span>
+npm i <span class="n">-g</span> @dataform/cli@^3.0.50
+dataform init t23_df <span class="n">--default-database</span> $PROJECT_ID <span class="n">--default-location</span> US   <span class="c"># flags: verify against the current doc</span>
+cd t23_df &amp;&amp; dataform compile
+<span class="c"># expected: &quot;Compiled N action(s)&quot; with no errors</span>
+
+<span class="c"># 3. Run Terraform through Infrastructure Manager (preview, then apply)</span>
+<span class="k">gcloud</span> infra-manager deployments apply <span class="k">projects</span>/$PROJECT_ID/locations/us-central1/deployments/t23-infra \
+  <span class="n">--service-account</span>=<span class="k">projects</span>/$PROJECT_ID/serviceAccounts/deployer@$PROJECT_ID.iam.gserviceaccount.com \
+  <span class="n">--local-source</span>=./infra   <span class="c"># flags: verify against the current doc</span>
+
+<span class="c"># 4. Optional (paid): deploy DAGs to an existing Managed Airflow environment</span>
+<span class="k">gcloud</span> composer environments storage dags import <span class="n">--environment</span>=my-env <span class="n">--location</span>=us-central1 <span class="n">--source</span>=dags/</code></pre></div>
+<p>5. Add <code>.github/workflows/gcp.yml</code> (sample in section 3) and push; <b>expected</b>: the auth step prints the impersonated service account and Terraform plan runs without any JSON key.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">gcloud</span> infra-manager deployments <span class="k">delete</span> <span class="k">projects</span>/$PROJECT_ID/locations/us-central1/deployments/t23-infra <span class="n">--quiet</span>
+<span class="k">gcloud</span> iam workload-identity-pools <span class="k">delete</span> github <span class="n">--location</span>=global <span class="n">--quiet</span>
+<span class="k">gcloud</span> iam service-accounts <span class="k">delete</span> deployer@$PROJECT_ID.iam.gserviceaccount.com <span class="n">--quiet</span></code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Deployment tooling</td><td>Bundles, CLI, Terraform provider, MLOps Stacks: free (open source / included)</td><td>Terraform: free; Infrastructure Manager: billed through the Cloud Build and storage it uses <a class="cite" href="sources.html#t23-13">[13]</a></td></tr>
+<tr><td>CI runners</td><td>Your CI (GitHub Actions minutes, Azure DevOps agents)</td><td>Cloud Build: 2,500 free minutes/month, then $0.006/min on e2-standard-2 <a class="cite" href="sources.html#t23-15">[15]</a>; or GitHub Actions minutes</td></tr>
+<tr><td>Test runs</td><td>DBUs for staging jobs, integration tests and dev-target runs (often the largest CI/CD cost)</td><td>BigQuery bytes/slots for Dataform test runs; Dataflow test jobs; an always-on Airflow environment for dev/staging</td></tr>
+<tr><td>Artifacts</td><td>Workspace files and volumes (storage cost only)</td><td>Artifact Registry storage and egress (pricing not verified here)</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 200 CI runs a month, 6 minutes each of runner time, plus one 10-minute staging integration job per run on serverless compute; list prices checked 2026-12-23.</p>
+<ul><li><b>Runner minutes:</b> 1,200 minutes. Cloud Build: within the 2,500 free minutes → $0. GitHub-hosted runners: depends on your plan&#39;s included minutes.</li>
+<li><b>Integration jobs dominate:</b> 200 × 10 min = 33 hours of job compute. Small serverless jobs at a few DBUs per hour are typically tens to low hundreds of dollars a month; a dev/staging Managed Airflow environment running 24×7 can cost more than all CI combined.</li>
+<li>Save by running integration tests only on merge, using small test datasets, and pausing dev schedules (<code>mode: development</code> does this automatically).</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Workload as code</td><td>Declarative Automation Bundles</td><td>Dataform repo + DAG files + Flex Templates + Terraform</td><td>No single Google format; plan one deploy step per service.</td></tr>
+<tr><td>Infrastructure as code</td><td>Databricks Terraform provider</td><td>Terraform google provider / Infrastructure Manager</td><td>Separate state per platform; don't mix in one module without care.</td></tr>
+<tr><td>Environments</td><td>Targets in databricks.yml (often separate workspaces)</td><td>Separate projects; Dataform release configurations per env</td><td>Catalog names vs project IDs: parameterize both.</td></tr>
+<tr><td>Per-developer isolation</td><td><code>mode: development</code></td><td>Dataform workspaces and schema suffixes; personal Airflow is costly</td><td>Airflow has no cheap per-user copy; use local Airflow or tests.</td></tr>
+<tr><td>Keyless CI</td><td>SP + federation policy (issuer, audience, subject)</td><td>WIF pool + provider + attribute condition</td><td>Audience is the Databricks account ID; on Google it is the provider resource.</td></tr>
+<tr><td>Immutable releases</td><td><code>sync_mode: immutable</code> (Public Preview)</td><td>Container image digests, release tags, Dataform commitish</td><td>DAG buckets are mutable; restrict write access.</td></tr>
+<tr><td>ML CI/CD</td><td>MLOps Stacks</td><td>Gemini platform pipelines + Cloud Build</td><td>Model registry concepts differ (UC aliases vs Model Registry versions).</td></tr>
+</tbody></table>
+<p><b>Google Cloud → Databricks:</b> map each Dataform/Airflow/Dataflow deploy step to bundle resources (pipelines, jobs); keep Terraform for networking and IAM. <b>Databricks → Google Cloud:</b> split the bundle into Dataform (SQL), DAGs (orchestration) and Dataflow/Spark jobs, each with its own CI step.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is in a databricks.yml file?</summary><p>The bundle name, variables, included resource files (jobs, pipelines, dashboards, apps…), and targets (dev/staging/prod) with workspace host, mode, run_as, permissions and overrides.</p></details><details class="qa"><summary>2. (Basic) Why use workload identity federation in CI?</summary><p>CI gets a short-lived OIDC token from GitHub and exchanges it for a cloud/Databricks token. No long-lived secret is stored, and trust can be limited to one repository and environment.</p></details><details class="qa"><summary>3. (Intermediate) What does <code>mode: development</code> change?</summary><p>Resource names get a <code>[dev user]</code> prefix, schedules and triggers are paused, deployment is per user, and runs use the developer's identity, so developers don't collide.</p></details><details class="qa"><summary>4. (Intermediate) How do you deploy Dataform SQL to prod safely?</summary><p>CI runs <code>dataform compile</code> and tests on PRs; a prod release configuration compiles a release tag or main with prod compile overrides; a workflow configuration runs it on schedule as a dedicated service account.</p></details><details class="qa"><summary>5. (Senior) Terraform or bundles for a Databricks job?</summary><p>Bundles for workloads owned by data teams (fast change, dev mode, run/validate, immutable deploys); Terraform for platform resources owned by platform teams (workspaces, UC, identities, policies). Never manage the same object from both.</p></details><details class="qa"><summary>6. (Senior) Design CI/CD for a hybrid platform using both clouds.</summary><p>One monorepo or two repos; GitHub Actions with two federated identities (Databricks SP policy, Google WIF provider) pinned to protected environments; Terraform modules per platform with separate state; bundle deploy for Databricks workloads; Dataform release configs, DAG import and Flex Template builds for Google; shared integration tests that check data contracts across the boundary.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What is the current name of Databricks Asset Bundles?</li>
+<li>Which setting turns on immutable deployments, and what is its status?</li>
+<li>In a Databricks GitHub OIDC federation policy, what is the audience?</li>
+<li>What does a Dataform release configuration specify?</li>
+<li>How are DAGs deployed to Managed Service for Apache Airflow?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Declarative Automation Bundles.</li><li><code>workspace.sync_mode: immutable</code>; Public Preview.</li><li>The Databricks account ID (by default).</li><li>A Git commitish plus compile overrides and a compilation schedule.</li><li>By copying them to the environment's Cloud Storage dags folder (e.g. <code>gcloud composer environments storage dags import</code>), usually from Cloud Build after tests.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Git folders, IDE extension, BigQuery Studio repositories</td><td>Both</td><td>Topic 5</td></tr>
+<tr><td>Dataform modeling and assertions</td><td>Google Cloud</td><td>Topics 10 and 11</td></tr>
+<tr><td>Lakeflow Jobs, Managed Airflow scheduling</td><td>Both</td><td>Topic 12</td></tr>
+<tr><td>Service principals, IAM, secrets, OAuth</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>MLflow, model registry, model promotion</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Lakebase branches for CI testing</td><td>Databricks</td><td>Topic 22</td></tr>
+<tr><td>Deployment monitoring, rollback, DR</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Cloud Deploy, App Lifecycle Manager, policy-as-code (terraform vet, Organization Policy)</td><td>Google Cloud</td><td><b>Not covered in depth.</b> Proposed: Topic 24 (deploy reliability) and Topic 15 (policy).</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t23-1"><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/">Databricks: What are Declarative Automation Bundles?</a> (Nov 5, 2026)</li>
+<li id="t23-2"><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes">Databricks: Deployment modes</a> (Nov 4, 2026)</li>
+<li id="t23-3"><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/reference">Databricks: Bundle configuration reference (sync_mode, immutable deployments)</a></li>
+<li id="t23-4"><a href="https://docs.databricks.com/aws/en/release-notes/dev-tools/bundles">Databricks: Bundles release notes</a> (Nov 4, 2026)</li>
+<li id="t23-5"><a href="https://docs.databricks.com/aws/en/dev-tools/ci-cd/">Databricks: CI/CD on Databricks</a> (Nov 11, 2026)</li>
+<li id="t23-6"><a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation">Databricks: OAuth token federation</a> (Sep 11, 2026)</li>
+<li id="t23-7"><a href="https://docs.databricks.com/aws/en/dev-tools/auth/provider-github">Databricks: Workload identity federation for GitHub Actions</a> (Oct 2, 2026)</li>
+<li id="t23-8"><a href="https://docs.databricks.com/aws/en/machine-learning/mlops/mlops-stacks">Databricks: MLOps Stacks</a> (Nov 5, 2026)</li>
+<li id="t23-9"><a href="https://docs.databricks.com/aws/en/dev-tools/terraform/">Databricks: Terraform provider</a> (Nov 4, 2026)</li>
+<li id="t23-10"><a href="https://docs.databricks.com/aws/en/release-notes/lakebase/">Databricks: Lakebase release notes (Terraform resources GA)</a></li>
+<li id="t23-11"><a href="https://docs.cloud.google.com/dataform/docs/release-configurations">Google Cloud: Dataform release configurations</a></li>
+<li id="t23-12"><a href="https://docs.cloud.google.com/dataform/docs/use-dataform-cli">Google Cloud: Use the Dataform CLI</a> (2026-12-10)</li>
+<li id="t23-13"><a href="https://docs.cloud.google.com/infrastructure-manager/docs/overview">Google Cloud: Infrastructure Manager overview</a></li>
+<li id="t23-14"><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines">Google Cloud: Workload identity federation with deployment pipelines</a></li>
+<li id="t23-15"><a href="https://cloud.google.com/build/pricing">Google Cloud: Cloud Build pricing</a></li>
+<li id="t23-16"><a href="https://docs.cloud.google.com/composer/docs/composer-3/dag-cicd-github">Google Cloud: Test, synchronize, and deploy DAGs from GitHub (Managed Airflow)</a></li>
+<li id="t23-17"><a href="https://docs.cloud.google.com/dataflow/docs/guides/templates/using-flex-templates">Google Cloud: Build and run a Flex Template</a></li>
+</ol>
+<p><b>Other:</b> GitHub release pages for <code>google-github-actions/auth</code> (v3.1.0) and <code>setup-gcloud</code> (v3.0.1), checked 2026-12-23.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles (not opened, none of their content used): <i>Terraform: Up &amp; Running</i> (Brikman), <i>Continuous Delivery</i> (Humble &amp; Farley).</p></div>
+<p><b>Customer stories:</b> none verified; scenarios B and C follow official documented patterns, A is made up. <b>Confidence: high</b> for Databricks bundles, auth and status labels; <b>medium</b> for Google Cloud CLI flags marked "verify" and Artifact Registry pricing (not checked).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Split the platform layer (Terraform) from the workload layer (bundles on Databricks; Dataform/DAGs/Flex Templates on Google Cloud).</li>
+<li>Use workload identity federation everywhere: no PATs or JSON keys in CI; pin repo and environment.</li>
+<li>Bundles give dev isolation (<code>mode: development</code>) and, in Public Preview, immutable prod deployments.</li>
+<li>Google Cloud needs one deploy step per service; Cloud Build or GitHub Actions ties them together.</li>
+<li>The biggest CI/CD cost is usually test compute and always-on dev environments, not runner minutes.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/dev-tools/bundles/templates">Bundle templates</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/ci-cd/github">GitHub Actions for Databricks</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/migrate-to-direct">Migrate to the direct deployment engine</a></li>
+<li><a href="https://docs.cloud.google.com/build/docs/overview">Cloud Build overview</a> · <a href="https://docs.cloud.google.com/artifact-registry/docs/overview">Artifact Registry overview</a> · <a href="https://docs.cloud.google.com/docs/terraform">Terraform on Google Cloud</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
