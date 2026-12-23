@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 10 — Data modeling and SQL transformations</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 10</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 10 of 27 — Data modeling and SQL transformations</h1>
+<p>Star schemas, slowly changing dimensions, Data Vault and one-big-table trade-offs; Databricks SQL (scripting, procedures, temp tables, materialized views, constraints, identity and generated columns, VARIANT) and dbt vs GoogleSQL (STRUCT/ARRAY, pipe syntax, procedural language, table functions), Dataform, dbt on BigQuery, BigQuery Graph, and SQL translation.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for SQL features, <b>medium</b> for BigQuery Graph status and dbt version details · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Raw data is rarely what analysts, dashboards or AI agents should query. A <b>data model</b> is the agreed shape of the data: which tables exist, what one row means
+(the <i>grain</i>), how tables join, and how history is kept. <b>SQL transformations</b> are the code that builds that shape from raw tables, usually in layers
+(bronze → silver → gold, or staging → intermediate → marts). Bad models cause wrong numbers, slow queries and duplicated logic in every dashboard.</p>
+<p>The classic techniques are the same on both platforms: <b>dimensional modeling</b> (facts and dimensions, Kimball style), <b>slowly changing dimensions</b> (SCDs)
+for history, <b>Data Vault</b> (hubs, links, satellites) for auditable integration of many sources, and <b>one big table</b> (OBT) for speed and simplicity.
+What differs is the engine: Databricks runs on Delta/Iceberg tables with Spark SQL semantics; BigQuery is a columnar warehouse that rewards
+<b>denormalized, nested and repeated</b> data.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: model in <b>Unity Catalog</b> tables using <b>Databricks SQL</b> (ANSI-leaning Spark SQL). Constraints document keys (PK/FK are informational; NOT NULL and CHECK are enforced). Build layers with
+SQL scripts, stored procedures, materialized views, Lakeflow pipelines (Topic 8) or <b>dbt</b> run from <b>Lakeflow Jobs</b>. Put business metrics in <b>metric views</b> (Topic 14).</li>
+<li><b>Google Cloud</b>: model in <b>BigQuery</b> datasets using <b>GoogleSQL</b>. Keys are declared <code>NOT ENFORCED</code> and used by the optimizer. Prefer
+<b>STRUCT/ARRAY</b> nesting over many joins. Build layers with <b>Dataform</b> (Google&#39;s built-in SQLX framework) or <b>dbt</b>, and use <b>BigQuery Graph</b> for relationship-heavy questions.</li></ul>
+<p>Same modeling theory; different physical tricks. Databricks leans on clustering and joins over Delta; BigQuery leans on nesting to avoid joins.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: modeling on Delta tables</h3>
+<ul>
+<li><b>Star schema</b>: one <b>fact</b> table per business process (one row per order line, per click…) with numeric measures and foreign keys, surrounded by <b>dimension</b>
+tables (customer, product, date) with descriptive attributes. Databricks recommends star schemas for gold layers; Photon and liquid clustering (Topic 3/4) make joins on keys fast.</li>
+<li><b>Surrogate keys</b> with <b>identity columns</b> <a class="cite" href="sources.html#t10-6">[6]</a>: <code>BIGINT GENERATED ALWAYS AS IDENTITY</code> assigns unique (not necessarily consecutive) values. Caution: by default an identity
+column <b>disables concurrent writes</b> to the table; <i>concurrent identity columns</i> are <span class="badge b-beta">Beta</span> on Unity Catalog managed tables with catalog commits.</li>
+<li><b>Generated columns</b> <a class="cite" href="sources.html#t10-6">[6]</a>: <code>GENERATED ALWAYS AS (expr)</code> computes and stores a value (for example a date from a timestamp). If a writer supplies a value it must match the expression.</li>
+<li><b>Constraints</b> <a class="cite" href="sources.html#t10-5">[5]</a>: <code>NOT NULL</code> and <code>CHECK</code> are <b>enforced</b> (the write fails). <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code> and <code>UNIQUE</code> are
+<b>informational</b>: not enforced, but they document the model, show in Catalog Explorer&#39;s entity-relationship view, and help BI tools and AI assistants pick join paths. Adding constraints can upgrade the Delta writer protocol.</li>
+<li><b>Views</b> and <b>temporary tables</b> <a class="cite" href="sources.html#t10-3">[3]</a>: <code>CREATE TEMPORARY TABLE</code> (Databricks SQL and DBR 18.1+) stores session-scoped intermediate data for up to 7 days or until the session ends, without adding catalog objects.</li>
+</ul>
+<h3>Intermediate: SQL as a programming language</h3>
+<ul>
+<li><b>SQL scripting</b> <a class="cite" href="sources.html#t10-1">[1]</a> <span class="badge b-lvl">no release label</span> (DBR 16.3+ and Databricks SQL): SQL/PSM-style <code>BEGIN … END</code> compound statements with local variables, <code>IF</code>/<code>CASE</code>,
+<code>WHILE</code>/<code>LOOP</code>/<code>REPEAT</code>/<code>FOR</code>, condition handlers, <code>SIGNAL</code>/<code>RESIGNAL</code>, <code>EXECUTE IMMEDIATE</code>, and cursors (DBR 18.1+).</li>
+<li><b>Stored procedures</b> <a class="cite" href="sources.html#t10-2">[2]</a> <span class="badge b-lvl">no release label</span> (DBR 17.0+, Unity Catalog only): <code>CREATE PROCEDURE … AS BEGIN … END</code> with <code>IN</code>/<code>OUT</code>/<code>INOUT</code> parameters and
+<code>SQL SECURITY INVOKER | DEFINER</code>; call with <code>CALL</code>. Procedures are governed objects in Unity Catalog (you need <code>CREATE FUNCTION</code> on the schema).</li>
+<li><b>Pipe syntax</b> <a class="cite" href="sources.html#t10-27">[27]</a> (DBR 16.2+): <code>FROM t |&gt; WHERE … |&gt; AGGREGATE …</code> — the same idea as BigQuery pipe syntax, so it eases moving between them.</li>
+<li><b>VARIANT</b> <a class="cite" href="sources.html#t10-7">[7]</a> (DBR 15.4 LTS+): a binary semi-structured type, recommended over JSON strings. Query with path syntax (<code>raw:store.bicycle.color::string</code>).
+VARIANT columns can&#39;t be clustering or partition keys and can&#39;t be compared, grouped or sorted directly — extract typed fields for that.</li>
+<li><b>Standalone materialized views</b> <a class="cite" href="sources.html#t10-4">[4]</a>: Unity Catalog managed tables that store a query result and refresh on a schedule or when sources change, often <b>incrementally</b>.
+Each one is backed by a serverless pipeline created for you. Good for gold aggregates feeding dashboards.</li>
+</ul>
+<h3>Advanced: SCDs, dbt and semantic modeling</h3>
+<ul>
+<li><b>SCD type 1</b> (overwrite) and <b>type 2</b> (new row per change, with <code>valid_from</code>/<code>valid_to</code>/<code>is_current</code>) are written with <code>MERGE INTO</code> in
+batch SQL, or declaratively with <b>AUTO CDC</b> (formerly APPLY CHANGES) <code>STORED AS SCD TYPE 2</code> in Lakeflow pipelines (Topic 8). AUTO CDC handles out-of-order events for you.</li>
+<li><b>dbt on Databricks</b> <a class="cite" href="sources.html#t10-8">[8]</a><a class="cite" href="sources.html#t10-24">[24]</a>: the <code>dbt-databricks</code> adapter connects dbt to a SQL warehouse or cluster through Unity Catalog; materializations include view, table,
+incremental (merge, append, insert_overwrite, replace_where) and materialized views/streaming tables. Authentication via OAuth is recommended over personal access tokens.</li>
+<li><b>dbt task in Lakeflow Jobs</b> <a class="cite" href="sources.html#t10-9">[9]</a>: runs a dbt project from a workspace folder or Git; default commands <code>dbt deps</code>, <code>dbt seed</code>, <code>dbt run</code>; the SQL
+runs on a <b>serverless or pro SQL warehouse</b>; Databricks injects a token for the job&#39;s <i>Run as</i> principal.</li>
+<li><b>Data Vault on a lakehouse</b>: hubs (business keys), links (relationships) and satellites (history) map well to append-only Delta tables and hash keys; build a star schema
+on top for consumption. Many teams skip Data Vault unless they integrate many source systems with strict audit needs.</li>
+<li><b>Metric views</b> <a class="cite" href="sources.html#t10-10">[10]</a>: Unity Catalog objects (YAML) that define measures once and let users group by any dimension; they can model star and snowflake joins.
+Query-time joins and relationships between metric views are <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t10-28">[28]</a>. Full coverage in Topic 14.</li>
+</ul>
+<div class="callout tip"><b class="t">Grain first</b><p>Write down the grain of every fact table in one sentence (&quot;one row per order line per day&quot;). Most double-counting bugs on either platform come from joining facts at different grains.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: modeling in BigQuery</h3>
+<ul>
+<li><b>Datasets</b> hold tables, views, materialized views and routines; star schemas work, but BigQuery&#39;s docs push <b>denormalization</b> because joins of large tables shuffle data.</li>
+<li><b>Nested and repeated fields</b> <a class="cite" href="sources.html#t10-15">[15]</a>: a <code>STRUCT</code> (RECORD) groups related columns; a repeated field (<code>ARRAY</code>) stores many values in one row. An order row can
+carry its line items as <code>ARRAY&lt;STRUCT&lt;sku, qty, price&gt;&gt;</code>, so &quot;orders with lines&quot; needs no join. Query with <code>UNNEST</code>.</li>
+<li><b>Primary and foreign keys</b> <a class="cite" href="sources.html#t10-14">[14]</a> <span class="badge b-lvl">no release label</span>: declared with <code>NOT ENFORCED</code>. BigQuery doesn&#39;t check them, but the optimizer uses them for <b>join elimination</b> and
+join reordering. If the data violates a declared key, queries can return <b>wrong results</b> — so validate keys with data quality checks (Topic 11).</li>
+<li><b>JSON type</b> for semi-structured data, the counterpart of Databricks VARIANT.</li>
+</ul>
+<h3>Intermediate: GoogleSQL as a programming language</h3>
+<ul>
+<li><b>Pipe syntax</b> <a class="cite" href="sources.html#t10-11">[11]</a>: <code>FROM t |&gt; WHERE … |&gt; AGGREGATE … GROUP BY … |&gt; ORDER BY …</code>. Each operator takes a table in and passes a table on. The page has no
+label for the core syntax; individual operators such as <code>TABLESAMPLE</code> are marked <span class="badge b-beta">Preview</span>.</li>
+<li><b>Procedural language</b> <a class="cite" href="sources.html#t10-12">[12]</a>: multi-statement queries with <code>DECLARE</code>, <code>SET</code>, <code>IF</code>, <code>LOOP</code>/<code>WHILE</code>/<code>FOR…IN</code>,
+<code>BEGIN…EXCEPTION…END</code>, transactions, <code>EXECUTE IMMEDIATE</code> and <code>CALL</code>. <b>Stored procedures</b> are SQL routines in a dataset (Spark stored procedures also exist; Topic 7).</li>
+<li><b>Temporary tables</b>: <code>CREATE TEMP TABLE</code> inside a multi-statement query or session; dropped automatically.</li>
+<li><b>Table functions</b> (TVFs) <a class="cite" href="sources.html#t10-13">[13]</a>: <code>CREATE TABLE FUNCTION</code> — parameterized views. The body must be one <code>SELECT</code> (no DDL/DML). Databricks has SQL table UDFs for the same purpose.</li>
+<li><b>Materialized views</b>: incrementally maintained by BigQuery, with automatic query rewrite to use them. Limited SQL support (aggregations, some joins); check limits.</li>
+<li><b>Search indexes</b> <a class="cite" href="sources.html#t10-23">[23]</a> and <b>vector indexes</b>: pointers only — see Topics 4 and 19.</li>
+</ul>
+<h3>Advanced: Dataform, dbt, graph and translation</h3>
+<ul>
+<li><b>Dataform</b> <a class="cite" href="sources.html#t10-16">[16]</a> <span class="badge b-lvl">no release label</span>: Google&#39;s free, built-in transformation framework for BigQuery. You write <b>SQLX</b> files (SQL plus a <code>config { }</code> block and
+JavaScript helpers like <code>ref()</code> for dependencies). A <b>repository</b> links to Git (GitHub, GitLab, Azure DevOps, Bitbucket; Secure Source Manager is <span class="badge b-beta">Preview</span>); each developer edits in a
+<b>workspace</b> (a Git branch-like sandbox). Dataform compiles SQLX into a DAG and runs it in BigQuery. Table types include <code>table</code>, <code>view</code>, <code>incremental</code> and <code>operations</code>.</li>
+<li><b>Release configurations</b> <a class="cite" href="sources.html#t10-17">[17]</a> compile a Git ref (for example <code>main</code>) with variable overrides (project, schema suffix) on a schedule; <b>workflow configurations</b> <a class="cite" href="sources.html#t10-18">[18]</a> run a chosen
+compilation result on a schedule as a service account. Alternatives: Workflows + Cloud Scheduler, Managed Service for Apache Airflow (formerly Cloud Composer), or Cloud Build triggers.</li>
+<li><b>Assertions</b> (<code>nonNull</code>, <code>uniqueKey</code>, <code>rowConditions</code>, manual assertion files) and unit tests are Dataform&#39;s quality layer — detail in Topic 11.</li>
+<li><b>dbt on BigQuery</b> <a class="cite" href="sources.html#t10-25">[25]</a>: the <code>dbt-bigquery</code> adapter, with OAuth (gcloud) or service account auth; incremental strategies merge, insert_overwrite and microbatch.
+Run it from Cloud Run jobs, Managed Airflow or dbt&#39;s hosted platform. Use dbt if your team already knows it or works across several warehouses; Dataform if you want zero extra infrastructure.</li>
+<li><b>BigQuery Graph</b> <a class="cite" href="sources.html#t10-19">[19]</a><a class="cite" href="sources.html#t10-20">[20]</a><a class="cite" href="sources.html#t10-21">[21]</a>: define a <b>property graph</b> over existing tables (<code>CREATE PROPERTY GRAPH … NODE TABLES … EDGE TABLES …</code>) and query it with ISO <b>GQL</b>
+(<code>MATCH</code> patterns) next to SQL. Google announced <b>general availability</b> in a 2026 blog post (some sub-features were still preview); the docs overview page shows no launch label and notes that some editions may not include it.
+Good for fraud rings, supply-chain paths and entity resolution, without copying data into a graph database. Databricks has no native graph query language; graph work there uses GraphFrames or a separate graph store.</li>
+<li><b>SQL translation</b> <a class="cite" href="sources.html#t10-22">[22]</a>: the <b>BigQuery Migration Service</b> translates other dialects to GoogleSQL — interactively in the SQL editor, by batch translation, by API, or through an MCP server.
+The <code>SparkSQL</code> source dialect covers <b>Databricks SQL</b> and Spark SQL. Gemini-enhanced translation rules and explanations are available; the gcloud path and query optimization suggestions are <span class="badge b-beta">Preview</span>.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> (formerly Databricks Assistant) writes and explains SQL, fixes errors, and in agent mode can scaffold dbt models or pipeline code (Topic 6).</li>
+<li>Informational PK/FK constraints and <b>metric views</b> give Genie Agents and Genie Code the join paths and metric definitions, so generated SQL is less likely to double-count <a class="cite" href="sources.html#t10-10">[10]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b> generates SQL and SQLX, explains queries, and suggests Dataform code; the <b>Data Engineering Agent</b> can build Dataform pipelines from natural language (Topic 6).</li>
+<li>The SQL translator uses Gemini to propose translation rules and explain translations <a class="cite" href="sources.html#t10-22">[22]</a>; BigQuery Graph connects to agents through the BigQuery MCP server <a class="cite" href="sources.html#t10-19">[19]</a>.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where AI helps and fails</b><p>Assistants are good at boilerplate (staging models, MERGE statements, dialect fixes). They fail on <b>grain and business meaning</b>: they will happily join two facts and sum a measure twice. Declared keys, documented grain and metric views reduce this. Generated code still goes through Git review and tests; assistants run with the user&#39;s permissions, so they can&#39;t see tables the user can&#39;t.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: medallion layers modeled as a star schema, built by SQL, pipelines or dbt</div><pre class="mermaid">flowchart LR
+  RAW[&quot;Bronze&lt;br/&gt;raw Delta / VARIANT&quot;] --&gt; SIL[&quot;Silver&lt;br/&gt;cleaned, conformed&quot;]
+  SIL --&gt; DIM[&quot;Gold dimensions&lt;br/&gt;identity keys, SCD2 via MERGE or AUTO CDC&quot;]
+  SIL --&gt; FACT[&quot;Gold facts&lt;br/&gt;PK/FK informational&quot;]
+  DIM --&gt; MV[&quot;Materialized views&quot;]
+  FACT --&gt; MV
+  MV --&gt; MET[&quot;Metric views&lt;br/&gt;(Topic 14)&quot;]
+  MET --&gt; BI[&quot;AI/BI dashboards, Genie Agents, BI tools&quot;]
+  DBT[&quot;dbt project in Git&quot;] -- &quot;dbt task in Lakeflow Jobs&lt;br/&gt;on SQL warehouse&quot; --&gt; SIL
+  DBT --&gt; DIM
+  DBT --&gt; FACT</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  RAW[&quot;Bronze&lt;br/&gt;raw Delta / VARIANT&quot;] --&gt; SIL[&quot;Silver&lt;br/&gt;cleaned, conformed&quot;]
+  SIL --&gt; DIM[&quot;Gold dimensions&lt;br/&gt;identity keys, SCD2 via MERGE or AUTO CDC&quot;]
+  SIL --&gt; FACT[&quot;Gold facts&lt;br/&gt;PK/FK informational&quot;]
+  DIM --&gt; MV[&quot;Materialized views&quot;]
+  FACT --&gt; MV
+  MV --&gt; MET[&quot;Metric views&lt;br/&gt;(Topic 14)&quot;]
+  MET --&gt; BI[&quot;AI/BI dashboards, Genie Agents, BI tools&quot;]
+  DBT[&quot;dbt project in Git&quot;] -- &quot;dbt task in Lakeflow Jobs&lt;br/&gt;on SQL warehouse&quot; --&gt; SIL
+  DBT --&gt; DIM
+  DBT --&gt; FACT</pre></details></div><div class="diagram"><div class="cap">Google Cloud: Dataform compiles SQLX into a DAG that builds nested marts, star schemas and graphs</div><pre class="mermaid">flowchart LR
+  SRC[&quot;Raw BigQuery tables&lt;br/&gt;JSON columns&quot;] --&gt; STG[&quot;Staging SQLX&quot;]
+  STG --&gt; INT[&quot;Intermediate SQLX&lt;br/&gt;incremental&quot;]
+  INT --&gt; NEST[&quot;Denormalized marts&lt;br/&gt;STRUCT / ARRAY&quot;]
+  INT --&gt; STAR[&quot;Star schema&lt;br/&gt;PK/FK NOT ENFORCED&quot;]
+  STAR --&gt; G[&quot;BigQuery Graph&lt;br/&gt;property graph + GQL&quot;]
+  NEST --&gt; BI[&quot;Looker, Data Studio, agents&quot;]
+  STAR --&gt; BI
+  GIT[&quot;Git repo&quot;] &lt;--&gt; WS[&quot;Dataform workspaces&quot;]
+  WS --&gt; RC[&quot;Release configuration&lt;br/&gt;compile main&quot;]
+  RC --&gt; WC[&quot;Workflow configuration&lt;br/&gt;scheduled run&quot;]
+  WC --&gt; STG</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[&quot;Raw BigQuery tables&lt;br/&gt;JSON columns&quot;] --&gt; STG[&quot;Staging SQLX&quot;]
+  STG --&gt; INT[&quot;Intermediate SQLX&lt;br/&gt;incremental&quot;]
+  INT --&gt; NEST[&quot;Denormalized marts&lt;br/&gt;STRUCT / ARRAY&quot;]
+  INT --&gt; STAR[&quot;Star schema&lt;br/&gt;PK/FK NOT ENFORCED&quot;]
+  STAR --&gt; G[&quot;BigQuery Graph&lt;br/&gt;property graph + GQL&quot;]
+  NEST --&gt; BI[&quot;Looker, Data Studio, agents&quot;]
+  STAR --&gt; BI
+  GIT[&quot;Git repo&quot;] &lt;--&gt; WS[&quot;Dataform workspaces&quot;]
+  WS --&gt; RC[&quot;Release configuration&lt;br/&gt;compile main&quot;]
+  RC --&gt; WC[&quot;Workflow configuration&lt;br/&gt;scheduled run&quot;]
+  WC --&gt; STG</pre></details></div><div class="diagram"><div class="cap">Comparison: the same modeling options, different physical sweet spots</div><pre class="mermaid">flowchart TB
+  Q[&quot;Model choice&quot;] --&gt; A[&quot;Star schema&quot;]
+  Q --&gt; B[&quot;One big table / nested&quot;]
+  Q --&gt; C[&quot;Data Vault&quot;]
+  A --&gt; A1[&quot;Databricks: preferred gold shape&quot;]
+  A --&gt; A2[&quot;BigQuery: fine; keys help join elimination&quot;]
+  B --&gt; B1[&quot;Databricks: wide Delta table, STRUCT/ARRAY supported&quot;]
+  B --&gt; B2[&quot;BigQuery: native strength, nested + repeated&quot;]
+  C --&gt; C1[&quot;Both: raw vault + star on top&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q[&quot;Model choice&quot;] --&gt; A[&quot;Star schema&quot;]
+  Q --&gt; B[&quot;One big table / nested&quot;]
+  Q --&gt; C[&quot;Data Vault&quot;]
+  A --&gt; A1[&quot;Databricks: preferred gold shape&quot;]
+  A --&gt; A2[&quot;BigQuery: fine; keys help join elimination&quot;]
+  B --&gt; B1[&quot;Databricks: wide Delta table, STRUCT/ARRAY supported&quot;]
+  B --&gt; B2[&quot;BigQuery: native strength, nested + repeated&quot;]
+  C --&gt; C1[&quot;Both: raw vault + star on top&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: fraud rings in transaction data <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t10-20">[20]</a></h3>
+<p>In the BigQuery Graph GA announcement (2026), Google describes security and financial teams correlating signals across event logs as graphs, and quotes Thales on using
+BigQuery Graph for threat analysis. Treat this as a vendor claim. The modeling lesson: keep accounts, people and transfers as normal tables with declared keys, then add a property graph on top,
+so SQL users and GQL users share one copy of the data.</p>
+<div class="cols"><div class="col db"><h4>Databricks equivalent</h4><ul>
+<li>Same node/edge tables in Delta; multi-hop queries with recursive CTEs or GraphFrames in PySpark; or sync to an external graph database.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><code>CREATE PROPERTY GRAPH</code> over existing tables; GQL <code>MATCH</code> for 2–4 hop transfer paths; visualize in BigQuery Studio.</li></ul></div></div>
+<h3>Scenario B: retailer moves 400 dbt models <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a retailer runs dbt on one platform and must also publish marts on the other after an acquisition.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>dbt-databricks adapter; dbt task in a Lakeflow Job on a serverless SQL warehouse; customer dimension as SCD2 via dbt snapshots; informational PK/FK on marts.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Keep dbt (dbt-bigquery) rather than rewriting to Dataform; translate dialect-specific macros with the SQL translator; collapse order + lines into nested tables for the busiest dashboards.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Trusting informational keys</b>: duplicate keys in a table with a declared PK.</td><td>Count duplicates per key; on BigQuery, results that change when a join is removed.</td><td>Add uniqueness checks (expectations, Dataform assertions, dbt tests). Remember BigQuery can return wrong results if declared keys are violated.</td></tr>
+<tr><td>2</td><td><b>Fan-out double counting</b> from joining facts at different grains.</td><td>Totals that differ from source systems; SUMs that grow after adding a join.</td><td>Document grain; aggregate before joining; use metric views or a semantic layer.</td></tr>
+<tr><td>3</td><td><b>Identity columns blocking concurrent writes</b> on Databricks.</td><td>Concurrent MERGE/INSERT jobs failing with conflicts.</td><td>Generate keys with hashes, serialize writers, or try concurrent identity columns (Beta).</td></tr>
+<tr><td>4</td><td><b>SCD2 MERGE bugs</b>: overlapping validity windows, multiple current rows.</td><td>Query for &gt;1 <code>is_current</code> row per business key.</td><td>Use AUTO CDC or dbt snapshots; test for overlaps.</td></tr>
+<tr><td>5</td><td><b>Over-normalized models on BigQuery</b> causing slow, expensive joins.</td><td>Execution graph shows large shuffle/join stages; high bytes billed.</td><td>Nest child rows as ARRAY&lt;STRUCT&gt;; cluster/partition on join keys.</td></tr>
+<tr><td>6</td><td><b>Dialect drift</b> during migration (date functions, NULL ordering, integer division, string functions).</td><td>Row-count or checksum differences between old and new outputs.</td><td>Translate with the migration service, then run data diff tests on both outputs.</td></tr>
+<tr><td>7</td><td><b>Logic hidden in stored procedures</b> with no tests or lineage.</td><td>Procedures changed without code review; lineage gaps.</td><td>Keep procedures in Git, deploy with bundles or Dataform/Terraform; prefer declarative models for most transforms.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build the same tiny star schema with an SCD2 customer dimension, then query it with pipe syntax and a nested alternative. Runs on free/trial tiers; costs are a few cents.</p>
+<h3>Databricks (SQL editor on a serverless SQL warehouse)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Setup (replace main with a catalog you can write to)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t10;
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t10.dim_customer (
+  customer_sk BIGINT GENERATED ALWAYS <span class="k">AS</span> IDENTITY,
+  customer_id <span class="k">STRING</span> <span class="k">NOT</span> NULL,
+  city        <span class="k">STRING</span>,
+  valid_from  <span class="k">TIMESTAMP</span> <span class="k">NOT</span> NULL,
+  valid_to    <span class="k">TIMESTAMP</span>,
+  is_current  BOOLEAN <span class="k">NOT</span> NULL,
+  CONSTRAINT dim_customer_pk PRIMARY KEY (customer_sk)
+);
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t10.fact_sales (
+  order_id    <span class="k">STRING</span> <span class="k">NOT</span> NULL,
+  customer_sk BIGINT <span class="k">NOT</span> NULL,
+  order_ts    <span class="k">TIMESTAMP</span>,
+  order_date  <span class="k">DATE</span> GENERATED ALWAYS <span class="k">AS</span> (CAST(order_ts <span class="k">AS</span> <span class="k">DATE</span>)),
+  amount      DECIMAL(10,2),
+  CONSTRAINT fact_sales_pk PRIMARY KEY (order_id),
+  CONSTRAINT fact_sales_customer_fk FOREIGN KEY (customer_sk) REFERENCES main.t10.dim_customer
+);
+ALTER <span class="k">TABLE</span> main.t10.fact_sales ADD CONSTRAINT positive_amount CHECK (amount &gt; 0);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> main.t10.dim_customer (customer_id, city, valid_from, valid_to, is_current)
+<span class="k">VALUES</span> (<span class="s">&#x27;C1&#x27;</span>, <span class="s">&#x27;Austin&#x27;</span>, <span class="k">TIMESTAMP</span><span class="s">&#x27;2026-01-01&#x27;</span>, NULL, true),
+       (<span class="s">&#x27;C2&#x27;</span>, <span class="s">&#x27;Denver&#x27;</span>, <span class="k">TIMESTAMP</span><span class="s">&#x27;2026-01-01&#x27;</span>, NULL, true);</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- SCD2 as a stored procedure (DBR 17.0+ / Databricks SQL, Unity Catalog)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE PROCEDURE main.t10.move_customer(<span class="k">IN</span> p_id <span class="k">STRING</span>, <span class="k">IN</span> p_city <span class="k">STRING</span>)
+LANGUAGE SQL
+SQL SECURITY INVOKER
+<span class="k">AS</span> BEGIN
+  DECLARE now_ts <span class="k">TIMESTAMP</span> DEFAULT current_timestamp();
+  UPDATE main.t10.dim_customer
+     SET valid_to = now_ts, is_current = false
+   <span class="k">WHERE</span> customer_id = p_id <span class="k">AND</span> is_current;
+  <span class="k">INSERT</span> <span class="k">INTO</span> main.t10.dim_customer (customer_id, city, valid_from, valid_to, is_current)
+  <span class="k">VALUES</span> (p_id, p_city, now_ts, NULL, true);
+END;
+
+CALL main.t10.move_customer(<span class="s">&#x27;C1&#x27;</span>, <span class="s">&#x27;Seattle&#x27;</span>);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> main.t10.fact_sales (order_id, customer_sk, order_ts, amount)
+<span class="k">SELECT</span> <span class="s">&#x27;O&#x27;</span> || customer_sk, customer_sk, current_timestamp(), 10 * customer_sk
+<span class="k">FROM</span> main.t10.dim_customer <span class="k">WHERE</span> is_current;
+
+<span class="c">-- Pipe syntax (DBR 16.2+)</span>
+<span class="k">FROM</span> main.t10.fact_sales <span class="k">AS</span> f
+|&gt; JOIN main.t10.dim_customer <span class="k">AS</span> d <span class="k">ON</span> f.customer_sk = d.customer_sk
+|&gt; AGGREGATE SUM(f.amount) <span class="k">AS</span> revenue <span class="k">GROUP</span> <span class="k">BY</span> d.city
+|&gt; <span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;
+
+<span class="c">-- Constraint enforcement: this must fail with a CHECK violation</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> main.t10.fact_sales (order_id, customer_sk, order_ts, amount) <span class="k">VALUES</span> (<span class="s">&#x27;BAD&#x27;</span>, 1, now(), -5);</code></pre></div>
+<p><b>Expected:</b> <code>dim_customer</code> has 3 rows (C1 Austin closed, C1 Seattle current, C2 Denver); the pipe query returns two cities; the last insert fails with a
+<code>CHECK constraint positive_amount</code> violation. <code>DESCRIBE TABLE EXTENDED main.t10.fact_sales</code> lists the constraints.
+<b>Cleanup:</b> <code>DROP SCHEMA main.t10 CASCADE;</code></p>
+<h3>Google Cloud (BigQuery SQL editor)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Setup</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t10 OPTIONS (location = <span class="s">&#x27;US&#x27;</span>);
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t10.dim_customer (
+  customer_sk INT64 <span class="k">NOT</span> NULL,
+  customer_id <span class="k">STRING</span> <span class="k">NOT</span> NULL,
+  city        <span class="k">STRING</span>,
+  valid_from  <span class="k">TIMESTAMP</span> <span class="k">NOT</span> NULL,
+  valid_to    <span class="k">TIMESTAMP</span>,
+  is_current  BOOL <span class="k">NOT</span> NULL,
+  PRIMARY KEY (customer_sk) <span class="k">NOT</span> ENFORCED
+);
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t10.fact_sales (
+  order_id    <span class="k">STRING</span> <span class="k">NOT</span> NULL,
+  customer_sk INT64 <span class="k">NOT</span> NULL,
+  order_ts    <span class="k">TIMESTAMP</span>,
+  amount      NUMERIC,
+  PRIMARY KEY (order_id) <span class="k">NOT</span> ENFORCED,
+  FOREIGN KEY (customer_sk) REFERENCES t10.dim_customer(customer_sk) <span class="k">NOT</span> ENFORCED
+);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> t10.dim_customer <span class="k">VALUES</span>
+  (1, <span class="s">&#x27;C1&#x27;</span>, <span class="s">&#x27;Austin&#x27;</span>, <span class="k">TIMESTAMP</span> <span class="s">&#x27;2026-01-01&#x27;</span>, NULL, TRUE),
+  (2, <span class="s">&#x27;C2&#x27;</span>, <span class="s">&#x27;Denver&#x27;</span>, <span class="k">TIMESTAMP</span> <span class="s">&#x27;2026-01-01&#x27;</span>, NULL, TRUE);</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- SCD2 as a stored procedure (no identity columns: compute the next key)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE PROCEDURE t10.move_customer(p_id <span class="k">STRING</span>, p_city <span class="k">STRING</span>)
+BEGIN
+  DECLARE now_ts <span class="k">TIMESTAMP</span> DEFAULT CURRENT_TIMESTAMP();
+  DECLARE next_sk INT64 DEFAULT (<span class="k">SELECT</span> MAX(customer_sk) + 1 <span class="k">FROM</span> t10.dim_customer);
+  BEGIN TRANSACTION;
+  UPDATE t10.dim_customer SET valid_to = now_ts, is_current = FALSE
+   <span class="k">WHERE</span> customer_id = p_id <span class="k">AND</span> is_current;
+  <span class="k">INSERT</span> <span class="k">INTO</span> t10.dim_customer <span class="k">VALUES</span> (next_sk, p_id, p_city, now_ts, NULL, TRUE);
+  COMMIT TRANSACTION;
+END;
+
+CALL t10.move_customer(<span class="s">&#x27;C1&#x27;</span>, <span class="s">&#x27;Seattle&#x27;</span>);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> t10.fact_sales
+<span class="k">SELECT</span> CONCAT(<span class="s">&#x27;O&#x27;</span>, CAST(customer_sk <span class="k">AS</span> <span class="k">STRING</span>)), customer_sk, CURRENT_TIMESTAMP(), 10 * customer_sk
+<span class="k">FROM</span> t10.dim_customer <span class="k">WHERE</span> is_current;
+
+<span class="c">-- Pipe syntax</span>
+<span class="k">FROM</span> t10.fact_sales <span class="k">AS</span> f
+|&gt; JOIN t10.dim_customer <span class="k">AS</span> d <span class="k">ON</span> f.customer_sk = d.customer_sk
+|&gt; AGGREGATE SUM(f.amount) <span class="k">AS</span> revenue <span class="k">GROUP</span> <span class="k">BY</span> d.city
+|&gt; <span class="k">ORDER</span> <span class="k">BY</span> revenue <span class="k">DESC</span>;
+
+<span class="c">-- Nested alternative: one row per customer with an ARRAY of orders, no join at query time</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t10.customer_orders <span class="k">AS</span>
+<span class="k">SELECT</span> d.customer_id, d.city,
+       ARRAY_AGG(STRUCT(f.order_id, f.amount)) <span class="k">AS</span> orders
+<span class="k">FROM</span> t10.dim_customer d JOIN t10.fact_sales f USING (customer_sk)
+<span class="k">GROUP</span> <span class="k">BY</span> d.customer_id, d.city;
+
+<span class="k">SELECT</span> customer_id, o.order_id, o.amount
+<span class="k">FROM</span> t10.customer_orders, UNNEST(orders) <span class="k">AS</span> o;</code></pre></div>
+<p><b>Expected:</b> 3 dimension rows; pipe query returns Seattle and Denver (Seattle row has the higher <code>customer_sk</code>); the nested table has 2 rows whose <code>orders</code> arrays unnest to 2 order rows.
+Note that BigQuery <b>accepts</b> a duplicate <code>order_id</code> insert — keys are not enforced. <b>Cleanup:</b> <code>DROP SCHEMA t10 CASCADE;</code></p>
+<h3>Optional: Dataform SQLX (free service; BigQuery charges apply)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- definitions/fact_sales_daily.sqlx in a Dataform workspace</span>
+config {
+  type: <span class="s">&quot;incremental&quot;</span>,
+  <span class="k">schema</span>: <span class="s">&quot;t10&quot;</span>,
+  uniqueKey: [<span class="s">&quot;order_date&quot;</span>, <span class="s">&quot;customer_sk&quot;</span>],
+  assertions: {
+    nonNull: [<span class="s">&quot;order_date&quot;</span>, <span class="s">&quot;customer_sk&quot;</span>],
+    uniqueKey: [<span class="s">&quot;order_date&quot;</span>, <span class="s">&quot;customer_sk&quot;</span>]
+  }
+}
+<span class="k">SELECT</span> <span class="k">DATE</span>(order_ts) <span class="k">AS</span> order_date, customer_sk, SUM(amount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> ${ref(<span class="s">&quot;fact_sales&quot;</span>)}
+${when(incremental(), `<span class="k">WHERE</span> <span class="k">DATE</span>(order_ts) &gt; (<span class="k">SELECT</span> MAX(order_date) <span class="k">FROM</span> ${self()})`)}
+<span class="k">GROUP</span> <span class="k">BY</span> 1, 2</code></pre></div>
+<p class="small">Declare <code>fact_sales</code> as a source with a <code>declaration</code> SQLX file, then click <b>Start execution</b>. Verify config keys against the current Dataform reference.
+dbt equivalents: <code>dbt-databricks</code> / <code>dbt-bigquery</code> adapters with the same model and a <code>unique</code> + <code>not_null</code> test.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Running SQL transformations</td><td>SQL warehouse DBUs (serverless/pro/classic) or jobs compute DBUs</td><td>BigQuery on-demand (per TiB scanned) or editions slot-hours</td></tr>
+<tr><td>Transformation framework</td><td>dbt Core free; dbt task runs on a SQL warehouse (you pay the warehouse)</td><td>Dataform is free <a class="cite" href="sources.html#t10-26">[26]</a>; you pay BigQuery queries and Cloud Logging. dbt Core free</td></tr>
+<tr><td>Materialized views</td><td>Serverless pipeline DBUs for refreshes + storage</td><td>Refresh query cost (bytes or slots) + storage</td></tr>
+<tr><td>Graph</td><td>—</td><td>BigQuery Graph queries billed as BigQuery compute; edition limits may apply</td></tr>
+<tr><td>Data model effect</td><td>Fewer, well-clustered joins reduce DBU time</td><td>Nesting and partition/cluster pruning reduce bytes scanned</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> nightly dbt/Dataform run rebuilding gold marts; the run reads 2 TiB if fully rebuilt, 0.2 TiB if incremental; 30 runs a month.
+Databricks: a Small serverless SQL warehouse at an assumed 12 DBU/hour × assumed $0.70/DBU; full rebuild 40 minutes, incremental 8 minutes. BigQuery on-demand at about $6.25/TiB (US list, Topic 4).</p>
+<ul><li><b>Databricks full rebuild:</b> 30 × 0.67 h × 12 × $0.70 ≈ <b>$169/month</b>; <b>incremental:</b> 30 × 0.13 h × 12 × $0.70 ≈ <b>$34/month</b>.</li>
+<li><b>BigQuery full rebuild:</b> 30 × 2 TiB × $6.25 ≈ <b>$375/month</b>; <b>incremental:</b> 30 × 0.2 × $6.25 ≈ <b>$38/month</b>.</li></ul>
+<p>The model design (incremental vs full, nested vs joined) moves cost more than the platform choice.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">BigQuery / Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Surrogate keys</td><td>Identity columns</td><td>No identity column: <code>GENERATE_UUID()</code>, hashes (<code>FARM_FINGERPRINT</code>) or <code>ROW_NUMBER</code> + max</td><td>Identity values are not consecutive; don&#39;t rely on gaps or order.</td></tr>
+<tr><td>Keys</td><td>PK/FK informational; NOT NULL and CHECK enforced</td><td>PK/FK <code>NOT ENFORCED</code>; NOT NULL enforced; no CHECK constraints</td><td>Move CHECK rules into data quality tools on BigQuery.</td></tr>
+<tr><td>Generated columns</td><td><code>GENERATED ALWAYS AS</code></td><td>No direct equivalent; compute in the model or a view</td><td>Partition-filter generation tricks don&#39;t carry over.</td></tr>
+<tr><td>Semi-structured</td><td>VARIANT</td><td>JSON type</td><td>Path syntax differs (<code>col:a.b</code> vs <code>col.a.b</code> / <code>JSON_VALUE</code>).</td></tr>
+<tr><td>Nested data</td><td>STRUCT, ARRAY, MAP; <code>explode</code> / <code>LATERAL VIEW</code></td><td>STRUCT, ARRAY (no MAP); <code>UNNEST</code></td><td>Maps become ARRAY&lt;STRUCT&lt;key, value&gt;&gt;.</td></tr>
+<tr><td>Procedural SQL</td><td>SQL scripting, <code>CREATE PROCEDURE</code></td><td>Procedural language, <code>CREATE PROCEDURE</code></td><td>Exception and transaction syntax differ; translate and retest.</td></tr>
+<tr><td>Parameterized views</td><td>SQL table UDFs</td><td>Table functions</td><td>Both allow only queries in the body.</td></tr>
+<tr><td>Transformation framework</td><td>dbt; Lakeflow pipelines</td><td>Dataform; dbt</td><td>SQLX JavaScript helpers ≠ dbt Jinja macros; dbt projects port best between platforms.</td></tr>
+<tr><td>Semantic layer</td><td>Metric views</td><td>Looker semantic model (LookML), Topic 14</td><td>Different definition languages (YAML vs LookML).</td></tr>
+<tr><td>Graph</td><td>GraphFrames / external graph DB</td><td>BigQuery Graph (GQL)</td><td>No GQL on Databricks; rewrite as recursive SQL or PySpark.</td></tr>
+<tr><td>Dialect translation</td><td>Databricks → BigQuery: migration service <code>SparkSQL</code> dialect</td><td>BigQuery → Databricks: no Google tool; use open-source transpilers such as SQLGlot, or Databricks migration tooling</td><td>Verify results with data diffs, not just successful compilation.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is the grain of a fact table and why does it matter?</summary><p>The grain is what one row represents (for example one order line). Every measure and key must match it; mixing grains in a join causes double counting.</p></details><details class="qa"><summary>2. (Basic) Are primary keys enforced on Databricks and BigQuery?</summary><p>No on both. Databricks PK/FK/UNIQUE are informational (NOT NULL and CHECK are enforced). BigQuery keys are declared NOT ENFORCED and used by the optimizer, so violations can produce wrong results.</p></details><details class="qa"><summary>3. (Intermediate) How do you implement SCD type 2 on each platform?</summary><p>Databricks: MERGE with close-and-insert logic, or AUTO CDC STORED AS SCD TYPE 2 in Lakeflow pipelines, or dbt snapshots. BigQuery: MERGE or a procedure with a transaction, Dataform incremental tables, or dbt snapshots. Always test for one current row per key and non-overlapping validity.</p></details><details class="qa"><summary>4. (Intermediate) When would you use nested and repeated fields instead of a star schema in BigQuery?</summary><p>When child rows are always read with their parent (orders and lines, sessions and events) and the child set is bounded. It avoids large joins and reduces bytes scanned. Keep separate dimensions when they change independently or are shared across many facts.</p></details><details class="qa"><summary>5. (Senior) Dataform or dbt on BigQuery?</summary><p>Dataform: free, built into the console, Git workspaces, IAM-native scheduling, no extra infrastructure. dbt: bigger ecosystem (packages, tests, semantic layer), portable across Databricks and BigQuery, but you run it somewhere (dbt platform, Cloud Run, Airflow). Multi-cloud or existing dbt skills favor dbt.</p></details><details class="qa"><summary>6. (Senior / system design) Design a modeling layer for a company that runs both Databricks and BigQuery.</summary><p>One dbt project with adapter-specific macros, shared naming and grain conventions, and tests; bronze/silver on the platform that ingests, gold marts published to both via Iceberg/OpenSharing or BigQuery sharing (Topics 3 and 16); metrics defined once per platform semantic layer; keys declared and validated by quality checks; CI runs both adapters against small fixtures; translation diffs checked with row/hash comparisons.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What happens on Databricks when you insert a row that violates a CHECK constraint?</li>
+<li>What keyword must follow PRIMARY KEY in BigQuery DDL?</li>
+<li>What is the default trade-off of identity columns on Delta tables?</li>
+<li>In Dataform, what is the difference between a release configuration and a workflow configuration?</li>
+<li>Which source dialect value in the BigQuery migration service covers Databricks SQL?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>The transaction fails with an error; no rows are written.</li><li><code>NOT ENFORCED</code>.</li><li>They disable concurrent write transactions on the table (concurrent identity columns are Beta).</li><li>A release configuration compiles code from a Git ref with overrides; a workflow configuration schedules execution of a compilation result.</li><li><code>SparkSQL</code> (works for Databricks SQL and Apache Spark SQL).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Liquid clustering, partitioning, BigQuery clustering</td><td>Both</td><td>Topics 3 and 4</td></tr>
+<tr><td>Lakeflow pipelines, AUTO CDC, streaming tables</td><td>Databricks</td><td>Topic 8</td></tr>
+<tr><td>Expectations, Dataform assertions, dbt tests</td><td>Both</td><td>Topic 11</td></tr>
+<tr><td>Metric views, Looker semantic model</td><td>Both</td><td>Topic 14</td></tr>
+<tr><td>Search and vector indexes</td><td>Both</td><td>Topic 19</td></tr>
+<tr><td>Lakeflow Jobs and Dataform scheduling vs Managed Airflow</td><td>Both</td><td>Topic 9</td></tr>
+<tr><td>Bundles, Terraform, CI/CD for dbt/Dataform</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Graph analytics on Databricks (GraphFrames) and Spanner Graph</td><td>Both</td><td><b>Not covered in depth by any topic.</b> Proposed: a short section in Topic 19 or 21.</td></tr>
+<tr><td>Data Vault automation tools (for example dbt packages)</td><td>Both</td><td><b>Not covered.</b> Out of scope; mention only.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2><ol><li id="t10-1"><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-scripting">Databricks: SQL scripting</a> (Sep 11, 2026)</li><li id="t10-2"><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-procedure">Databricks: CREATE PROCEDURE</a> (Nov 3, 2026)</li><li id="t10-3"><a href="https://docs.databricks.com/aws/en/tables/temporary-tables">Databricks: Temporary tables in Databricks SQL and Databricks Runtime</a> (Dec 15, 2026)</li><li id="t10-4"><a href="https://docs.databricks.com/aws/en/sql/mv-st/materialized">Databricks: Use standalone materialized views</a> (Dec 17, 2026)</li><li id="t10-5"><a href="https://docs.databricks.com/aws/en/tables/constraints">Databricks: Constraints on Databricks</a> (Dec 15, 2026)</li><li id="t10-6"><a href="https://docs.databricks.com/aws/en/tables/features/generated-columns">Databricks: Delta Lake generated columns (incl. identity columns)</a> (Dec 15, 2026)</li><li id="t10-7"><a href="https://docs.databricks.com/aws/en/semi-structured/variant">Databricks: Query variant data</a> (Dec 15, 2026)</li><li id="t10-8"><a href="https://docs.databricks.com/aws/en/partners/prep/dbt">Databricks: Connect to dbt Core</a> (Sep 11, 2026)</li><li id="t10-9"><a href="https://docs.databricks.com/aws/en/jobs/tasks/dbt">Databricks: dbt task for jobs</a> (Nov 13, 2026)</li><li id="t10-10"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Databricks: Unity Catalog metric views</a> (Nov 24, 2026)</li><li id="t10-11"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/pipe-syntax">Google Cloud: Pipe query syntax</a> (2026-12-17)</li><li id="t10-12"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/procedural-language">Google Cloud: GoogleSQL procedural language</a> (2026-12-10)</li><li id="t10-13"><a href="https://docs.cloud.google.com/bigquery/docs/table-functions">Google Cloud: Table functions</a> (2026-12-10)</li><li id="t10-14"><a href="https://docs.cloud.google.com/bigquery/docs/primary-foreign-keys">Google Cloud: Use primary and foreign keys</a> (2026-12-11)</li><li id="t10-15"><a href="https://docs.cloud.google.com/bigquery/docs/nested-repeated">Google Cloud: Specify nested and repeated columns in table schemas</a> (2026-12-10)</li><li id="t10-16"><a href="https://docs.cloud.google.com/dataform/docs/overview">Google Cloud: Dataform overview</a> (2026-12-10)</li><li id="t10-17"><a href="https://docs.cloud.google.com/dataform/docs/configure-compilation">Google Cloud: Dataform — Configure compilations (release configurations)</a> (2026-12-10)</li><li id="t10-18"><a href="https://docs.cloud.google.com/dataform/docs/schedule-runs">Google Cloud: Dataform — Schedule runs (workflow configurations)</a> (2026-12-10)</li><li id="t10-19"><a href="https://docs.cloud.google.com/bigquery/docs/graph-overview">Google Cloud: Introduction to BigQuery Graph</a> (2026-12-10)</li><li id="t10-20"><a href="https://cloud.google.com/blog/products/data-analytics/bigquery-graph-connecting-data-and-ai-at-scale">Google Cloud blog: BigQuery Graph: Connecting data and AI at scale (GA announcement, 2026)</a></li><li id="t10-21"><a href="https://docs.cloud.google.com/bigquery/docs/graph-create">Google Cloud: Create and query a graph (tutorial)</a></li><li id="t10-22"><a href="https://docs.cloud.google.com/bigquery/docs/interactive-sql-translator">Google Cloud: Translate queries with the interactive SQL translator</a></li><li id="t10-23"><a href="https://docs.cloud.google.com/bigquery/docs/search-index">Google Cloud: Manage search indexes</a> (2026-12-14)</li><li id="t10-24"><a href="https://docs.getdbt.com/docs/local/connect-data-platform/databricks-setup">dbt Developer Hub: Databricks setup</a></li><li id="t10-25"><a href="https://docs.getdbt.com/docs/local/connect-data-platform/bigquery-setup">dbt Developer Hub: BigQuery setup</a></li><li id="t10-26"><a href="https://cloud.google.com/dataform/pricing">Google Cloud: Dataform pricing</a></li><li id="t10-27"><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-qry-pipeline">Databricks: SQL pipeline syntax</a> (Sep 11, 2026)</li><li id="t10-28"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/feature-availability">Databricks: Metric view feature availability</a> (Dec 8, 2026)</li></ol><div class="callout preview"><b class="t">O'Reilly: not read</b><ul><li><i>The Data Warehouse Toolkit</i>, 3rd ed. (Kimball, Ross) — not read.</li><li><i>Building a Scalable Data Warehouse with Data Vault 2.0</i> (Linstedt, Olschimke) — not read.</li><li><i>Google BigQuery: The Definitive Guide</i> (Lakshmanan, Tigani) — not read.</li></ul><p>None of their content is used on this page.</p></div><h3>Blogs and talks</h3><ul><li>Google Cloud blog, <i>BigQuery Graph: Connecting data and AI at scale</i> (2026): GA announcement with a Thales customer quote (vendor claim).</li><li>Pipe syntax research paper referenced by the BigQuery docs: <i>SQL Has Problems. We Can Fix Them: Pipe Syntax In SQL</i> (Google, 2024) — not read in full.</li></ul><p><b>Confidence:</b> high for Databricks SQL features and GoogleSQL features (read on current docs pages); medium for BigQuery Graph status (GA from the 2026 blog; the docs overview page shows no launch label) and for dbt install details (dbt docs now describe adapters for dbt v2.0+, which we did not test).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Modeling theory (grain, star schema, SCD2, Data Vault) is platform-neutral; physical design is not.</li>
+<li>Keys are informational on both platforms; validate them with quality checks, especially on BigQuery where the optimizer trusts them.</li>
+<li>Databricks gives you identity, generated columns, CHECK constraints and VARIANT; BigQuery gives you deep nesting, table functions and native graph queries.</li>
+<li>Dataform is BigQuery-native and free; dbt is portable across both. Translate dialects with tooling, then prove equivalence with data diffs.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-scripting">Databricks SQL scripting</a> · <a href="https://docs.databricks.com/aws/en/tables/constraints">Constraints</a> · <a href="https://docs.databricks.com/aws/en/jobs/tasks/dbt">dbt task for jobs</a> · <a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Metric views</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/nested-repeated">Nested and repeated columns</a> · <a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/pipe-syntax">Pipe syntax</a> · <a href="https://docs.cloud.google.com/dataform/docs/overview">Dataform</a> · <a href="https://docs.cloud.google.com/bigquery/docs/graph-overview">BigQuery Graph</a> · <a href="https://docs.cloud.google.com/bigquery/docs/interactive-sql-translator">Interactive SQL translator</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
