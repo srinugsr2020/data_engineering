@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 5 — Developer workspace</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 5</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 5 of 27 — Developer workspace</h1>
+<p>Notebooks, SQL editors, Git, CLIs, SDKs and local IDE development: Databricks workspace, Git folders, CLI, SDK, Databricks Connect and the IDE extension vs BigQuery Studio, Colab Enterprise, Cloud Shell, Cloud Workstations, gcloud/bq, BigQuery DataFrames, the Spark Connect client and Data Agent Kit.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Developers spend most of their day here. A good workspace setup decides whether code is versioned, tested and deployable, or lives in someone's notebook.
+Both platforms offer two styles: <b>browser-first</b> (notebooks and SQL editors in the web UI) and <b>local-first</b> (your IDE, talking to remote compute).
+Production teams use both: explore in the browser, then develop, test and deploy from Git.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: everything lives in the <b>workspace</b> (a file tree of notebooks, files, queries, dashboards). <b>Git folders</b> sync parts of it with Git.
+From your laptop, the <b>CLI</b>, <b>SDK</b>, <b>Databricks Connect</b> and the <b>IDE extension</b> talk to the same workspace.</li>
+<li><b>Google Cloud</b>: <b>BigQuery Studio</b> is the browser workspace (SQL editor, Colab Enterprise notebooks, data canvas, pipelines), saved as <i>code assets</i> in a project and region.
+From your laptop, <b>gcloud/bq</b>, client libraries, <b>BigQuery DataFrames</b>, the <b>Spark Connect client</b> and <b>Data Agent Kit</b> do the same. <b>Cloud Shell</b> and <b>Cloud Workstations</b> give you a managed dev machine.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: the browser workspace</h3>
+<ul>
+<li><b>Workspace browser:</b> folders of notebooks, files (<code>.py</code>, <code>.sql</code>, <code>.yml</code>), queries, dashboards, and Git folders. Each user has a home folder; permissions are per object.</li>
+<li><b>Notebooks:</b> Python, SQL, Scala and R cells, mixed with <code>%sql</code>/<code>%python</code> magics. Attach to serverless or a cluster. Notebooks are stored as source files
+(<code>.py</code> with cell markers) or <code>.ipynb</code>. Widgets add parameters; <code>dbutils</code> gives file, secret and notebook utilities.</li>
+<li><b>SQL editor:</b> runs on a SQL warehouse, with schema browser, query history, query profile and saved queries.</li>
+<li><b>Lakeflow Pipelines Editor</b> (formerly multi-file editor) for pipeline source files (Topic 8).</li>
+</ul>
+<h3>Intermediate: Git folders, CLI, SDK <a class="cite" href="sources.html#t05-2">[2]</a></h3>
+<ul>
+<li><b>Git folders</b> (formerly Repos) <span class="badge b-lvl">no release label</span>: clone a GitHub, GitLab, Azure DevOps or Bitbucket repo into the workspace; branch, commit, pull and push from the UI.
+Private on-premises Git works through a Git proxy; <b>Serverless Private Git</b> (GA December 2026) lets serverless compute reach private Git servers.</li>
+<li><b>Databricks CLI</b> (<code>databricks</code>, Go binary): workspace, jobs, clusters, warehouses, Unity Catalog, bundles, <code>api</code> for any REST call. Authentication through
+OAuth (<code>databricks auth login</code>, user-to-machine) or service principal OAuth (machine-to-machine); profiles live in <code>~/.databrickscfg</code>.</li>
+<li><b>Databricks SDKs</b> (Python, Java, Go): typed clients for the REST API with the same unified authentication as the CLI.</li>
+<li><b>Declarative Automation Bundles</b> (formerly Databricks Asset Bundles): YAML project files that define jobs, pipelines and other resources as code, deployed with
+<code>databricks bundle deploy</code> (Topic 23).</li>
+</ul>
+<h3>Advanced: local IDE development <a class="cite" href="sources.html#t05-1">[1]</a><a class="cite" href="sources.html#t05-3">[3]</a></h3>
+<ul>
+<li><b>Databricks Connect</b> <a class="cite" href="sources.html#t05-1">[1]</a>: a client library built on open-source Spark Connect, for <b>Python, Scala and R</b>. Your program runs locally; DataFrame operations are sent as
+unresolved logical plans over gRPC (with Apache Arrow) and run on Databricks compute (serverless or classic). UDFs are serialized and run remotely. Results come back on
+<code>collect()</code>, <code>show()</code>, <code>toPandas()</code>. Local dependencies install locally; UDF dependencies must exist on the remote compute.</li>
+<li><b>Databricks IDE extension</b> <a class="cite" href="sources.html#t05-3">[3]</a> (formerly the Databricks extension for VS Code) for VS Code and Cursor: sets up Databricks Connect with <code>uv</code>, debugs Python
+files and notebook cells, runs files as jobs, syncs folders, manages bundles, runs <code>pytest</code>, and lets you chat with models served through Unity Gateway.</li>
+<li><b>Testing pattern:</b> keep transformations as plain Python functions taking and returning DataFrames; unit-test them with <code>pytest</code> through Databricks Connect
+(or local PySpark for pure logic); deploy with bundles.</li>
+</ul>
+<div class="callout tip"><b class="t">Notebooks vs files</b><p>Notebooks are great for exploration and for job entry points. Put reusable logic in <code>.py</code> modules in a Git folder, import them, and test them. Serverless notebooks need absolute paths or workspace-file imports (Topic 4).</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: BigQuery Studio <a class="cite" href="sources.html#t05-4">[4]</a><a class="cite" href="sources.html#t05-5">[5]</a></h3>
+<ul>
+<li><b>BigQuery Studio</b> is the BigQuery page in the console: Explorer (now the <i>Data</i> tab), SQL editor tabs, query history, and saved <b>code assets</b>
+(queries, notebooks, data canvases, data preparations, pipelines). Code assets are stored per project and region and shared through IAM.</li>
+<li><b>SQL editor</b> in GoogleSQL, with a dry-run validator that shows bytes to be processed before you run, execution graph, and pipe syntax support.</li>
+<li><b>Notebooks</b> <a class="cite" href="sources.html#t05-5">[5]</a>: <b>Colab Enterprise</b> notebooks inside BigQuery Studio. They mix SQL cells and Python, use BigQuery DataFrames without setup, and run on
+<b>Colab Enterprise runtimes</b> (Compute Engine VMs assigned to one user, configured by runtime templates). There's a notebook gallery of templates.</li>
+<li><b>Data canvas</b> (natural-language, graph-style exploration) and <b>data insights</b> (generated questions and SQL) help explore unfamiliar data.</li>
+<li><b>Cloud Shell</b>: a free, browser-based Linux shell with <code>gcloud</code>, <code>bq</code>, Python and 5 GB of persistent home directory, already authenticated as you.</li>
+</ul>
+<h3>Intermediate: Git, CLIs, client libraries</h3>
+<ul>
+<li><b>Source control in BigQuery Studio</b> (formerly <i>Repository</i>): connect code assets to Git repositories (GitHub, GitLab, Bitbucket) for versioning. Dataform has its own Git-backed
+repositories (Topic 10). <span class="badge b-unk">unknown — not verified</span></li>
+<li><b>gcloud</b> (all services; <code>gcloud dataproc</code>, <code>gcloud dataflow</code>, <code>gcloud storage</code>) and <b>bq</b> (BigQuery: datasets, tables, queries, loads, reservations).
+Authenticate with <code>gcloud auth login</code> for the CLI and <code>gcloud auth application-default login</code> for client libraries (Application Default Credentials, ADC).</li>
+<li><b>Client libraries</b> (Python <code>google-cloud-bigquery</code>, Java, Go, Node…) and the <b>BigQuery Storage API</b> clients for fast reads into pandas or Arrow.</li>
+<li><b>Cloud Workstations</b>: managed, policy-controlled dev VMs (VS Code-based Code OSS, JetBrains IDEs) inside your VPC. Admins define workstation configurations (image, machine type, idle timeout). The Data Agent Kit extension is installed by default <a class="cite" href="sources.html#t05-6">[6]</a>.</li>
+</ul>
+<h3>Advanced: local development against Google Cloud compute <a class="cite" href="sources.html#t05-7">[7]</a><a class="cite" href="sources.html#t05-8">[8]</a><a class="cite" href="sources.html#t05-6">[6]</a></h3>
+<ul>
+<li><b>BigQuery DataFrames</b> (<code>bigframes</code>) <a class="cite" href="sources.html#t05-8">[8]</a>: open-source pandas- and scikit-learn-style APIs that translate to SQL and run inside BigQuery. Nothing large is pulled to your laptop until you call <code>to_pandas()</code>. Best for Python users when the data is in BigQuery.</li>
+<li><b>Managed Service for Apache Spark Connect client</b> (<code>google-cloud-spark-connect</code>) <a class="cite" href="sources.html#t05-7">[7]</a>: the closest match to Databricks Connect. <code>ManagedSparkSession.builder.getOrCreate()</code> creates or reuses a serverless interactive session; the <code>[client]</code> extra needs no local Spark or Java; notebook extras add progress bars, <code>%%sparksql</code> and <code>%dpip</code>. <b>Python only.</b></li>
+<li><b>Data Agent Kit</b> <a class="cite" href="sources.html#t05-6">[6]</a>: a VS Code extension (also in Cloud Workstations and Cloud Code) plus a plugin for coding agents (Antigravity CLI, Claude Code, Codex CLI, Gemini CLI).
+It shows your BigQuery, Dataflow, Managed Spark, Managed Airflow, Knowledge Catalog, database and Cloud Storage assets, runs SQL and Python, and builds and deploys pipelines.
+Limits: AlloyDB needs IAM database authentication; automated deployment of orchestration pipelines works only with GitHub Actions. Agent features are covered in Topic 6.</li>
+<li><b>Emulators and local testing:</b> Beam pipelines run locally with the DirectRunner; the Pub/Sub, Bigtable, Spanner and Firestore emulators run in Docker. BigQuery itself has no official local emulator, so tests usually use a sandbox dataset.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> sits in notebooks, the SQL editor and file editors: completes code, explains errors and can edit multiple cells (agent mode). Detail in Topic 6.</li>
+<li><b>IDE extension chat</b> uses models served through Unity Gateway, so prompts stay inside your governed endpoints <a class="cite" href="sources.html#t05-3">[3]</a>.</li>
+<li><b>Managed MCP servers</b> let external coding agents (Cursor, Claude Code) query Unity Catalog data and tools with your permissions (Topic 6).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b>: SQL and Python generation, completion, explanation in the SQL editor and notebooks.</li>
+<li><b>Data Science Agent</b> in Colab Enterprise notebooks plans and runs multi-step analysis <a class="cite" href="sources.html#t05-5">[5]</a>.</li>
+<li><b>Data Agent Kit plugin</b> gives coding agents skills and tools for Google Cloud data services <a class="cite" href="sources.html#t05-6">[6]</a>.</li></ul></div></div>
+<div class="callout pain"><b class="t">Shared risk</b><p>Agents in the IDE run with the developer&#39;s credentials. A broad personal token (or ADC with owner rights) lets an agent do anything you can. Use least-privilege identities for development projects and workspaces, short-lived OAuth tokens, and no production write access from laptops.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: browser workspace and local IDE, both on the same compute and Git</div><pre class="mermaid">flowchart LR
+  subgraph LOCAL[&quot;Your laptop&quot;]
+    IDE[&quot;VS Code / Cursor&lt;br/&gt;Databricks IDE extension&quot;]
+    DBC[&quot;Databricks Connect&lt;br/&gt;(Python, Scala, R)&quot;]
+    CLI[&quot;Databricks CLI + SDK&lt;br/&gt;bundles&quot;]
+  end
+  subgraph WS[&quot;Databricks workspace&quot;]
+    NB[&quot;Notebooks, SQL editor&quot;]
+    GF[&quot;Git folders&quot;]
+  end
+  GIT[(&quot;GitHub / GitLab / Azure DevOps&quot;)]
+  COMP[&quot;Serverless or classic compute&lt;br/&gt;SQL warehouses&quot;]
+  IDE --&gt; DBC -- &quot;Spark Connect (gRPC + Arrow)&quot; --&gt; COMP
+  CLI -- &quot;REST API (OAuth)&quot; --&gt; WS
+  IDE &lt;--&gt; GIT
+  GF &lt;--&gt; GIT
+  NB --&gt; COMP</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph LOCAL[&quot;Your laptop&quot;]
+    IDE[&quot;VS Code / Cursor&lt;br/&gt;Databricks IDE extension&quot;]
+    DBC[&quot;Databricks Connect&lt;br/&gt;(Python, Scala, R)&quot;]
+    CLI[&quot;Databricks CLI + SDK&lt;br/&gt;bundles&quot;]
+  end
+  subgraph WS[&quot;Databricks workspace&quot;]
+    NB[&quot;Notebooks, SQL editor&quot;]
+    GF[&quot;Git folders&quot;]
+  end
+  GIT[(&quot;GitHub / GitLab / Azure DevOps&quot;)]
+  COMP[&quot;Serverless or classic compute&lt;br/&gt;SQL warehouses&quot;]
+  IDE --&gt; DBC -- &quot;Spark Connect (gRPC + Arrow)&quot; --&gt; COMP
+  CLI -- &quot;REST API (OAuth)&quot; --&gt; WS
+  IDE &lt;--&gt; GIT
+  GF &lt;--&gt; GIT
+  NB --&gt; COMP</pre></details></div><div class="diagram"><div class="cap">Google Cloud: BigQuery Studio in the browser, several local paths to separate engines</div><pre class="mermaid">flowchart LR
+  subgraph LOCAL[&quot;Laptop or Cloud Workstations&quot;]
+    VS[&quot;VS Code + Data Agent Kit&quot;]
+    BF[&quot;BigQuery DataFrames&quot;]
+    SC[&quot;Spark Connect client&lt;br/&gt;(Python)&quot;]
+    G[&quot;gcloud / bq / client libraries&lt;br/&gt;ADC&quot;]
+  end
+  subgraph STUDIO[&quot;BigQuery Studio (console)&quot;]
+    SQL[&quot;SQL editor&quot;]
+    COL[&quot;Colab Enterprise notebooks&quot;]
+    CAN[&quot;Data canvas&quot;]
+  end
+  CS[&quot;Cloud Shell&quot;] --&gt; G
+  BF -- &quot;SQL pushdown&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  SC -- &quot;Spark Connect&quot; --&gt; MS[&quot;Managed Spark interactive session&quot;]
+  G --&gt; BQ
+  SQL --&gt; BQ
+  COL --&gt; RT[&quot;Colab runtime VM&quot;] --&gt; BQ
+  VS --&gt; BQ &amp; MS
+  GIT[(&quot;Git&quot;)] &lt;--&gt; STUDIO
+  GIT &lt;--&gt; VS</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph LOCAL[&quot;Laptop or Cloud Workstations&quot;]
+    VS[&quot;VS Code + Data Agent Kit&quot;]
+    BF[&quot;BigQuery DataFrames&quot;]
+    SC[&quot;Spark Connect client&lt;br/&gt;(Python)&quot;]
+    G[&quot;gcloud / bq / client libraries&lt;br/&gt;ADC&quot;]
+  end
+  subgraph STUDIO[&quot;BigQuery Studio (console)&quot;]
+    SQL[&quot;SQL editor&quot;]
+    COL[&quot;Colab Enterprise notebooks&quot;]
+    CAN[&quot;Data canvas&quot;]
+  end
+  CS[&quot;Cloud Shell&quot;] --&gt; G
+  BF -- &quot;SQL pushdown&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  SC -- &quot;Spark Connect&quot; --&gt; MS[&quot;Managed Spark interactive session&quot;]
+  G --&gt; BQ
+  SQL --&gt; BQ
+  COL --&gt; RT[&quot;Colab runtime VM&quot;] --&gt; BQ
+  VS --&gt; BQ &amp; MS
+  GIT[(&quot;Git&quot;)] &lt;--&gt; STUDIO
+  GIT &lt;--&gt; VS</pre></details></div><div class="diagram"><div class="cap">Comparison: the same three stages on each platform</div><pre class="mermaid">flowchart TB
+  A[&quot;Explore&quot;] --&gt; A1[&quot;Databricks notebook / SQL editor&quot;]
+  A --&gt; A2[&quot;BigQuery Studio notebook / SQL editor&quot;]
+  B[&quot;Develop and debug locally&quot;] --&gt; B1[&quot;Databricks Connect + IDE extension&quot;]
+  B --&gt; B2[&quot;Spark Connect client, BigQuery DataFrames, Data Agent Kit&quot;]
+  C[&quot;Version and deploy&quot;] --&gt; C1[&quot;Git folders + bundles&quot;]
+  C --&gt; C2[&quot;Git + Dataform / Terraform / Cloud Build&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  A[&quot;Explore&quot;] --&gt; A1[&quot;Databricks notebook / SQL editor&quot;]
+  A --&gt; A2[&quot;BigQuery Studio notebook / SQL editor&quot;]
+  B[&quot;Develop and debug locally&quot;] --&gt; B1[&quot;Databricks Connect + IDE extension&quot;]
+  B --&gt; B2[&quot;Spark Connect client, BigQuery DataFrames, Data Agent Kit&quot;]
+  C[&quot;Version and deploy&quot;] --&gt; C1[&quot;Git folders + bundles&quot;]
+  C --&gt; C2[&quot;Git + Dataform / Terraform / Cloud Build&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: notebook sprawl to tested code <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a team has 600 notebooks in personal folders, copied and edited by hand. Production jobs point at someone's home folder.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Move code to a Git repo; use Git folders for exploration and bundles for deployment so jobs run from a deployed, versioned copy.</li>
+<li>Extract logic into modules with <code>pytest</code> tests run through Databricks Connect in CI.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Connect BigQuery Studio code assets to Git; move SQL transformations to Dataform (versioned, tested with assertions).</li>
+<li>Python logic in a package, tested with <code>bigframes</code> or the Spark Connect client against a sandbox dataset, deployed by CI.</li></ul></div></div>
+<h3>Scenario B: regulated bank, no data on laptops <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Browser workspace only, behind Private Link and IP access lists; disable result downloads; Databricks Connect only from a managed VDI.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Cloud Workstations inside a VPC Service Controls perimeter, with no public IP and idle timeouts; Colab Enterprise runtimes in the same perimeter.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Production jobs run from personal notebooks.</b></td><td>Job task paths under <code>/Users/…</code>; BigQuery scheduled queries owned by individuals.</td><td>Deploy from Git with bundles or Dataform; run as service principals / service accounts.</td></tr>
+<tr><td>2</td><td><b>Version skew</b> between local client and remote runtime (Databricks Connect must match the DBR or serverless version; Spark Connect client vs session runtime).</td><td>Errors about unsupported features or protocol mismatches.</td><td>Pin client versions per project; let the IDE extension or <code>uv</code> manage the environment.</td></tr>
+<tr><td>3</td><td><b>Long-lived personal access tokens and service account keys</b> on laptops.</td><td>Token and key age reports; keys in Git history.</td><td>OAuth (<code>databricks auth login</code>, <code>gcloud auth application-default login</code>), workload identity federation in CI; disable key creation by org policy.</td></tr>
+<tr><td>4</td><td><b>Pulling big data to the laptop</b> with <code>toPandas()</code> or <code>to_pandas()</code>.</td><td>Out-of-memory errors; slow notebooks; high egress.</td><td>Aggregate remotely first; sample; keep heavy work in Spark or BigQuery.</td></tr>
+<tr><td>5</td><td><b>Untested notebook code</b> breaking pipelines.</td><td>Incidents traced to unreviewed edits.</td><td>Branch protection and pull requests; unit tests in CI; notebooks only as thin entry points.</td></tr>
+<tr><td>6</td><td><b>Colab runtimes or all-purpose clusters left running.</b></td><td>Idle runtimes in billing.</td><td>Idle shutdown in runtime templates; auto-termination on clusters; prefer serverless notebooks.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Set up local development on both platforms and run the same DataFrame code remotely.</p>
+<h3>Databricks</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Install the CLI (Windows: winget install Databricks.DatabricksCLI) and log in with OAuth</span>
+<span class="k">databricks</span> <span class="k">auth</span> <span class="k">login</span> <span class="n">--host</span> https://&lt;your-workspace-url&gt; <span class="n">--profile</span> dev
+<span class="k">databricks</span> current-user me <span class="n">--profile</span> dev
+
+<span class="c"># 2. Python project with Databricks Connect (use a version matching serverless or your DBR)</span>
+uv venv &amp;&amp; uv pip install <span class="s">&quot;databricks-connect&gt;=17,&lt;18&quot;</span> pytest
+<span class="k">export</span> DATABRICKS_CONFIG_PROFILE=dev</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. transforms.py - reusable logic</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> DataFrame, functions <span class="k">as</span> F
+
+<span class="k">def</span> trips_by_hour(df: DataFrame) -&gt; DataFrame:
+    <span class="k">return</span> (df.groupBy(F.date_trunc(<span class="s">&quot;hour&quot;</span>, <span class="s">&quot;tpep_pickup_datetime&quot;</span>).alias(<span class="s">&quot;hr&quot;</span>))
+              .agg(F.count(<span class="s">&quot;*&quot;</span>).alias(<span class="s">&quot;trips&quot;</span>)))
+
+<span class="c"># 4. run_remote.py - runs locally, executes on serverless compute</span>
+<span class="k">from</span> databricks.connect <span class="k">import</span> DatabricksSession
+<span class="k">from</span> transforms <span class="k">import</span> trips_by_hour
+spark = DatabricksSession.builder.serverless().getOrCreate()
+trips_by_hour(spark.table(<span class="s">&quot;samples.nyctaxi.trips&quot;</span>)).orderBy(<span class="s">&quot;trips&quot;</span>, ascending=<span class="k">False</span>).show(5)
+
+<span class="c"># 5. test_transforms.py - unit test through Databricks Connect</span>
+<span class="k">def</span> test_trips_by_hour():
+    spark = DatabricksSession.builder.serverless().getOrCreate()
+    df = spark.createDataFrame([(<span class="s">&quot;2024-01-01 10:05:00&quot;</span>,), (<span class="s">&quot;2024-01-01 10:40:00&quot;</span>,)], [<span class="s">&quot;tpep_pickup_datetime&quot;</span>]) \
+              .selectExpr(<span class="s">&quot;cast(tpep_pickup_datetime as timestamp) tpep_pickup_datetime&quot;</span>)
+    assert trips_by_hour(df).collect()[0][<span class="s">&quot;trips&quot;</span>] == 2</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code>python run_remote.py     <span class="c"># set breakpoints in VS Code: Python runs locally, Spark runs remotely</span>
+pytest <span class="n">-q</span>                 <span class="c"># 1 passed</span>
+
+<span class="c"># 6. Git folder from the CLI</span>
+<span class="k">databricks</span> repos <span class="k">create</span> https://github.com/&lt;you&gt;/&lt;repo&gt;.git gitHub <span class="n">--path</span> /Workspace/Users/&lt;you&gt;/t05-repo
+<span class="k">databricks</span> workspace list /Workspace/Users/&lt;you&gt;/t05-repo</code></pre></div>
+<p><b>Expected:</b> five rows of busiest hours printed locally; <code>1 passed</code>; the Git folder lists your repo files.
+<b>Cleanup:</b> <code>databricks repos delete /Workspace/Users/&lt;you&gt;/t05-repo</code>; delete the virtual environment.</p>
+<h3>Google Cloud</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Authenticate the CLI and client libraries (no key files)</span>
+<span class="k">gcloud</span> <span class="k">auth</span> <span class="k">login</span>
+<span class="k">gcloud</span> <span class="k">auth</span> application-default <span class="k">login</span>
+<span class="k">gcloud</span> <span class="k">config</span> <span class="k">set</span> project &lt;PROJECT_ID&gt;
+<span class="k">export</span> GOOGLE_CLOUD_PROJECT=&lt;PROJECT_ID&gt; GOOGLE_CLOUD_REGION=us-central1
+
+<span class="c"># 2. Python environment</span>
+uv venv &amp;&amp; uv pip install bigframes <span class="s">&quot;google-cloud-spark-connect[client]&quot;</span> pytest</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. BigQuery DataFrames: pandas-style code compiled to SQL, runs in BigQuery</span>
+<span class="k">import</span> bigframes.pandas <span class="k">as</span> bpd
+bpd.options.bigquery.location = <span class="s">&quot;US&quot;</span>
+df = bpd.read_gbq(<span class="s">&quot;bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022&quot;</span>,
+                  columns=[<span class="s">&quot;pickup_datetime&quot;</span>])
+df[<span class="s">&quot;hr&quot;</span>] = df[<span class="s">&quot;pickup_datetime&quot;</span>].dt.floor(<span class="s">&quot;h&quot;</span>)
+<span class="k">print</span>(df.groupby(<span class="s">&quot;hr&quot;</span>).size().sort_values(ascending=<span class="k">False</span>).head(5).to_pandas())
+
+<span class="c"># 4. Spark Connect client: same PySpark code as Databricks, on a Managed Spark serverless session (billed, premium rate)</span>
+<span class="k">from</span> google.cloud.managed_spark_connect <span class="k">import</span> ManagedSparkSession
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+spark = ManagedSparkSession.builder.sessionId(<span class="s">&quot;t05-dev&quot;</span>).getOrCreate()
+taxi = spark.read.format(<span class="s">&quot;bigquery&quot;</span>).load(<span class="s">&quot;bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022&quot;</span>)
+(taxi.groupBy(F.date_trunc(<span class="s">&quot;hour&quot;</span>, <span class="s">&quot;pickup_datetime&quot;</span>).alias(<span class="s">&quot;hr&quot;</span>)).count()
+     .orderBy(F.desc(<span class="s">&quot;count&quot;</span>)).show(5))</code></pre></div>
+<p><b>Expected:</b> both print the five busiest hours. The bigframes call shows a link to the BigQuery job; the Spark session prints a progress bar and a console link.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup: stop the interactive session (it also expires by TTL)</span>
+<span class="k">gcloud</span> dataproc sessions list <span class="n">--location</span>=us-central1
+<span class="k">gcloud</span> dataproc sessions terminate t05-dev <span class="n">--location</span>=us-central1</code></pre></div>
+<p class="small">Optional: install the Data Agent Kit extension in VS Code and browse the same tables; or create a Cloud Workstations configuration (billed per running hour).</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Tool</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Browser workspace, CLI, SDK, IDE extension</td><td>No charge; you pay for the compute they use</td><td>BigQuery Studio, gcloud, bq, Data Agent Kit: no charge; you pay for queries and compute</td></tr>
+<tr><td>Notebook compute</td><td>Serverless notebook DBUs, or cluster DBUs + VMs</td><td>Colab Enterprise runtime VM hours (+ BigQuery queries it runs)</td></tr>
+<tr><td>Local IDE to remote Spark</td><td>Databricks Connect: compute DBUs while running</td><td>Spark Connect client: interactive session at premium DCU rate</td></tr>
+<tr><td>Managed dev machine</td><td>— (use VDI)</td><td>Cloud Shell free; Cloud Workstations per running hour plus a management fee</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Biggest dev-environment cost leak (estimate)</b><p>A forgotten interactive environment running for a weekend: for example 60 hours × an assumed 4 DCU × $0.089 ≈ <b>$21</b> for a Spark session, or 60 hours of a Medium all-purpose cluster at an assumed 10 DBU/hour × $0.55 ≈ <b>$330</b> plus VMs. Set TTLs and auto-termination.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Browser notebooks</td><td>Databricks notebooks</td><td>Colab Enterprise in BigQuery Studio</td><td><code>dbutils</code> and <code>%run</code> have no direct equivalent; convert to imports.</td></tr>
+<tr><td>SQL editor</td><td>SQL editor on a warehouse</td><td>BigQuery SQL editor</td><td>Dialect translation needed.</td></tr>
+<tr><td>Git in the UI</td><td>Git folders</td><td>BigQuery Studio source control; Dataform repositories</td><td>Notebook formats differ (<code>.py</code> source vs <code>.ipynb</code>).</td></tr>
+<tr><td>CLI</td><td><code>databricks</code></td><td><code>gcloud</code>, <code>bq</code></td><td>Different auth: profiles vs ADC.</td></tr>
+<tr><td>Local Spark against remote compute</td><td>Databricks Connect (Python, Scala, R)</td><td>Spark Connect client (Python)</td><td>No Scala or R client on Google Cloud.</td></tr>
+<tr><td>Pandas on big data</td><td>pandas API on Spark</td><td>BigQuery DataFrames</td><td>Different coverage of the pandas API.</td></tr>
+<tr><td>IDE extension</td><td>Databricks IDE extension</td><td>Data Agent Kit</td><td>Data Agent Kit spans many services; Databricks extension is deeper on bundles and debugging.</td></tr>
+<tr><td>Secrets in code</td><td>Secret scopes (<code>dbutils.secrets</code>)</td><td>Secret Manager</td><td>Rewrite secret lookups.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is a Git folder, and what replaced Repos?</summary><p>Git folders (the new name for Repos) clone a remote Git repository into the workspace with UI and API for branch, commit, pull and push.</p></details><details class="qa"><summary>2. (Basic) How do gcloud CLI credentials differ from Application Default Credentials?</summary><p><code>gcloud auth login</code> authenticates the CLI itself; <code>gcloud auth application-default login</code> creates ADC used by client libraries and tools like bigframes. In production, ADC comes from the attached service account or workload identity federation instead.</p></details><details class="qa"><summary>3. (Intermediate) In Databricks Connect, where do Python code, DataFrame operations and UDFs run?</summary><p>Plain Python runs locally (debuggable); DataFrame operations run remotely as Spark plans; UDFs are serialized and run remotely, so their dependencies must exist on the remote compute.</p></details><details class="qa"><summary>4. (Intermediate) When would you use BigQuery DataFrames instead of Spark?</summary><p>When data is in BigQuery and the work is pandas- or scikit-learn-style: it compiles to SQL and uses BigQuery compute, no cluster, no Spark code. Use Spark when you need Spark libraries, existing Spark code, or non-BigQuery sources.</p></details><details class="qa"><summary>5. (Senior) Design a developer workflow from exploration to production on each platform.</summary><p>Databricks: explore in notebooks, move logic to modules in a Git repo, develop locally with the IDE extension and Databricks Connect, unit test in CI, deploy with bundles to dev/staging/prod workspaces as service principals. Google Cloud: explore in BigQuery Studio, SQL into Dataform, Python into packages tested with bigframes or the Spark Connect client against sandbox datasets, deploy with Cloud Build or GitHub Actions using workload identity federation, with Terraform for infrastructure.</p></details><details class="qa"><summary>6. (Senior) How do you stop developers' local tools from becoming a data-exfiltration path?</summary><p>Short-lived OAuth only, no PATs/keys; least-privilege dev workspaces and projects with masked or synthetic data; Private Link / VPC Service Controls with access only from managed devices or Cloud Workstations; disable downloads where required; audit logs on token and API use.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which languages does Databricks Connect support?</li>
+<li>Which open-source protocol do Databricks Connect and the Google Spark Connect client share?</li>
+<li>Where do Colab Enterprise notebooks run their code?</li>
+<li>Name two coding agents the Data Agent Kit plugin supports.</li>
+<li>True or false: BigQuery DataFrames downloads the table to your laptop before processing.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Python, Scala and R.</li><li>Apache Spark Connect (gRPC, unresolved logical plans, Arrow).</li><li>On Colab Enterprise runtimes: Compute Engine VMs assigned to one user.</li><li>Any two of: Antigravity CLI, Claude Code, Codex CLI, Gemini CLI.</li><li>False. It compiles to SQL and runs in BigQuery until you call <code>to_pandas()</code>.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Genie Code, Data Engineering Agent, Data Science Agent, MCP servers</td><td>Both</td><td>Topic 6</td></tr>
+<tr><td>Lakeflow Pipelines Editor, Dataform workspaces</td><td>Both</td><td>Topics 8 and 10</td></tr>
+<tr><td>Declarative Automation Bundles, Terraform, Cloud Build, CI/CD</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Secret scopes, Secret Manager, OAuth and workload identity federation</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>AI/BI dashboards vs data canvas visualizations</td><td>Both</td><td>Topic 17</td></tr>
+<tr><td>Databricks Apps vs Cloud Run for data apps</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>BigQuery Graph (GQL), search indexes</td><td>Google Cloud</td><td><b>Not covered in depth.</b> Proposed: Topic 19 (search) and Topic 10 (graph modeling).</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t05-1"><a href="https://docs.databricks.com/aws/en/dev-tools/databricks-connect/">Databricks: Databricks Connect</a> (Sep 11, 2026)</li>
+<li id="t05-2"><a href="https://docs.databricks.com/aws/en/repos/">Databricks: Git folders</a> (Nov 30, 2026)</li>
+<li id="t05-3"><a href="https://docs.databricks.com/aws/en/dev-tools/vscode-ext/">Databricks: Databricks IDE extension</a> (Dec 2, 2026)</li>
+<li id="t05-4"><a href="https://docs.cloud.google.com/bigquery/docs/query-overview">Google Cloud: Overview of BigQuery analytics</a></li>
+<li id="t05-5"><a href="https://docs.cloud.google.com/bigquery/docs/programmatic-analysis">Google Cloud: Notebooks and programmatic analysis tools</a> (Nov 10, 2026)</li>
+<li id="t05-6"><a href="https://docs.cloud.google.com/data-agent-kit/overview">Google Cloud: Data Agent Kit overview</a></li>
+<li id="t05-7"><a href="https://docs.cloud.google.com/managed-spark/docs/guides/spark-connect-client">Google Cloud: Use the serverless Spark Connect client</a> (Nov 10, 2026)</li>
+<li id="t05-8">BigQuery DataFrames: described on the <a href="https://docs.cloud.google.com/bigquery/docs/programmatic-analysis">programmatic analysis page</a></li>
+</ol>
+<p>Git folder renames, BigQuery Studio tab renames (Explorer → Data, Repository → Source control) and Serverless Private Git GA come from the Topic 2 verification.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. This topic relies on current docs because developer tools change fastest.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none. Scenarios are <i>made up for illustration</i>. <b>Confidence: high</b>; medium for the BigQuery Studio source control details.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Explore in the browser, develop and test locally, deploy from Git. Both platforms support this; neither forces it.</li>
+<li>Databricks Connect (Python, Scala, R) and Google's Spark Connect client (Python) both use Spark Connect: local code, remote Spark.</li>
+<li>On Google Cloud, BigQuery DataFrames is often a better fit than Spark for Python users when data is in BigQuery.</li>
+<li>Use OAuth and federation, not long-lived tokens or keys, on developer machines.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/dev-tools/cli/">Databricks CLI</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/sdks">Databricks SDKs</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/auth/">Databricks authentication</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/bigquery-dataframes-introduction">BigQuery DataFrames</a> · <a href="https://docs.cloud.google.com/workstations/docs/overview">Cloud Workstations</a> · <a href="https://docs.cloud.google.com/sdk/docs">Google Cloud CLI</a> · <a href="https://docs.cloud.google.com/data-agent-kit/overview">Data Agent Kit</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
