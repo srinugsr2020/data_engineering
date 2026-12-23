@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 3 — Storage foundations</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 3</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 3 of 27 — Storage foundations</h1>
+<p>Delta Lake, Apache Iceberg and Unity Catalog managed tables vs BigQuery managed storage, Apache Iceberg managed tables and the Lakehouse runtime catalog.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for features and limits (official docs), <b>medium</b> for cost estimates · O'Reilly: <b>not read</b> this turn.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Storage decides almost everything downstream: who can read the data (which engines), how updates and deletes work, how far back you can recover,
+what you pay every month, and how hard it is to leave a platform. Both vendors now converge on the same idea: <b>one copy of data in an open table format,
+governed by a catalog, readable by many engines</b>. They start from opposite ends.</p>
+<div class="callout info"><b class="t">Mental model</b><p>A <b>table format</b> (Delta Lake, Apache Iceberg) is a set of Parquet files plus a <b>metadata log</b> that says which files make up the table at each version.
+The log gives you ACID transactions, time travel and schema evolution on top of object storage. A <b>catalog</b> stores the pointer to the current metadata
+and enforces permissions.</p>
+<ul><li><b>Databricks</b> starts open: your data sits in <i>your</i> cloud storage as Delta (or Iceberg) files, and Unity Catalog governs it.
+Databricks then adds managed features on top.</li>
+<li><b>Google Cloud</b> starts managed: BigQuery storage is a fully managed columnar store (Capacitor format) you never see as files.
+Google then adds open Iceberg tables in <i>your</i> Cloud Storage buckets, managed by BigQuery or by the Lakehouse runtime catalog.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: Delta Lake tables <a class="cite" href="sources.html#t03-1">[1]</a></h3>
+<ul>
+<li><b>Delta Lake</b> is the default format: unless you say otherwise, every Databricks table is a Delta table. It's open source, and the
+transaction-log protocol is public, so other engines can read it.</li>
+<li><b>Anatomy:</b> Parquet data files plus a <code>_delta_log/</code> folder. Each commit writes a numbered JSON file (<code>000…012.json</code>) listing files added and removed.
+Periodic Parquet <b>checkpoints</b> summarise the log so readers don't replay thousands of JSON files.</li>
+<li><b>ACID with optimistic concurrency:</b> writers read the latest version, write new files, then try to commit the next version number. If another writer
+committed first and the changes conflict, the commit fails (for example <code>ConcurrentAppendException</code>) and must be retried.</li>
+<li><b>Time travel:</b> <code>SELECT … VERSION AS OF 12</code> or <code>TIMESTAMP AS OF</code>, plus <code>RESTORE TABLE … TO VERSION AS OF</code>. History lasts until
+<code>VACUUM</code> removes old files. The default retention threshold is 7 days.</li>
+<li><b>Schema enforcement and evolution:</b> writes with the wrong schema fail unless you opt in to evolution (<code>mergeSchema</code>, or <code>ALTER TABLE</code>).</li>
+</ul>
+<h3>Basic: where the files live (table types) <a class="cite" href="sources.html#t03-4">[4]</a></h3>
+<table class="vs"><thead><tr><th>Type</th><th class="db">What it is</th><th>When to use</th></tr></thead><tbody>
+<tr><td><b>Managed table</b> (default, recommended)</td><td>Unity Catalog owns the files, in the managed storage location of the schema, catalog or metastore. <code>DROP</code> deletes data (recoverable with <code>UNDROP</code> for a period).</td><td>Almost always. Gets predictive optimization and other managed-only features.</td></tr>
+<tr><td><b>External table</b></td><td>You own the path (an <i>external location</i>). Unity Catalog governs access, but <code>DROP</code> leaves files.</td><td>Files written by other tools, or strict control over paths.</td></tr>
+<tr><td><b>Foreign table</b></td><td>A table registered in another catalog (AWS Glue, Hive metastore, Snowflake Horizon) and read through Lakehouse Federation.</td><td>Read-only access during migration or coexistence.</td></tr>
+<tr><td><b>Volume</b></td><td>Governed folder for non-tabular files (CSV drops, images, PDFs, wheels).</td><td>Files that aren't tables yet (Topic 19).</td></tr>
+</tbody></table>
+<p>Serverless workspaces can use <b>default storage</b> <span class="badge b-lvl">no release label</span>: Databricks-provided storage, so you don't have to bring a bucket.</p>
+
+<h3>Intermediate: table features and managed-only features <a class="cite" href="sources.html#t03-4">[4]</a></h3>
+<ul>
+<li><b>Table features and protocol versions:</b> each advanced capability (deletion vectors, column mapping, row tracking, Iceberg compatibility) is a named
+<i>table feature</i>. Turning one on upgrades the table protocol, and <b>older readers or writers that don't support it can no longer use the table</b>.</li>
+<li><b>Deletion vectors:</b> <code>DELETE</code>/<code>UPDATE</code>/<code>MERGE</code> mark rows as deleted in a small side file instead of rewriting whole Parquet files.
+Files are physically rewritten later (by <code>OPTIMIZE</code> or <code>REORG</code>).</li>
+<li><b>Column mapping:</b> lets you rename or drop columns without rewriting data. Required for Iceberg reads.</li>
+<li><b>Change data feed:</b> row-level change records (insert, update pre/post image, delete) for incremental downstream processing (Topics 8–9).</li>
+<li><b>Clones:</b> <code>SHALLOW CLONE</code> copies only metadata (cheap test copies); <code>DEEP CLONE</code> copies data too (backups, migrations).</li>
+<li><b>Managed-table-only features</b> <a class="cite" href="sources.html#t03-4">[4]</a>:
+  <ul><li><b>Predictive optimization</b>: enabled by default; runs <code>OPTIMIZE</code>, <code>VACUUM</code> and statistics collection for you.</li>
+  <li><b>Automatic liquid clustering</b>: picks and updates clustering keys from query patterns (Topic 13).</li>
+  <li><b>Catalog commits</b>: commits go through Unity Catalog instead of only the file log, enabling multi-table transactions, faster planning and safe writes from external engines. Off by default. <span class="badge b-unk">unknown — not verified</span></li>
+  <li><b>Multi-statement transactions</b>: several SQL statements across tables commit atomically. Off by default. <span class="badge b-unk">unknown — not verified</span></li></ul></li>
+</ul>
+
+<h3>Advanced: Apache Iceberg on Databricks <a class="cite" href="sources.html#t03-2">[2]</a><a class="cite" href="sources.html#t03-3">[3]</a><a class="cite" href="sources.html#t03-5">[5]</a></h3>
+<p>Databricks supports Iceberg spec versions 1, 2 and 3 with Parquet files, in three ways:</p>
+<table class="vs"><thead><tr><th>Option</th><th class="db">How it works</th><th>Who can write</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>Iceberg reads</b> (formerly UniForm)</td><td>A <b>Delta</b> table also generates Iceberg metadata asynchronously. One copy of Parquet files, two metadata layers.</td><td>Databricks (Delta writers). Iceberg clients read.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><b>Managed Iceberg table</b></td><td>A native Iceberg table managed by Unity Catalog. Gets liquid clustering, predictive optimization, transactions. Needs DBR 16.4 LTS+ and serverless enabled.</td><td>Databricks <i>and</i> external engines through the Unity Catalog Iceberg REST catalog.</td><td><span class="badge b-ok">GA</span> (announced May 2026)</td></tr>
+<tr><td><b>Foreign Iceberg table</b></td><td>Iceberg table owned by Glue, Hive metastore or Snowflake Horizon, read through Lakehouse Federation.</td><td>The other catalog. Read-only in Databricks.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+</tbody></table>
+<ul>
+<li><b>Iceberg reads details</b> <a class="cite" href="sources.html#t03-3">[3]</a>: requires Unity Catalog registration, column mapping, reader v2 / writer v7. With <code>IcebergCompatV2</code> you
+<b>can't use deletion vectors</b>; use <code>REORG</code> to purge them first. With Iceberg v3 (<code>IcebergCompatV3</code>) deletion vectors work. Files switch to Zstandard
+compression, and metadata generation adds load on the writer's driver.</li>
+<li><b>Iceberg v3</b> <a class="cite" href="sources.html#t03-5">[5]</a> (DBR 18 LTS+): deletion vectors, <code>VARIANT</code>, row lineage, <code>GEOMETRY</code>/<code>GEOGRAPHY</code>, write defaults. External engines can create v3 tables
+but can't upgrade an existing table to v3. Downgrade by <code>RESTORE</code> to a pre-upgrade version.</li>
+<li><b>External engines</b> (Spark, Flink, Trino, Kafka) use the <b>Unity Catalog Iceberg REST catalog</b>, which hands out short-lived storage credentials (credential vending),
+so you don't give engines bucket keys. Databricks recommends Iceberg client 1.9.2+. Details in Topic 16.</li>
+</ul>
+<div class="callout tip"><b class="t">Delta or Iceberg on Databricks?</b><p>If Databricks is the main writer, a <b>managed Delta table with Iceberg reads</b> is the default choice: you get every Databricks feature and Iceberg readers still work. Choose a <b>managed Iceberg table</b> when other engines must also <i>write</i> through a standard Iceberg REST catalog.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: BigQuery managed storage <a class="cite" href="sources.html#t03-6">[6]</a></h3>
+<ul>
+<li><b>Fully managed columnar storage</b>, separate from compute. You never see files: you load data, and BigQuery stores it in its <b>Capacitor</b> columnar format,
+replicated across zones (designed for 11 nines of durability) and encrypted by default (Google-managed or your own key).</li>
+<li><b>Hierarchy:</b> project → <b>dataset</b> → table. The dataset fixes the <b>location</b> (region or multi-region) and the default retention and billing settings.
+A dataset's location can't be changed later; you copy data to a new dataset instead.</li>
+<li><b>Table kinds:</b> standard tables; <b>table clones</b> (writable, store only the differences); <b>table snapshots</b> (read-only point-in-time copies, store only the differences);
+materialized views; and <b>external tables</b> (metadata only, data in Cloud Storage or elsewhere).</li>
+<li><b>Time travel and fail-safe</b> <a class="cite" href="sources.html#t03-7">[7]</a>: query or restore data from any point in the time travel window, <b>2 to 7 days</b> (default 7), set per dataset or project.
+After that, a further <b>fail-safe</b> period keeps data for emergency recovery, which you can't query yourself.</li>
+</ul>
+<div class="callout pain"><b class="t">Time travel granularity costs more than you expect</b><p>BigQuery versions whole <b>storage blocks</b>, not cells. Changing one value can send a whole block of that column to time travel storage. <a class="cite" href="sources.html#t03-7">[7]</a> With heavy <code>UPDATE</code>/<code>MERGE</code> on the physical billing model, time travel bytes can be a large share of the bill. Check <code>INFORMATION_SCHEMA.TABLE_STORAGE</code>.</p></div>
+
+<h3>Intermediate: billing models, read and write APIs <a class="cite" href="sources.html#t03-6">[6]</a><a class="cite" href="sources.html#t03-10">[10]</a></h3>
+<ul>
+<li><b>Logical vs physical storage billing</b> (chosen per dataset): logical bills uncompressed bytes; physical bills compressed bytes, <b>including time travel and fail-safe bytes</b>,
+at a higher per-GiB rate. Physical wins when data compresses well (roughly more than 1.7×) and you don't churn it.</li>
+<li><b>Active vs long-term:</b> a table or partition not modified for 90 days moves to the long-term rate automatically. Performance is the same.</li>
+<li><b>Storage Write API</b> (high-throughput, exactly-once streaming and batch writes) and <b>Storage Read API</b> (parallel reads by Spark, Dataflow and pandas without running a query).
+This is how Managed Service for Apache Spark (formerly Dataproc) reads BigQuery tables.</li>
+<li><b>Partitioning and clustering</b> are set per table. They're covered in depth in Topic 13.</li>
+</ul>
+
+<h3>Advanced: open tables with Apache Iceberg and Lakehouse (formerly BigLake) <a class="cite" href="sources.html#t03-8">[8]</a><a class="cite" href="sources.html#t03-9">[9]</a></h3>
+<table class="vs"><thead><tr><th>Option</th><th class="gc">How it works</th><th>Who can write</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>Apache Iceberg managed tables</b> (formerly BigQuery tables for Apache Iceberg)</td><td>BigQuery manages the table like a native one (DML, streaming, automatic compaction), but data is Parquet in <b>your</b> Cloud Storage bucket. Iceberg metadata is exported for other engines.</td><td>BigQuery. Other engines read.</td><td><span class="badge b-ok">GA</span></td></tr>
+<tr><td><b>Lakehouse runtime catalog Iceberg tables</b></td><td>Native Iceberg tables in a catalog served through the <b>Iceberg REST catalog endpoint</b>, with credential vending. Spark and Trino read and write; BigQuery queries them with four-part names.</td><td>Spark, Trino, Flink. BigQuery DML/DDL on them is <span class="badge b-beta">Preview</span>.</td><td>Catalog and REST endpoint <span class="badge b-ok">GA</span></td></tr>
+<tr><td><b>External / read-only Iceberg tables</b></td><td>BigQuery reads Iceberg (or Delta, Hudi) tables managed elsewhere, through a connection that delegates access.</td><td>The other system.</td><td><span class="badge b-unk">unknown — not verified</span></td></tr>
+<tr><td><b>Cross-cloud catalog federation</b></td><td>The Lakehouse runtime catalog federates to AWS Glue, Unity Catalog, Snowflake and others, so BigQuery sees their tables without copies.</td><td>The source catalog.</td><td><span class="badge b-ok">GA</span></td></tr>
+</tbody></table>
+<p><b>Limits of Iceberg managed tables</b> <a class="cite" href="sources.html#t03-8">[8]</a>:</p>
+<ul><li>Only <b>one mutating DML statement</b> (<code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code>) runs at a time per table; others queue.</li>
+<li>No <code>TRUNCATE</code> (use <code>DELETE … WHERE true</code> or <code>CREATE OR REPLACE</code>).</li>
+<li>Exported Iceberg metadata can <b>miss rows streamed through the Storage Write API in the last 90 minutes</b>, so external readers lag.</li>
+<li><code>APPENDS</code> works but the <code>CHANGES</code> table function doesn't.</li></ul>
+<div class="callout preview"><b class="t">Old names everywhere</b><p>Doc URLs, IAM roles and APIs still say <code>biglake</code> (for example <code>biglake-iceberg-tables-in-bigquery</code>, <code>roles/biglake.*</code>). Dataproc Metastore (Hive metastore) is <span class="badge" style="background:#b3261e">Deprecated</span>. New designs should use the Lakehouse runtime catalog.</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Predictive optimization</b> is the main "AI" in storage: it decides when to compact, cluster, vacuum and collect statistics on managed tables.</li>
+<li><b>Automatic liquid clustering</b> picks clustering keys from query history.</li>
+<li><b>Genie Code</b> can write the DDL, explain <code>DESCRIBE HISTORY</code> output, or draft a <code>RESTORE</code>. It runs with your Unity Catalog permissions, so it can't touch tables you can't.</li>
+<li><b>Where it fails:</b> it can suggest table properties that upgrade the protocol (for example deletion vectors) without warning that external readers will break. Review every <code>ALTER TABLE … SET TBLPROPERTIES</code>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Automatic storage management</b>: BigQuery reclusters and compacts its own storage, including Iceberg managed tables.</li>
+<li><b>Recommender</b> suggests partitioning and clustering for tables, with estimated savings (Topic 13).</li>
+<li><b>Gemini in BigQuery</b> generates DDL and explains schemas and queries. It runs with your IAM permissions.</li>
+<li><b>Where it fails:</b> generated DDL may pick the wrong billing model or location. Those are dataset settings, and a wrong location can't be changed later.</li></ul></div></div>
+<p class="small">Which agent features can create Iceberg tables end to end, such as the Data Engineering Agent, is <span class="badge b-unk">unknown — not verified</span>. Topic 6 tests this.</p>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: a managed Delta table with Iceberg reads: one copy of Parquet, two metadata layers</div><pre class="mermaid">flowchart TB
+  subgraph UC[&quot;Unity Catalog (metastore)&quot;]
+    T[&quot;main.sales.orders&lt;br/&gt;managed table&quot;]
+  end
+  subgraph CS[&quot;Your cloud storage: managed location&quot;]
+    direction TB
+    L[&quot;_delta_log/&lt;br/&gt;000.json … 012.json&lt;br/&gt;checkpoint.parquet&quot;]
+    P[&quot;part-0001.parquet&lt;br/&gt;part-0002.parquet&lt;br/&gt;deletion vectors&quot;]
+    M[&quot;metadata/ (Iceberg)&lt;br/&gt;generated by Iceberg reads&quot;]
+  end
+  T --&gt; L --&gt; P
+  L -. async .-&gt; M
+  E1[&quot;Databricks SQL / Spark&quot;] --&gt; T
+  E2[&quot;Trino, Snowflake, Flink&lt;br/&gt;(Iceberg REST + credential vending)&quot;] --&gt; M
+  PO[&quot;Predictive optimization&lt;br/&gt;OPTIMIZE · VACUUM · ANALYZE&quot;] --&gt; P</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  subgraph UC[&quot;Unity Catalog (metastore)&quot;]
+    T[&quot;main.sales.orders&lt;br/&gt;managed table&quot;]
+  end
+  subgraph CS[&quot;Your cloud storage: managed location&quot;]
+    direction TB
+    L[&quot;_delta_log/&lt;br/&gt;000.json … 012.json&lt;br/&gt;checkpoint.parquet&quot;]
+    P[&quot;part-0001.parquet&lt;br/&gt;part-0002.parquet&lt;br/&gt;deletion vectors&quot;]
+    M[&quot;metadata/ (Iceberg)&lt;br/&gt;generated by Iceberg reads&quot;]
+  end
+  T --&gt; L --&gt; P
+  L -. async .-&gt; M
+  E1[&quot;Databricks SQL / Spark&quot;] --&gt; T
+  E2[&quot;Trino, Snowflake, Flink&lt;br/&gt;(Iceberg REST + credential vending)&quot;] --&gt; M
+  PO[&quot;Predictive optimization&lt;br/&gt;OPTIMIZE · VACUUM · ANALYZE&quot;] --&gt; P</pre></details></div><div class="diagram"><div class="cap">Google Cloud: managed BigQuery storage plus open Iceberg tables in your bucket</div><pre class="mermaid">flowchart TB
+  subgraph BQ[&quot;BigQuery&quot;]
+    ST[&quot;Standard tables&lt;br/&gt;Capacitor format, Google-managed&quot;]
+    IM[&quot;Iceberg managed tables&quot;]
+    TT[&quot;Time travel 2–7 days + fail-safe&quot;]
+  end
+  subgraph GCS[&quot;Your Cloud Storage bucket&quot;]
+    PF[&quot;Parquet + Iceberg metadata&quot;]
+  end
+  subgraph LH[&quot;Lakehouse runtime catalog&quot;]
+    RC[&quot;Iceberg REST catalog endpoint&lt;br/&gt;credential vending&quot;]
+  end
+  ST --- TT
+  IM --&gt; PF
+  RC --&gt; PF
+  SP[&quot;Managed Spark, Trino, Flink&quot;] --&gt; RC
+  BQE[&quot;BigQuery engine&quot;] --&gt; ST
+  BQE --&gt; IM
+  BQE -- &quot;four-part names&quot; --&gt; RC
+  FED[&quot;Glue, Unity Catalog, Snowflake&quot;] -. federation .-&gt; LH</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  subgraph BQ[&quot;BigQuery&quot;]
+    ST[&quot;Standard tables&lt;br/&gt;Capacitor format, Google-managed&quot;]
+    IM[&quot;Iceberg managed tables&quot;]
+    TT[&quot;Time travel 2–7 days + fail-safe&quot;]
+  end
+  subgraph GCS[&quot;Your Cloud Storage bucket&quot;]
+    PF[&quot;Parquet + Iceberg metadata&quot;]
+  end
+  subgraph LH[&quot;Lakehouse runtime catalog&quot;]
+    RC[&quot;Iceberg REST catalog endpoint&lt;br/&gt;credential vending&quot;]
+  end
+  ST --- TT
+  IM --&gt; PF
+  RC --&gt; PF
+  SP[&quot;Managed Spark, Trino, Flink&quot;] --&gt; RC
+  BQE[&quot;BigQuery engine&quot;] --&gt; ST
+  BQE --&gt; IM
+  BQE -- &quot;four-part names&quot; --&gt; RC
+  FED[&quot;Glue, Unity Catalog, Snowflake&quot;] -. federation .-&gt; LH</pre></details></div><div class="diagram"><div class="cap">Comparison: both converge on Parquet + Iceberg metadata in object storage; BigQuery standard tables stay closed</div><pre class="mermaid">flowchart LR
+  subgraph D[&quot;Databricks&quot;]
+    D1[&quot;Managed Delta + Iceberg reads&quot;]
+    D2[&quot;Managed Iceberg table&quot;]
+    UCR[&quot;Unity Catalog Iceberg REST&quot;]
+  end
+  subgraph G[&quot;Google Cloud&quot;]
+    G1[&quot;BigQuery standard table&quot;]
+    G2[&quot;Iceberg managed table&quot;]
+    LRC[&quot;Lakehouse runtime catalog&quot;]
+  end
+  OBJ[(&quot;Object storage&lt;br/&gt;Parquet files&quot;)]
+  D1 --&gt; OBJ
+  D2 --&gt; OBJ
+  G2 --&gt; OBJ
+  LRC -- &quot;federates&quot; --&gt; UCR
+  G1 -- &quot;Google-managed format, no open files&quot; --&gt; BQS[(&quot;BigQuery storage&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph D[&quot;Databricks&quot;]
+    D1[&quot;Managed Delta + Iceberg reads&quot;]
+    D2[&quot;Managed Iceberg table&quot;]
+    UCR[&quot;Unity Catalog Iceberg REST&quot;]
+  end
+  subgraph G[&quot;Google Cloud&quot;]
+    G1[&quot;BigQuery standard table&quot;]
+    G2[&quot;Iceberg managed table&quot;]
+    LRC[&quot;Lakehouse runtime catalog&quot;]
+  end
+  OBJ[(&quot;Object storage&lt;br/&gt;Parquet files&quot;)]
+  D1 --&gt; OBJ
+  D2 --&gt; OBJ
+  G2 --&gt; OBJ
+  LRC -- &quot;federates&quot; --&gt; UCR
+  G1 -- &quot;Google-managed format, no open files&quot; --&gt; BQS[(&quot;BigQuery storage&quot;)]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: one copy of data for Spark engineers and BigQuery analysts <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a retailer runs clickstream pipelines on Databricks, but the marketing team works in BigQuery and Looker. Today they copy 4 TB a night between clouds.</p>
+<div class="cols"><div class="col db"><h4>Databricks side</h4><ul>
+<li>Gold tables become <b>managed Delta tables with Iceberg reads</b> (or managed Iceberg tables).</li>
+<li>Unity Catalog exposes them through its Iceberg REST catalog.</li></ul></div>
+<div class="col gc"><h4>Google Cloud side</h4><ul>
+<li>The Lakehouse runtime catalog <b>federates</b> to Unity Catalog, so BigQuery queries the tables in place.</li>
+<li>Watch cross-cloud egress if the bucket isn't in Google Cloud; Databricks on Google Cloud with a GCS bucket in the same region avoids it.</li></ul></div></div>
+<h3>Scenario B: recovering from a bad MERGE <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a fintech discovers on day 9 that a faulty <code>MERGE</code> corrupted balances on day 1.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Time travel works as long as <code>VACUUM</code> hasn't removed the old files. With the default 7-day threshold, day-1 files may be gone.</li>
+<li>Fix: for critical tables, raise <code>delta.deletedFileRetentionDuration</code> and <code>delta.logRetentionDuration</code>, and keep periodic <code>DEEP CLONE</code> backups.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Time travel tops out at 7 days, so day 1 is out of self-service reach. Fail-safe needs Google support.</li>
+<li>Fix: scheduled <b>table snapshots</b> (cheap, store only differences) for critical tables.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Small files</b> from frequent streaming or micro-batch writes slow every query.</td><td><code>DESCRIBE DETAIL</code> shows many files with small average size.</td><td>Use managed tables with predictive optimization, or schedule <code>OPTIMIZE</code>; enable optimized writes.</td></tr>
+<tr><td>2</td><td><b>Protocol upgrade breaks external readers:</b> enabling deletion vectors, column mapping or Iceberg compatibility makes old Delta clients fail.</td><td>External jobs fail with "unsupported table feature" after an <code>ALTER TABLE</code>.</td><td>Inventory readers before enabling features; test in a clone; document table features as part of the data contract.</td></tr>
+<tr><td>3</td><td><b>Concurrent write conflicts</b> on Delta (<code>ConcurrentAppendException</code>), or queued DML on BigQuery Iceberg managed tables.</td><td>Job retries and failures that cluster at the same times.</td><td>Separate writers by partition or clustering key, serialize writers through one job, or use row-level concurrency where available.</td></tr>
+<tr><td>4</td><td><b>Lost history:</b> needed recovery beyond the <code>VACUUM</code> threshold or BigQuery's 7-day window.</td><td>Restore attempts fail with "file not found" or "outside time travel window".</td><td>Set explicit retention per table class; back up critical tables with deep clones or table snapshots.</td></tr>
+<tr><td>5</td><td><b>External tables everywhere</b> after a migration, so no managed-only features and no automatic maintenance.</td><td>Most tables in <code>information_schema.tables</code> have type EXTERNAL.</td><td>Convert to managed tables (<code>ALTER TABLE … SET MANAGED</code> on Databricks; load or convert to Iceberg managed tables on BigQuery).</td></tr>
+<tr><td>6</td><td><b>Wrong BigQuery billing model:</b> logical billing for well-compressed data, or physical billing for high-churn data.</td><td>Compare logical, physical and time travel bytes in <code>INFORMATION_SCHEMA.TABLE_STORAGE</code>.</td><td>Model both per dataset before switching, then reduce the time travel window on churn-heavy physical datasets.</td></tr>
+<tr><td>7</td><td><b>Iceberg metadata lag</b> for external readers (asynchronous generation on Databricks; up to 90 minutes after Storage Write API streaming on BigQuery).</td><td>External engines see fewer rows than the native engine.</td><td>Document freshness in the data contract; check metadata status before external reads; avoid streaming into tables read externally in near-real time.</td></tr>
+<tr><td>8</td><td><b>Wrong dataset location</b> in BigQuery, which can't be changed.</td><td>Cross-region query errors; data in the wrong jurisdiction.</td><td>Set locations by policy (org policy resource locations, Topic 15); copy datasets to fix.</td></tr>
+</tbody></table>
+<p class="small">Pain points are drawn from the official limitation notes cited above and my own experience. No practitioner blogs were cited this turn.</p>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>About 20 minutes per platform. Use a sandbox catalog or project. Everything below runs on the free or trial tiers except where marked.</p>
+<h3>Databricks (SQL warehouse or serverless notebook)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Setup: a sandbox schema (needs CREATE SCHEMA on the catalog)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t03_lab;
+<span class="k">USE</span> main.t03_lab;
+
+<span class="c">-- 1. A managed Delta table: no LOCATION, so Unity Catalog manages the files</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> orders (id <span class="k">INT</span>, country <span class="k">STRING</span>, amount DECIMAL(10,2));
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (1,<span class="s">&#x27;US&#x27;</span>,10.00),(2,<span class="s">&#x27;IN&#x27;</span>,25.50),(3,<span class="s">&#x27;DE&#x27;</span>,7.25);
+UPDATE orders SET amount = amount * 2 <span class="k">WHERE</span> country = <span class="s">&#x27;IN&#x27;</span>;
+DELETE <span class="k">FROM</span> orders <span class="k">WHERE</span> id = 3;
+
+<span class="c">-- 2. Every write is a version in the transaction log</span>
+DESCRIBE HISTORY orders;               <span class="c">-- versions 0..3: CREATE, WRITE, UPDATE, DELETE</span>
+
+<span class="c">-- 3. Time travel and restore</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> orders VERSION <span class="k">AS</span> OF 1;  <span class="c">-- the original three rows</span>
+RESTORE <span class="k">TABLE</span> orders <span class="k">TO</span> VERSION <span class="k">AS</span> OF 1;
+<span class="k">SELECT</span> count(*) <span class="k">FROM</span> orders;           <span class="c">-- 3</span>
+
+<span class="c">-- 4. Table details and features</span>
+DESCRIBE DETAIL orders;                <span class="c">-- format, location, numFiles, tableFeatures</span>
+<span class="k">SHOW</span> TBLPROPERTIES orders;
+
+<span class="c">-- 5. Turn on Iceberg reads (formerly UniForm)</span>
+ALTER <span class="k">TABLE</span> orders SET TBLPROPERTIES (
+  <span class="s">&#x27;delta.columnMapping.mode&#x27;</span> = <span class="s">&#x27;name&#x27;</span>,
+  <span class="s">&#x27;delta.enableIcebergCompatV2&#x27;</span> = <span class="s">&#x27;true&#x27;</span>,
+  <span class="s">&#x27;delta.universalFormat.enabledFormats&#x27;</span> = <span class="s">&#x27;iceberg&#x27;</span>);
+<span class="c">-- If this fails because deletion vectors are on, run first:</span>
+<span class="c">-- REORG TABLE orders APPLY (UPGRADE UNIFORM(ICEBERG_COMPAT_VERSION = 2));</span>
+DESCRIBE EXTENDED orders;              <span class="c">-- look for the Iceberg metadata section</span>
+
+<span class="c">-- 6. A managed Iceberg table (DBR 16.4 LTS+ and serverless enabled)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> orders_ice (id <span class="k">INT</span>, country <span class="k">STRING</span>) USING ICEBERG;
+<span class="k">INSERT</span> <span class="k">INTO</span> orders_ice <span class="k">VALUES</span> (1,<span class="s">&#x27;US&#x27;</span>);
+DESCRIBE DETAIL orders_ice;            <span class="c">-- format: iceberg</span>
+
+<span class="c">-- 7. Shallow clone for a cheap test copy</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> orders_test SHALLOW CLONE orders;</code></pre></div>
+<p><b>Expected:</b> <code>DESCRIBE HISTORY</code> lists one row per operation; the restore brings back 3 rows; <code>DESCRIBE DETAIL</code> shows <code>format = delta</code>
+and table features such as <code>deletionVectors</code> or <code>columnMapping</code>; the Iceberg table shows <code>format = iceberg</code>.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Cleanup</span>
+<span class="k">DROP</span> <span class="k">SCHEMA</span> main.t03_lab <span class="k">CASCADE</span>;</code></pre></div>
+<h3>Google Cloud (Cloud Shell, BigQuery sandbox works for steps 1–4)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">export</span> PROJECT=$(<span class="k">gcloud</span> <span class="k">config</span> get-value project)
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">--dataset</span> ${PROJECT}:t03_lab
+
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false &#x27;
+CREATE TABLE t03_lab.orders (id INT64, country STRING, amount NUMERIC);
+INSERT INTO t03_lab.orders VALUES (1,<span class="s">&quot;US&quot;</span>,10),(2,<span class="s">&quot;IN&quot;</span>,25.5),(3,<span class="s">&quot;DE&quot;</span>,7.25);&#x27;
+
+sleep 60   <span class="c"># make sure the next change is at a later timestamp</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&quot;DELETE FROM t03_lab.orders WHERE id = 3&quot;</span></code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Time travel: read the table as it was 1 minute ago</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> t03_lab.orders
+FOR SYSTEM_TIME <span class="k">AS</span> OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 MINUTE);
+
+<span class="c">-- 2. Snapshot and clone (both store only differences)</span>
+<span class="k">CREATE</span> SNAPSHOT <span class="k">TABLE</span> t03_lab.orders_snap CLONE t03_lab.orders;
+<span class="k">CREATE</span> <span class="k">TABLE</span> t03_lab.orders_test CLONE t03_lab.orders;
+
+<span class="c">-- 3. Logical vs physical vs time travel bytes</span>
+<span class="k">SELECT</span> table_name, total_logical_bytes, total_physical_bytes,
+       time_travel_physical_bytes, fail_safe_physical_bytes
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.TABLE_STORAGE
+<span class="k">WHERE</span> table_schema = <span class="s">&#x27;t03_lab&#x27;</span>;
+
+<span class="c">-- 4. Shorten the time travel window for this dataset (minimum 2 days = 48 hours)</span>
+ALTER <span class="k">SCHEMA</span> t03_lab SET OPTIONS (max_time_travel_hours = 48);</code></pre></div>
+<p><b>Step 5 (needs billing enabled; not available in the sandbox): an Apache Iceberg managed table in your bucket.</b></p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> storage buckets <span class="k">create</span> gs://${PROJECT}<span class="n">-t03-ice</span> <span class="n">--location</span>=US
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--connection</span> <span class="n">--location</span>=US <span class="n">--connection_type</span>=CLOUD_RESOURCE t03_conn
+SA=$(<span class="k">bq</span> <span class="k">show</span> <span class="n">--format</span>=json <span class="n">--connection</span> ${PROJECT}.US.t03_conn | python3 <span class="n">-c</span> <span class="s">&quot;import sys,json;print(json.load(sys.stdin)[&#x27;cloudResource&#x27;][&#x27;serviceAccountId&#x27;])&quot;</span>)
+<span class="k">gcloud</span> storage buckets add-iam-policy-binding gs://${PROJECT}<span class="n">-t03-ice</span> \
+  <span class="n">--member</span>=serviceAccount:${SA} <span class="n">--role</span>=roles/storage.objectUser</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">TABLE</span> t03_lab.orders_ice (id INT64, country <span class="k">STRING</span>)
+WITH CONNECTION `us.t03_conn`
+OPTIONS (file_format = <span class="s">&#x27;PARQUET&#x27;</span>, table_format = <span class="s">&#x27;ICEBERG&#x27;</span>,
+         storage_uri = <span class="s">&#x27;gs://YOUR_PROJECT-t03-ice/orders_ice&#x27;</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> t03_lab.orders_ice <span class="k">VALUES</span> (1, <span class="s">&#x27;US&#x27;</span>);
+
+<span class="c">-- Write Iceberg metadata to the bucket so other engines can read it</span>
+EXPORT <span class="k">TABLE</span> METADATA <span class="k">FROM</span> t03_lab.orders_ice;</code></pre></div>
+<p><b>Expected:</b> the time travel query returns 3 rows; <code>TABLE_STORAGE</code> shows physical bytes much smaller than logical bytes for larger tables (tiny tables show little difference);
+after step 5, <code>gcloud storage ls -r gs://…-t03-ice/</code> lists <code>data/</code> Parquet files and <code>metadata/</code> JSON files.</p>
+<p class="small">Step 5 syntax is from the Iceberg managed tables doc as I understand it; check the current page if a statement fails.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> ${PROJECT}:t03_lab
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">--connection</span> ${PROJECT}.US.t03_conn
+<span class="k">gcloud</span> storage <span class="k">rm</span> <span class="n">-r</span> gs://${PROJECT}<span class="n">-t03-ice</span></code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud <a class="cite" href="sources.html#t03-10">[10]</a></th></tr></thead><tbody>
+<tr><td>Who bills storage</td><td>Your cloud provider bills the bucket (S3, ADLS, GCS). Default storage is billed by Databricks.</td><td>BigQuery bills managed storage; Cloud Storage bills Iceberg buckets.</td></tr>
+<tr><td>Unit price (illustrative)</td><td>Object storage standard class, about $0.020–0.026 per GB-month depending on cloud and region (check your provider).</td><td>us-central1: active logical $0.023, long-term logical $0.016, active physical $0.040, long-term physical $0.020 per GiB-month. First 10 GiB free each month.</td></tr>
+<tr><td>History and versions</td><td>Old files kept until <code>VACUUM</code> (default 7 days) are billed as normal storage.</td><td>Time travel and fail-safe bytes billed only on the physical model.</td></tr>
+<tr><td>Maintenance compute</td><td>Predictive optimization runs on serverless compute, billed in DBUs.</td><td>Automatic for BigQuery storage and Iceberg managed tables (no separate line item that I could confirm).</td></tr>
+<tr><td>Hidden costs</td><td>Object storage API calls, cross-region or cross-cloud egress.</td><td>Cloud Storage operations and egress for Iceberg; cross-region copies.</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: 10 TiB of logical data that compresses 4× (estimate, not a quote)</b><ul>
+<li><b>BigQuery, logical billing:</b> 10,240 GiB × $0.023 ≈ <b>$236 a month</b> while active; about $164 once long-term.</li>
+<li><b>BigQuery, physical billing:</b> 2,560 GiB × $0.040 ≈ <b>$102 a month</b>, plus time travel and fail-safe bytes. With 10% daily churn and a 7-day window, those could add an assumed ~1,800 GiB (≈ $72). Shrinking the window to 2 days cuts that.</li>
+<li><b>Databricks on Cloud Storage:</b> 2,560 GB of Zstandard Parquet × an assumed $0.020 ≈ <b>$51 a month</b>, plus unvacuumed old files (similar churn ≈ $36), plus predictive optimization DBUs.</li></ul>
+<p>Storage is usually the <i>smallest</i> line on either bill; compute dominates (Topics 4 and 25). The decision that matters most is <b>avoiding duplicate copies</b>.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Default table</td><td>Managed Delta table</td><td>BigQuery standard table</td><td>BigQuery standard tables have no open files; moving out means export or Iceberg.</td></tr>
+<tr><td>Open table, platform writes</td><td>Managed Delta + Iceberg reads</td><td>Iceberg managed table</td><td>Both export Iceberg metadata asynchronously; readers can lag.</td></tr>
+<tr><td>Open table, many writers</td><td>Managed Iceberg table + UC Iceberg REST</td><td>Lakehouse runtime catalog + Iceberg REST endpoint</td><td>BigQuery DML on runtime catalog tables is Preview.</td></tr>
+<tr><td>Tables in another catalog</td><td>Foreign tables (Lakehouse Federation)</td><td>Cross-cloud catalog federation</td><td>Both read-only on the consuming side.</td></tr>
+<tr><td>Non-tabular files</td><td>Volumes</td><td>Cloud Storage + object tables</td><td>Topic 19.</td></tr>
+<tr><td>Point-in-time read</td><td><code>VERSION AS OF</code> / <code>TIMESTAMP AS OF</code></td><td><code>FOR SYSTEM_TIME AS OF</code></td><td>BigQuery has no version numbers and max 7 days.</td></tr>
+<tr><td>Undo</td><td><code>RESTORE</code>, <code>UNDROP</code></td><td>Restore via time travel copy; undelete tables and datasets</td><td>Different syntax and windows.</td></tr>
+<tr><td>Cheap copy</td><td><code>SHALLOW CLONE</code></td><td>Table clone</td><td>Shallow clones break if source files are vacuumed.</td></tr>
+<tr><td>Backup copy</td><td><code>DEEP CLONE</code></td><td>Table snapshot or copy job</td><td>Snapshots are read-only.</td></tr>
+<tr><td>Change feed</td><td>Change data feed</td><td><code>CHANGES</code> / <code>APPENDS</code> table functions</td><td><code>CHANGES</code> doesn't support Iceberg managed tables.</td></tr>
+<tr><td>Maintenance</td><td>Predictive optimization, <code>OPTIMIZE</code>, <code>VACUUM</code></td><td>Automatic</td><td>Lift-and-shift Databricks code calling <code>VACUUM</code> has no BigQuery equivalent; delete it.</td></tr>
+</tbody></table>
+<h4>Databricks → Google Cloud</h4><ul>
+<li>Fastest path: enable Iceberg reads, federate Unity Catalog into the Lakehouse runtime catalog, and query in place while you migrate pipelines. Then convert or reload into BigQuery or Iceberg managed tables.</li>
+<li>Delta-specific features (deletion vectors under IcebergCompatV2, generated columns, CHECK constraints, change data feed) need redesign.</li></ul>
+<h4>Google Cloud → Databricks</h4><ul>
+<li>BigQuery standard tables: export to Parquet (or read with the BigQuery connector) then write Delta, or convert to Iceberg managed tables first so Databricks can read them as foreign tables.</li>
+<li>Lakehouse runtime catalog Iceberg tables: register through federation, then <code>DEEP CLONE</code> or <code>CREATE TABLE AS SELECT</code> into managed tables.</li>
+<li>Dataset locations map to Unity Catalog metastore regions (Topic 1); plan one metastore per BigQuery location you use.</li></ul>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What does the Delta transaction log contain, and why do checkpoints exist?</summary><p>Ordered JSON commit files listing added and removed data files, schema, and metadata changes. Checkpoints are Parquet snapshots of table state every so many commits, so readers load one checkpoint plus a few recent JSON files instead of replaying the whole log.</p></details><details class="qa"><summary>2. (Basic) Managed vs external table on Databricks: what changes?</summary><p>Who owns the files and lifecycle. Managed: Unity Catalog chooses the path, deletes data on DROP, and enables managed-only features such as predictive optimization and catalog commits. External: you own the path; DROP removes only metadata.</p></details><details class="qa"><summary>3. (Intermediate) How do BigQuery logical and physical billing differ, and when does physical cost more?</summary><p>Logical bills uncompressed bytes; physical bills compressed bytes at a higher rate and also bills time travel and fail-safe bytes. Physical costs more when data compresses poorly or is heavily updated, because churn inflates time travel bytes.</p></details><details class="qa"><summary>4. (Intermediate) Why can enabling deletion vectors break an external reader?</summary><p>It's a table feature that upgrades the Delta protocol. Readers that don't implement that feature must refuse to read the table. Also, Iceberg reads with IcebergCompatV2 don't support deletion vectors; you need Iceberg v3.</p></details><details class="qa"><summary>5. (Senior) Compare Databricks managed Iceberg tables with BigQuery Iceberg managed tables.</summary><p>Both store Parquet + Iceberg metadata in customer object storage. Databricks managed Iceberg tables accept writes from external engines through the Unity Catalog Iceberg REST catalog and get liquid clustering, predictive optimization and transactions. BigQuery Iceberg managed tables are written by BigQuery (streaming, DML), with exported metadata for readers, one mutating DML at a time and possible metadata lag. For multi-engine writes on Google Cloud, use Lakehouse runtime catalog tables instead.</p></details><details class="qa"><summary>6. (Senior) Design storage for a company whose data engineers use Databricks and analysts use BigQuery.</summary><p>One copy in open format in the same region as both platforms' compute: managed Delta with Iceberg reads (or managed Iceberg) in Unity Catalog; Lakehouse runtime catalog federation so BigQuery reads in place; governance in Unity Catalog with mirrored policies on the BigQuery side (Topic 15); documented freshness lag; no nightly copies. Call out egress, metadata lag, and dual governance as risks.</p></details><details class="qa"><summary>7. (Senior) A regulator needs 30 days of point-in-time recoverability. How on each platform?</summary><p>Databricks: raise deleted-file and log retention to ≥30 days on those tables (accepting storage cost) and/or keep daily deep clones. BigQuery: time travel caps at 7 days, so schedule daily table snapshots with 30-day expiration; fail-safe isn't self-service so it doesn't count.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What is the default <code>VACUUM</code> retention threshold for Delta tables?</li>
+<li>What is the allowed range for the BigQuery time travel window?</li>
+<li>What is the current Databricks name for UniForm-based Iceberg compatibility on Delta tables?</li>
+<li>Name two limits of BigQuery Iceberg managed tables.</li>
+<li>True or false: you can move a BigQuery dataset to another region by editing its location.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>7 days.</li><li>2 to 7 days (default 7).</li><li>Iceberg reads ("Read Delta Lake tables with Iceberg clients").</li><li>Any two of: one mutating DML at a time; no TRUNCATE; Iceberg metadata may miss the last 90 minutes of Storage Write API data; CHANGES table function unsupported.</li><li>False. Copy the data to a new dataset in the target location.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Liquid clustering, Z-ordering, partitioning, clustering, search optimization</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>Volumes, object tables, multimodal storage</td><td>Both</td><td>Topic 19</td></tr>
+<tr><td>Iceberg REST access for external engines, OpenSharing, BigQuery sharing</td><td>Both</td><td>Topic 16</td></tr>
+<tr><td>Lakehouse Federation, BigQuery federated queries (databases)</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Change data feed, streaming tables, Storage Write API streaming</td><td>Both</td><td>Topics 8 and 9</td></tr>
+<tr><td>Encryption keys (CMEK), storage firewalls, resource location policies</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Cross-region replication, dataset replicas, disaster recovery</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Lakebase, Bigtable, Spanner (operational storage)</td><td>Both</td><td>Topic 22</td></tr>
+<tr><td>Delta Lake on BigQuery as read-only external tables</td><td>Google Cloud</td><td><b>Not covered in depth anywhere.</b> Proposed: Topic 16 (interoperability), with status verified there.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t03-1"><a href="https://docs.databricks.com/aws/en/delta/">Databricks: What is Delta Lake?</a> (last updated Nov 17, 2026)</li>
+<li id="t03-2"><a href="https://docs.databricks.com/aws/en/iceberg/">Databricks: What is Apache Iceberg in Databricks?</a> (Dec 18, 2026)</li>
+<li id="t03-3"><a href="https://docs.databricks.com/aws/en/delta/iceberg-reads">Databricks: Read Delta Lake tables with Iceberg clients</a> (Dec 15, 2026)</li>
+<li id="t03-4"><a href="https://docs.databricks.com/aws/en/tables/managed">Databricks: Unity Catalog managed tables for Delta Lake and Apache Iceberg</a> (Dec 16, 2026)</li>
+<li id="t03-5"><a href="https://docs.databricks.com/aws/en/iceberg/iceberg-v3">Databricks: Create and use managed tables with Apache Iceberg v3</a> (Nov 30, 2026)</li>
+<li id="t03-6"><a href="https://docs.cloud.google.com/bigquery/docs/storage_overview">Google Cloud: Overview of BigQuery storage</a></li>
+<li id="t03-7"><a href="https://docs.cloud.google.com/bigquery/docs/time-travel">Google Cloud: Data retention with time travel and fail-safe</a></li>
+<li id="t03-8"><a href="https://docs.cloud.google.com/bigquery/docs/biglake-iceberg-tables-in-bigquery">Google Cloud: Apache Iceberg managed tables</a> (Nov 10, 2026)</li>
+<li id="t03-9"><a href="https://docs.cloud.google.com/lakehouse/docs/manage-tables">Google Cloud: Overview of Apache Iceberg tables (Lakehouse runtime catalog)</a> (Dec 10, 2026)</li>
+<li id="t03-10"><a href="https://cloud.google.com/bigquery/pricing">Google Cloud: BigQuery pricing, storage section</a> (hourly rates converted to monthly)</li>
+</ol>
+<p>Statuses for managed Iceberg tables (Databricks), the Lakehouse runtime catalog, the Iceberg REST endpoint and cross-cloud federation come from the Topic 2 verification (release notes, checked 2026-12-23).</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Edge was open on your own pages, and O'Reilly's reader rendered blank in the background last time, so I didn't take over your browser. The most relevant titles are <i>Delta Lake: The Definitive Guide</i> (2024), <i>Apache Iceberg: The Definitive Guide</i> (2024) and <i>Google BigQuery: The Definitive Guide</i> (2019, outdated on pricing). None of their content is used here.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Both scenarios are <i>made up for illustration</i>.</p>
+<p><b>Confidence: high</b> for features, limits and prices (official docs). <b>Medium</b> for the cost example (assumptions) and for the BigQuery Iceberg lab step 5 syntax.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Delta and Iceberg are both Parquet + a metadata log. The catalog holds the pointer and the permissions.</li>
+<li>On Databricks, use <b>managed</b> tables: Delta with Iceberg reads by default, managed Iceberg when external engines must write.</li>
+<li>On Google Cloud, BigQuery standard tables are simplest. Use Iceberg managed tables or the Lakehouse runtime catalog when you need open files.</li>
+<li>Recovery windows differ: Delta history lasts until VACUUM; BigQuery time travel is 2–7 days. Back up critical tables explicitly on both.</li>
+<li>Enabling table features can break readers; treat table features as part of the data contract.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/delta/best-practices">Databricks: Delta Lake best practices</a> · <a href="https://docs.databricks.com/aws/en/tables/features/feature-compatibility">Delta feature compatibility and protocols</a> · <a href="https://docs.databricks.com/aws/en/external-access/iceberg">Access Databricks tables from Iceberg clients</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/storage_overview">BigQuery storage overview</a> · <a href="https://docs.cloud.google.com/bigquery/docs/table-snapshots-intro">Table snapshots</a> · <a href="https://docs.cloud.google.com/lakehouse/docs/introduction">Lakehouse introduction</a> · <a href="https://docs.cloud.google.com/bigquery/docs/release-notes">BigQuery release notes</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
