@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 12 — Orchestration</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 12</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 12 of 27 — Orchestration</h1>
+<p>Running data work in the right order, at the right time, with retries and alerts: Lakeflow Jobs (formerly Workflows) vs Managed Service for Apache Airflow (formerly Cloud Composer), Workflows, Orchestration Pipelines, Cloud Scheduler, Dataform workflow configurations and Eventarc.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> (medium on new trigger JSON fields) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>A pipeline is many steps: ingest, clean, model, test, publish, refresh a dashboard. <b>Orchestration</b> means running those steps in the right order,
+starting them at the right moment, retrying failures, and telling someone when things break. Without it, teams chain cron jobs and hope.
+Bad orchestration shows up as stale dashboards, double-loaded data, and 3 a.m. pages nobody can debug.</p>
+<p>Two terms first. A <b>DAG</b> (directed acyclic graph) is a set of tasks with arrows for "B runs after A", and no loops.
+A <b>trigger</b> is what starts a run: a clock (schedule), an event (a file lands, a table changes), or another run finishing.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: one built-in orchestrator, <b>Lakeflow Jobs</b>. A job is a DAG of tasks (notebooks, SQL, pipelines, dbt, Power BI refresh and more) with triggers, parameters, retries and notifications.
+You pay only for the compute the tasks use; the orchestrator itself has no separate fee.</li>
+<li><b>Google Cloud</b>: a toolbox. <b>Managed Airflow</b> (formerly Cloud Composer) is the full-featured, always-on DAG engine. <b>Workflows</b> is a serverless step engine for API calls.
+<b>Cloud Scheduler</b> is managed cron. <b>Eventarc</b> routes events. <b>Dataform workflow configurations</b> schedule SQL pipelines. <b>Orchestration Pipelines</b> is a new YAML layer that deploys pipelines onto Managed Airflow.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: jobs, tasks and the DAG <a class="cite" href="sources.html#t12-1">[1]</a></h3>
+<ul>
+<li>A <b>job</b> is a DAG of <b>tasks</b>. Each task has a type, compute, and <code>depends_on</code> links. Run conditions (for example "all succeeded", "at least one failed") decide whether a task runs after its parents.</li>
+<li><b>Task types</b> <a class="cite" href="sources.html#t12-4">[4]</a>: Notebook, Python script, Python wheel, SQL (query, file, dashboard, alert), Pipeline (Lakeflow pipelines), dbt, JAR, Spark Submit, Run Job (call another job),
+Dashboard, Power BI, Clean Room notebook, Database Table Sync and Ingestion pipelines, Genie Code tasks, and control flow tasks <b>If/else</b> and <b>For each</b>.
+Newer ones carry labels: Lakeflow Integrations <span class="badge b-beta">Beta</span>, SQL Alert <span class="badge b-beta">Public Preview</span>, dbt platform <span class="badge b-beta">Public Preview</span>, AI Function tasks <span class="badge b-beta">Beta</span>. The Power BI task with incremental refresh became GA on Dec 15, 2026 <a class="cite" href="sources.html#t12-3">[3]</a>.</li>
+<li><b>Compute:</b> serverless jobs compute, a job cluster created for the run, a SQL warehouse (SQL and dbt tasks), or an existing all-purpose cluster (discouraged for production).</li>
+<li><b>Limits</b> <a class="cite" href="sources.html#t12-1">[1]</a>: 1,000 tasks per job; 2,000 concurrent task runs per workspace (more returns HTTP 429); 12,000 saved jobs; 10,000 job creations per hour.</li>
+</ul>
+<h3>Intermediate: parameters, task values, control flow, triggers</h3>
+<ul>
+<li><b>Job parameters</b> are key-value pairs pushed to every task. They can use <b>dynamic value references</b> such as <code>{{job.start_time.iso_date}}</code> or <code>{{job.run_id}}</code>.</li>
+<li><b>Task values</b> <a class="cite" href="sources.html#t12-6">[6]</a> pass small results between tasks. A Python notebook calls <code>dbutils.jobs.taskValues.set(key, value)</code>; a later task reads it with
+<code>dbutils.jobs.taskValues.get(taskKey, key, default)</code> or, in any task type, with <code>{{tasks.&lt;task&gt;.values.&lt;key&gt;}}</code>.</li>
+<li><b>If/else</b> branches on a parameter or task value. <b>For each</b> <a class="cite" href="sources.html#t12-5">[5]</a> loops a nested task over a JSON array, with a <b>concurrency</b> setting (default 1). You can't nest a For each inside a For each.</li>
+<li><b>Triggers</b> <a class="cite" href="sources.html#t12-2">[2]</a>:
+<table><thead><tr><th>Trigger</th><th>Starts a run when…</th><th>Status</th></tr></thead><tbody>
+<tr><td>Scheduled</td><td>A Quartz cron or simple interval fires.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td>File arrival <a class="cite" href="sources.html#t12-10">[10]</a></td><td>New files land in a Unity Catalog external location or volume. Checked about every minute, best effort. Without file events: max 50 such jobs per workspace and 10,000 files per path.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td>Table update <a class="cite" href="sources.html#t12-11">[11]</a></td><td>Any or all of up to 25 tables change (over 10 tables needs file events). Works on Delta and Iceberg managed tables, materialized views, streaming tables, views and shared tables.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td>Job completion</td><td>Another job finishes.</td><td><span class="badge b-beta">Beta</span></td></tr>
+<tr><td>Model update</td><td>A registered model version changes (alias part is Beta).</td><td><span class="badge b-beta">Beta</span></td></tr>
+<tr><td>Continuous</td><td>Always keeps one run active; restarts after each run ends.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+</tbody></table></li>
+<li><b>Multiple triggers</b> <span class="badge b-ok">GA</span>: since Dec 7, 2026 a job can have up to 5 triggers, each pausable, each with its own job parameter overrides <a class="cite" href="sources.html#t12-3">[3]</a> <a class="cite" href="sources.html#t12-2">[2]</a>.
+Continuous can't be combined with others. Don't mix the new <code>triggers</code> array with the legacy <code>schedule</code>, <code>trigger</code> or <code>continuous</code> fields. A workspace can hold 12,000 active triggers.
+SQL conditions on triggers are <span class="badge b-beta">Beta</span>.</li>
+<li><b>Concurrency:</b> max concurrent runs defaults to 1. With queueing on, extra triggered runs wait instead of being skipped.</li>
+</ul>
+<h3>Advanced: reliability, identity, serverless, Airflow</h3>
+<ul>
+<li><b>Retries and timeouts</b> per task; <b>duration thresholds</b> raise warnings for slow runs.</li>
+<li><b>Repair runs</b> <a class="cite" href="sources.html#t12-7">[7]</a>: re-run only failed and skipped tasks (and their dependents) with the same run ID, optionally with new parameters. The matrix view shows task history across runs.
+Since Dec 7, 2026 you can also repair finished tasks while the run is still going <a class="cite" href="sources.html#t12-3">[3]</a>.</li>
+<li><b>Run as</b> a user or a <b>service principal</b>. Production jobs should run as a service principal so they don't break when a person leaves.</li>
+<li><b>Notifications</b> on start, success, failure, duration warning and streaming backlog, to email, Slack, Microsoft Teams, PagerDuty, webhooks and (GA Dec 16, 2026) Asana <a class="cite" href="sources.html#t12-3">[3]</a>.</li>
+<li><b>Serverless jobs</b> <a class="cite" href="sources.html#t12-9">[9]</a>: no cluster to configure; Photon and autoscaling on; versionless runtime. <b>Performance optimized</b> mode (default) starts fast;
+<b>standard</b> mode is cheaper but can take 4–6 minutes to start. Serverless usage policies (formerly serverless budget policies) tag spend <span class="badge b-beta">Public Preview</span>.</li>
+<li><b>Code from Git:</b> tasks can pull source from a Git commit or branch; for full CI/CD use Declarative Automation Bundles (Topic 23).</li>
+<li><b>Airflow</b> <a class="cite" href="sources.html#t12-8">[8]</a>: the open-source <code>apache-airflow-providers-databricks</code> package (Airflow 2.5+, not directly supported by Databricks) offers
+<code>DatabricksRunNowOperator</code> (recommended: triggers a saved job through <code>run-now</code>) and <code>DatabricksSubmitRunOperator</code> (one-off run, no saved job).
+Use Airflow when it already coordinates many non-Databricks systems; otherwise Lakeflow Jobs is simpler.</li>
+<li><b>Observability:</b> system tables (<code>system.lakeflow.*</code>) hold job and run history for SLA and cost reports (Topic 24).</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: pick the right tool</h3>
+<table><thead><tr><th>Tool</th><th>What it is</th><th>Use it for</th></tr></thead><tbody>
+<tr><td><b>Managed Service for Apache Airflow</b> <a class="cite" href="sources.html#t12-12">[12]</a></td><td>Managed Apache Airflow on GKE. Docs now name versions <b>Managed Airflow (Gen 3)</b>, <b>(Gen 2)</b> and <b>(Legacy Gen 1)</b> (formerly Cloud Composer 3, 2, 1).</td><td>Large DAGs across many systems, backfills, Python operators.</td></tr>
+<tr><td><b>Workflows</b> <a class="cite" href="sources.html#t12-16">[16]</a></td><td>Serverless engine that runs YAML or JSON steps calling HTTP APIs and Google connectors.</td><td>Short or long API-driven sequences, event-driven glue, low volume.</td></tr>
+<tr><td><b>Cloud Scheduler</b> <a class="cite" href="sources.html#t12-18">[18]</a></td><td>Managed cron. Targets HTTP(S), Pub/Sub, App Engine.</td><td>Starting Workflows, Cloud Run jobs or APIs on a clock.</td></tr>
+<tr><td><b>Eventarc</b> <a class="cite" href="sources.html#t12-21">[21]</a></td><td>Event router (Standard and Advanced editions) to Workflows, Cloud Run, GKE, Pub/Sub, internal HTTP.</td><td>"When X happens, run Y" (for example a file lands in Cloud Storage).</td></tr>
+<tr><td><b>Dataform workflow configurations</b> <a class="cite" href="sources.html#t12-20">[20]</a></td><td>Built-in schedules for Dataform SQL pipelines.</td><td>BigQuery-only SQL pipelines on a cron.</td></tr>
+<tr><td><b>Orchestration Pipelines</b> <a class="cite" href="sources.html#t12-22">[22]</a></td><td>Declarative YAML pipelines plus a CI/CD deployment framework that runs on Managed Airflow.</td><td>Teams that want pipelines-as-config with dev/stage/prod promotion.</td></tr>
+</tbody></table>
+<h3>Intermediate: Managed Airflow in practice</h3>
+<ul>
+<li>An <b>environment</b> is a self-contained Airflow install: scheduler, web server, workers, database, and a Cloud Storage bucket. Gen 3 supports Airflow 2 and Airflow 3; Gen 2 supports Airflow 2 <a class="cite" href="sources.html#t12-12">[12]</a>.</li>
+<li><b>Deploy DAGs</b> by copying Python files into the bucket's <code>dags/</code> folder, for example <code>gcloud composer environments storage dags import</code> <a class="cite" href="sources.html#t12-14">[14]</a>. The CLI group is still <code>gcloud composer</code>.
+Use separate test and production environments: DAGs in one environment are not well isolated from each other.</li>
+<li><b>Versions</b> <a class="cite" href="sources.html#t12-13">[13]</a>: each Gen 3 Airflow build is supported for 12 months from release. Gen 2 versions 2.0.x reached end of life on Sep 15, 2026. Legacy Gen 1 has been in post-maintenance mode since Mar 25, 2024. Plan upgrades.</li>
+<li><b>Always on</b>: you pay while the environment exists, whether DAGs run or not <a class="cite" href="sources.html#t12-15">[15]</a>. This is the biggest cost difference from Workflows and Lakeflow Jobs.</li>
+<li>Google provider operators cover BigQuery, Dataflow, Managed Spark, Dataform and more; the Databricks provider runs Databricks jobs.</li>
+</ul>
+<h3>Intermediate: Workflows, Scheduler, Eventarc, Dataform</h3>
+<ul>
+<li><b>Workflows</b> <a class="cite" href="sources.html#t12-16">[16]</a>: steps, conditions, loops, <b>parallel</b> branches, subworkflows, <b>retries</b> with backoff, <b>callbacks</b> (pause until an HTTP call arrives), and waits of up to one year.
+Connectors call Google APIs (BigQuery jobs, Cloud Run jobs, Managed Spark batches) and handle long-running operations for you. Runs in one region and supports VPC Service Controls.</li>
+<li><b>Cloud Scheduler</b> <a class="cite" href="sources.html#t12-18">[18]</a> delivers <b>at least once</b>, so the target must be <b>idempotent</b> (safe to run twice). Retries use exponential backoff.</li>
+<li><b>Eventarc</b> <a class="cite" href="sources.html#t12-21">[21]</a> sends Cloud Storage, Pub/Sub, audit log and third-party events to a Workflows execution or Cloud Run service.</li>
+<li><b>Dataform</b> <a class="cite" href="sources.html#t12-20">[20]</a>: a <b>release configuration</b> compiles the repository from a Git ref on a schedule; a <b>workflow configuration</b> executes selected actions on a unix-cron schedule
+with a custom service account (strict act-as mode). Leave at least one hour between compile and execution. For anything beyond SQL, Google points to Managed Airflow or Cloud Build.</li>
+</ul>
+<h3>Advanced: Orchestration Pipelines <a class="cite" href="sources.html#t12-22">[22]</a> <a class="cite" href="sources.html#t12-23">[23]</a></h3>
+<ul>
+<li>A <b>new product</b>, not a rename of Dataform or BigQuery pipelines. It went <b>GA on Aug 28, 2026</b> (package v1.0.0 on Aug 24, 2026) <a class="cite" href="sources.html#t12-23">[23]</a>.</li>
+<li>You write <code>orchestration-pipeline.yaml</code> (actions and dependencies) and <code>deployment.yaml</code> (environments). Actions target BigQuery, Managed Spark, Dataform, dbt, BigQuery Data Transfer Service and AI actions.</li>
+<li>The <b>runner environment</b> is a Managed Airflow environment (Gen 2 or Gen 3, Airflow 2 or 3). So you still pay for an always-on Airflow environment.</li>
+<li>Deployment is from <b>GitHub</b> with generated GitHub Actions workflows, versioned bundles and validation. Oddity worth knowing: the CLI is still
+<code>gcloud beta orchestration-pipelines init</code> on a GA product <a class="cite" href="sources.html#t12-24">[24]</a>.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>AI trigger recommendations</b> <a class="cite" href="sources.html#t12-2">[2]</a>: the job UI suggests up to two triggers (needs AI assistive features; not shown for bundle-deployed jobs). You can refine them in <b>Genie Code</b> (formerly Databricks Assistant).</li>
+<li><b>Genie Code</b> drafts job definitions and diagnoses failed runs from logs; <b>Genie Code tasks</b> run an agent step inside a job (on by default for compliance security profile workspaces since Dec 11, 2026) <a class="cite" href="sources.html#t12-3">[3]</a>.</li>
+<li><b>AI Function tasks</b> <span class="badge b-beta">Beta</span> run batch LLM functions as a task; the AI Functions Async API went GA on Dec 22, 2026 <a class="cite" href="sources.html#t12-3">[3]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Orchestration Pipelines</b> has <b>AI actions</b> and integrates with <b>Data Agent Kit</b>, so a coding agent can generate and validate pipeline YAML <a class="cite" href="sources.html#t12-22">[22]</a>.</li>
+<li><b>Gemini Cloud Assist</b> helps troubleshoot Managed Airflow and Workflows errors from logs (see Topic 6).</li>
+<li><b>Data Engineering Agent</b> in BigQuery builds Dataform pipelines that you then schedule with workflow configurations (Topic 6).</li></ul></div></div>
+<div class="callout pain"><b class="t">Guardrail</b><p>Agents can now create and edit jobs and DAGs. Keep orchestration definitions in Git, deploy through CI, and run jobs as service principals or service accounts with least privilege, so an agent&#39;s draft cannot silently change production schedules.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one job, several triggers, control flow inside the DAG</div><pre class="mermaid">flowchart LR
+  T1[&quot;Schedule 06:00 UTC&quot;] --&gt; J[&quot;Lakeflow job&quot;]
+  T2[&quot;Table update trigger&quot;] --&gt; J
+  T3[&quot;File arrival trigger&quot;] --&gt; J
+  J --&gt; A[&quot;list_regions notebook&lt;br/&gt;sets task value&quot;]
+  A --&gt; F[&quot;For each region&lt;br/&gt;concurrency 3&quot;]
+  F --&gt; P[&quot;process_region notebook&quot;]
+  P --&gt; C{&quot;If/else&lt;br/&gt;rows &gt; 0?&quot;}
+  C -- &quot;true&quot; --&gt; D[&quot;Refresh dashboard&quot;]
+  C -- &quot;false&quot; --&gt; N[&quot;Notify Slack&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  T1[&quot;Schedule 06:00 UTC&quot;] --&gt; J[&quot;Lakeflow job&quot;]
+  T2[&quot;Table update trigger&quot;] --&gt; J
+  T3[&quot;File arrival trigger&quot;] --&gt; J
+  J --&gt; A[&quot;list_regions notebook&lt;br/&gt;sets task value&quot;]
+  A --&gt; F[&quot;For each region&lt;br/&gt;concurrency 3&quot;]
+  F --&gt; P[&quot;process_region notebook&quot;]
+  P --&gt; C{&quot;If/else&lt;br/&gt;rows &gt; 0?&quot;}
+  C -- &quot;true&quot; --&gt; D[&quot;Refresh dashboard&quot;]
+  C -- &quot;false&quot; --&gt; N[&quot;Notify Slack&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: light serverless path vs Airflow-based path</div><pre class="mermaid">flowchart LR
+  CS[&quot;Cloud Scheduler&lt;br/&gt;cron&quot;] --&gt; WF[&quot;Workflows&lt;br/&gt;serverless steps&quot;]
+  EA[&quot;Eventarc&lt;br/&gt;file landed&quot;] --&gt; WF
+  WF --&gt; BQ[&quot;BigQuery job&quot;]
+  WF --&gt; CR[&quot;Cloud Run job&quot;]
+  OP[&quot;Orchestration Pipelines&lt;br/&gt;YAML + GitHub CI&quot;] --&gt; AF[&quot;Managed Airflow&lt;br/&gt;environment&quot;]
+  AF --&gt; BQ
+  AF --&gt; MS[&quot;Managed Spark batch&quot;]
+  AF --&gt; DF[&quot;Dataform run&quot;]
+  AF --&gt; DB[&quot;Databricks job&lt;br/&gt;DatabricksRunNowOperator&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  CS[&quot;Cloud Scheduler&lt;br/&gt;cron&quot;] --&gt; WF[&quot;Workflows&lt;br/&gt;serverless steps&quot;]
+  EA[&quot;Eventarc&lt;br/&gt;file landed&quot;] --&gt; WF
+  WF --&gt; BQ[&quot;BigQuery job&quot;]
+  WF --&gt; CR[&quot;Cloud Run job&quot;]
+  OP[&quot;Orchestration Pipelines&lt;br/&gt;YAML + GitHub CI&quot;] --&gt; AF[&quot;Managed Airflow&lt;br/&gt;environment&quot;]
+  AF --&gt; BQ
+  AF --&gt; MS[&quot;Managed Spark batch&quot;]
+  AF --&gt; DF[&quot;Dataform run&quot;]
+  AF --&gt; DB[&quot;Databricks job&lt;br/&gt;DatabricksRunNowOperator&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: choosing an orchestrator</div><pre class="mermaid">flowchart TB
+  Q{&quot;What do you orchestrate?&quot;} --&gt; Q1[&quot;Mostly Databricks work&quot;]
+  Q --&gt; Q2[&quot;Mostly Google APIs, low volume&quot;]
+  Q --&gt; Q3[&quot;Many systems, complex DAGs, backfills&quot;]
+  Q --&gt; Q4[&quot;BigQuery SQL only&quot;]
+  Q1 --&gt; R1[&quot;Lakeflow Jobs&quot;]
+  Q2 --&gt; R2[&quot;Workflows + Cloud Scheduler or Eventarc&quot;]
+  Q3 --&gt; R3[&quot;Managed Airflow&lt;br/&gt;optionally via Orchestration Pipelines&quot;]
+  Q4 --&gt; R4[&quot;Dataform workflow configurations&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q{&quot;What do you orchestrate?&quot;} --&gt; Q1[&quot;Mostly Databricks work&quot;]
+  Q --&gt; Q2[&quot;Mostly Google APIs, low volume&quot;]
+  Q --&gt; Q3[&quot;Many systems, complex DAGs, backfills&quot;]
+  Q --&gt; Q4[&quot;BigQuery SQL only&quot;]
+  Q1 --&gt; R1[&quot;Lakeflow Jobs&quot;]
+  Q2 --&gt; R2[&quot;Workflows + Cloud Scheduler or Eventarc&quot;]
+  Q3 --&gt; R3[&quot;Managed Airflow&lt;br/&gt;optionally via Orchestration Pipelines&quot;]
+  Q4 --&gt; R4[&quot;Dataform workflow configurations&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: retail sales feed lands at random times <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> 40 stores upload CSV files between 1 a.m. and 5 a.m. A fixed 6 a.m. cron sometimes runs before late stores finish and always waits when stores are early.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>File arrival trigger on the landing volume with "minimum time between triggers" of 15 minutes and "wait after last change" so bursts become one run.</li>
+<li>Add a 7 a.m. schedule as a second trigger (multiple triggers GA) to guarantee a daily run even if no file arrives; a job parameter override marks it as the "catch-up" run.</li>
+<li>Auto Loader inside the task makes the load idempotent (Topic 7).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Eventarc on Cloud Storage object finalize starts a Workflows execution that runs a BigQuery load and a Dataform invocation.</li>
+<li>A Cloud Scheduler job at 7 a.m. starts the same workflow as a catch-up. Because Scheduler is at-least-once, the workflow checks a control table before loading.</li></ul></div></div>
+<h3>Scenario B: Airflow estate meets a lakehouse <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a bank runs 300 Airflow DAGs on Managed Airflow (Gen 2) touching SFTP, mainframe extracts and BigQuery. A new Databricks team builds Spark pipelines.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Build each Spark pipeline as a Lakeflow job with its own retries and repair. Keep the inner DAG in Databricks.</li>
+<li>Expose one entry point per pipeline for Airflow.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Airflow stays the "outer" orchestrator and calls <code>DatabricksRunNowOperator</code> with job parameters. Upgrade Gen 2 environments off end-of-life versions to Gen 3.</li>
+<li>New BigQuery-only pipelines move to Orchestration Pipelines YAML on the same Airflow runner for GitHub-based promotion.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Double runs</b> from at-least-once schedulers or overlapping triggers.</td><td>Duplicate rows; two runs with the same logical date.</td><td>Make tasks idempotent (MERGE, overwrite by partition); max concurrent runs = 1 with queueing; control tables.</td></tr>
+<tr><td>2</td><td><b>Always-on Airflow bill</b> for a few daily DAGs.</td><td>Managed Airflow environment fee every hour in billing, low DAG count.</td><td>Move small pipelines to Workflows + Scheduler or Lakeflow Jobs; right-size Gen 3 workloads; delete idle test environments.</td></tr>
+<tr><td>3</td><td><b>Jobs owned by people</b> break when they leave.</td><td>Run-as or owner is a user; Airflow connections use personal tokens.</td><td>Run as service principals / service accounts; OAuth secrets for service principals; rotate.</td></tr>
+<tr><td>4</td><td><b>Full re-runs after one failure</b> waste hours and money.</td><td>Run history shows whole DAG re-executed.</td><td>Databricks repair runs; Airflow "clear" on failed tasks only; Workflows retries per step.</td></tr>
+<tr><td>5</td><td><b>Hitting limits</b>: 2,000 concurrent task runs, 50 file-arrival jobs without file events, Airflow worker slots.</td><td>HTTP 429; triggers not firing; queued Airflow tasks.</td><td>Enable file events; stagger schedules; use For each concurrency; scale Airflow workers.</td></tr>
+<tr><td>6</td><td><b>Silent failures</b>: nobody sees the email alert.</td><td>Stale dashboards noticed by users first.</td><td>Route failures to Slack/Teams/PagerDuty; duration thresholds; SLA queries on system tables or Cloud Monitoring.</td></tr>
+<tr><td>7</td><td><b>Unsupported Airflow versions</b>.</td><td>Version list shows end of support; security findings.</td><td>Track the 12-month Gen 3 support window; upgrade in a test environment first.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build the same small pipeline on both platforms: one step lists work, a loop processes it, a schedule and an event start it, and you recover from a failure.</p>
+<h3>Databricks (serverless jobs; DBUs billed while tasks run)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Setup in a SQL editor or notebook</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t12;
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t12.src (id <span class="k">INT</span>);
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t12.runs (region <span class="k">STRING</span>, run_date <span class="k">STRING</span>, ts <span class="k">TIMESTAMP</span>);</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 2. Notebook /Workspace/Users/&lt;you&gt;/t12/list_regions</span>
+regions = [<span class="s">&quot;EMEA&quot;</span>, <span class="s">&quot;AMER&quot;</span>, <span class="s">&quot;APAC&quot;</span>]
+dbutils.jobs.taskValues.set(key=<span class="s">&quot;regions&quot;</span>, value=regions)
+
+<span class="c"># 3. Notebook /Workspace/Users/&lt;you&gt;/t12/process_region</span>
+dbutils.widgets.text(<span class="s">&quot;region&quot;</span>, <span class="s">&quot;&quot;</span>)
+dbutils.widgets.text(<span class="s">&quot;run_date&quot;</span>, <span class="s">&quot;&quot;</span>)
+dbutils.widgets.text(<span class="s">&quot;fail_region&quot;</span>, <span class="s">&quot;none&quot;</span>)
+r = dbutils.widgets.get(<span class="s">&quot;region&quot;</span>)
+<span class="k">if</span> r == dbutils.widgets.get(<span class="s">&quot;fail_region&quot;</span>):
+    raise Exception(f<span class="s">&quot;simulated failure for {r}&quot;</span>)
+spark.sql(<span class="s">&quot;INSERT INTO main.t12.runs VALUES (:r, :d, current_timestamp())&quot;</span>,
+          args={<span class="s">&quot;r&quot;</span>: r, <span class="s">&quot;d&quot;</span>: dbutils.widgets.get(<span class="s">&quot;run_date&quot;</span>)})</code></pre></div><div class="codewrap"><span class="lang">json</span><button class="copy">Copy</button><pre class="code"><code>{
+  <span class="s">&quot;name&quot;</span>: <span class="s">&quot;t12-lab&quot;</span>,
+  <span class="s">&quot;max_concurrent_runs&quot;</span>: 1,
+  <span class="s">&quot;parameters&quot;</span>: [
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;run_date&quot;</span>, <span class="s">&quot;default&quot;</span>: <span class="s">&quot;{{job.start_time.iso_date}}&quot;</span>},
+    {<span class="s">&quot;name&quot;</span>: <span class="s">&quot;fail_region&quot;</span>, <span class="s">&quot;default&quot;</span>: <span class="s">&quot;APAC&quot;</span>}
+  ],
+  <span class="s">&quot;tasks&quot;</span>: [
+    {<span class="s">&quot;task_key&quot;</span>: <span class="s">&quot;list_regions&quot;</span>,
+     <span class="s">&quot;notebook_task&quot;</span>: {<span class="s">&quot;notebook_path&quot;</span>: <span class="s">&quot;/Workspace/Users/&lt;you&gt;/t12/list_regions&quot;</span>}},
+    {<span class="s">&quot;task_key&quot;</span>: <span class="s">&quot;per_region&quot;</span>,
+     <span class="s">&quot;depends_on&quot;</span>: [{<span class="s">&quot;task_key&quot;</span>: <span class="s">&quot;list_regions&quot;</span>}],
+     <span class="s">&quot;for_each_task&quot;</span>: {
+       <span class="s">&quot;inputs&quot;</span>: <span class="s">&quot;{{tasks.list_regions.values.regions}}&quot;</span>,
+       <span class="s">&quot;concurrency&quot;</span>: 3,
+       <span class="s">&quot;task&quot;</span>: {<span class="s">&quot;task_key&quot;</span>: <span class="s">&quot;per_region_iter&quot;</span>,
+                <span class="s">&quot;notebook_task&quot;</span>: {<span class="s">&quot;notebook_path&quot;</span>: <span class="s">&quot;/Workspace/Users/&lt;you&gt;/t12/process_region&quot;</span>,
+                                  <span class="s">&quot;base_parameters&quot;</span>: {<span class="s">&quot;region&quot;</span>: <span class="s">&quot;{{input}}&quot;</span>}}}}}
+  ],
+  <span class="s">&quot;triggers&quot;</span>: [
+    {<span class="s">&quot;schedule&quot;</span>: {<span class="s">&quot;quartz_cron_expression&quot;</span>: <span class="s">&quot;0 0 6 * * ?&quot;</span>, <span class="s">&quot;timezone_id&quot;</span>: <span class="s">&quot;UTC&quot;</span>},
+     <span class="s">&quot;overrides&quot;</span>: {<span class="s">&quot;job_parameters&quot;</span>: {<span class="s">&quot;fail_region&quot;</span>: <span class="s">&quot;none&quot;</span>}}},
+    {<span class="s">&quot;table_update&quot;</span>: {<span class="s">&quot;table_names&quot;</span>: [<span class="s">&quot;main.t12.src&quot;</span>], <span class="s">&quot;condition&quot;</span>: <span class="s">&quot;ANY_UPDATED&quot;</span>}}
+  ]
+}</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 4. Save the JSON above as job.json and create the job (no compute block = serverless)</span>
+<span class="k">databricks</span> jobs <span class="k">create</span> <span class="n">--json</span> @job.json            <span class="c"># prints {&quot;job_id&quot;: 123...}</span>
+<span class="k">databricks</span> jobs run-now 123                        <span class="c"># first run: APAC fails on purpose</span>
+<span class="k">databricks</span> jobs list-runs <span class="n">--job-id</span> 123 <span class="n">--limit</span> 1   <span class="c"># note the run_id and state FAILED</span>
+
+<span class="c"># 5. Repair: re-run only the failed iteration, with a new parameter value</span>
+<span class="k">databricks</span> jobs repair-run <span class="n">--json</span> &#x27;{<span class="s">&quot;run_id&quot;</span>: &lt;RUN_ID&gt;, <span class="s">&quot;rerun_all_failed_tasks&quot;</span>: true,
+  <span class="s">&quot;job_parameters&quot;</span>: {<span class="s">&quot;fail_region&quot;</span>: <span class="s">&quot;none&quot;</span>}}&#x27;
+
+<span class="c"># 6. Fire the table update trigger</span>
+<span class="k">databricks</span> api post /api/2.0/sql/statements <span class="n">--json</span> &#x27;{<span class="s">&quot;warehouse_id&quot;</span>: <span class="s">&quot;&lt;WH_ID&gt;&quot;</span>,
+  <span class="s">&quot;statement&quot;</span>: <span class="s">&quot;INSERT INTO main.t12.src VALUES (1)&quot;</span>}&#x27;
+<span class="c"># wait a few minutes, then: databricks jobs list-runs --job-id 123 --limit 2</span></code></pre></div>
+<p><b>Expected:</b> run 1 shows EMEA and AMER succeeded, APAC failed. After repair the same run ID ends SUCCEEDED and <code>main.t12.runs</code> has 3 rows; only APAC re-ran.
+After the INSERT, a new run appears with trigger type table update (it uses the default <code>fail_region</code> = APAC, so it fails again; change the default to <code>none</code> if you prefer).
+The job page shows two triggers.</p>
+<p class="small">Note: field names in the <code>triggers</code> array follow the triggers page example (schedule + <code>overrides.job_parameters</code>). If the CLI rejects <code>table_update</code> in the array, add it in the UI under <b>Add trigger</b>.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">databricks</span> jobs <span class="k">delete</span> 123
+-- SQL: DROP SCHEMA main.t12 CASCADE;
+<span class="k">databricks</span> workspace <span class="k">delete</span> /Workspace/Users/&lt;you&gt;/t12 <span class="n">--recursive</span></code></pre></div>
+<h3>Google Cloud (Workflows + Cloud Scheduler: within free tiers for this lab, BigQuery query bytes billed beyond 1 TiB free)</h3>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># wf.yaml - runs a BigQuery query through the connector and returns the row count</span>
+main:
+  steps:
+    - init:
+        assign:
+          - project: ${sys.get_env(<span class="s">&quot;GOOGLE_CLOUD_PROJECT_ID&quot;</span>)}
+    - runQuery:
+        try:
+          call: googleapis.bigquery.v2.jobs.query
+          args:
+            projectId: ${project}
+            body:
+              useLegacySql: false
+              query: <span class="s">&quot;SELECT COUNT(*) AS n FROM `bigquery-public-data.samples.shakespeare`&quot;</span>
+          result: q
+        retry: ${http.default_retry}
+    - done:
+        return: ${q.rows[0].f[0].v}</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">export</span> P=&lt;PROJECT_ID&gt; R=us-central1 SA=t12-wf@&lt;PROJECT_ID&gt;.iam.gserviceaccount.com
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> workflows.googleapis.com cloudscheduler.googleapis.com bigquery.googleapis.com
+<span class="k">gcloud</span> iam service-accounts <span class="k">create</span> t12-wf
+<span class="k">gcloud</span> <span class="k">projects</span> add-iam-policy-binding $P <span class="n">--member</span>=serviceAccount:$SA <span class="n">--role</span>=roles/bigquery.jobUser
+<span class="k">gcloud</span> <span class="k">projects</span> add-iam-policy-binding $P <span class="n">--member</span>=serviceAccount:$SA <span class="n">--role</span>=roles/workflows.invoker
+
+<span class="k">gcloud</span> workflows deploy t12-wf <span class="n">--source</span>=wf.yaml <span class="n">--location</span>=$R <span class="n">--service-account</span>=$SA
+<span class="k">gcloud</span> workflows run t12-wf <span class="n">--location</span>=$R          <span class="c"># prints result: &#x27;164656&#x27;</span>
+
+<span class="c"># Schedule it daily at 06:00 UTC</span>
+<span class="k">gcloud</span> scheduler jobs <span class="k">create</span> http t12-daily <span class="n">--location</span>=$R <span class="n">--schedule</span>=<span class="s">&quot;0 6 * * *&quot;</span> <span class="n">--time-zone</span>=UTC \
+  <span class="n">--uri</span>=<span class="s">&quot;https://workflowexecutions.googleapis.com/v1/projects/$P/locations/$R/workflows/t12-wf/executions&quot;</span> \
+  <span class="n">--http-method</span>=POST <span class="n">--message-body</span>=<span class="s">&#x27;{&quot;argument&quot;: &quot;{}&quot;}&#x27;</span> <span class="n">--oauth-service-account-email</span>=$SA
+<span class="k">gcloud</span> scheduler jobs run t12-daily <span class="n">--location</span>=$R   <span class="c"># force one run now</span>
+<span class="k">gcloud</span> workflows executions list t12-wf <span class="n">--location</span>=$R <span class="n">--limit</span>=2</code></pre></div>
+<p><b>Expected:</b> the direct run returns <code>164656</code> (rows in the Shakespeare sample). After <code>scheduler jobs run</code>, a second execution appears with state SUCCEEDED.</p>
+<h4>Optional, paid: Managed Airflow calling the Databricks job</h4>
+<p>Creating an environment takes about 25 minutes and bills every hour it exists. Pick a current Gen 3 image version from the version list <a class="cite" href="sources.html#t12-13">[13]</a>.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> composer environments <span class="k">create</span> t12-af <span class="n">--location</span>=$R <span class="n">--image-version</span>=&lt;CURRENT_COMPOSER_3_IMAGE&gt;
+<span class="k">gcloud</span> composer environments update t12-af <span class="n">--location</span>=$R <span class="n">--update-pypi-package</span>=apache-airflow-providers-<span class="k">databricks</span>
+<span class="c"># Create an Airflow connection &quot;databricks_default&quot; (host = workspace URL, OAuth service principal or token in Secret Manager)</span>
+<span class="k">gcloud</span> composer environments storage dags import <span class="n">--environment</span>=t12-af <span class="n">--location</span>=$R <span class="n">--source</span>=t12_dag.py</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># t12_dag.py</span>
+<span class="k">import</span> pendulum
+<span class="k">from</span> airflow <span class="k">import</span> DAG
+<span class="k">from</span> airflow.providers.databricks.operators.databricks <span class="k">import</span> DatabricksRunNowOperator
+
+<span class="k">with</span> DAG(<span class="s">&quot;t12_run_databricks&quot;</span>, start_date=pendulum.datetime(2026, 12, 1, tz=<span class="s">&quot;UTC&quot;</span>),
+         schedule=<span class="s">&quot;0 6 * * *&quot;</span>, catchup=<span class="k">False</span>) <span class="k">as</span> dag:
+    DatabricksRunNowOperator(task_id=<span class="s">&quot;run_t12_job&quot;</span>, databricks_conn_id=<span class="s">&quot;databricks_default&quot;</span>,
+                             job_id=123, job_parameters={<span class="s">&quot;fail_region&quot;</span>: <span class="s">&quot;none&quot;</span>})</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">gcloud</span> scheduler jobs <span class="k">delete</span> t12-daily <span class="n">--location</span>=$R <span class="n">--quiet</span>
+<span class="k">gcloud</span> workflows <span class="k">delete</span> t12-wf <span class="n">--location</span>=$R <span class="n">--quiet</span>
+<span class="k">gcloud</span> composer environments <span class="k">delete</span> t12-af <span class="n">--location</span>=$R <span class="n">--quiet</span>   <span class="c"># if created; also delete its bucket</span>
+<span class="k">gcloud</span> iam service-accounts <span class="k">delete</span> $SA <span class="n">--quiet</span></code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Orchestrator fee</td><td>None for Lakeflow Jobs; you pay for task compute (serverless jobs DBUs, job clusters, warehouses)</td><td>Managed Airflow: billed for running time of the environment <a class="cite" href="sources.html#t12-15">[15]</a>. Workflows: first 5,000 internal and 2,000 external steps a month free, then $0.01 per 1,000 internal and $0.025 per 1,000 external steps; retries count <a class="cite" href="sources.html#t12-17">[17]</a></td></tr>
+<tr><td>Scheduling</td><td>Included</td><td>Cloud Scheduler: $0.10 per job per month, 3 free jobs per billing account <a class="cite" href="sources.html#t12-19">[19]</a></td></tr>
+<tr><td>Managed Airflow rates <a class="cite" href="sources.html#t12-15">[15]</a></td><td>—</td><td>Gen 3: $0.06 per DCU-hour (sold as 1,000 milli DCU-hours), committed use discounts $0.054 (1 year) / $0.048 (3 years). Gen 2: environment fee Small $0.35/h, Medium $0.55/h, Large $0.85/h plus CPU, memory, storage</td></tr>
+<tr><td>Event triggers</td><td>File arrival and table update: no extra fee beyond storage listing</td><td>Eventarc: priced per event (Standard has free Google sources); see Eventarc pricing</td></tr>
+<tr><td>Orchestration Pipelines</td><td>—</td><td>No separate fee found; you pay for the Managed Airflow runner environment and the actions it runs</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 20 daily pipelines, each about 10 steps, us-central1, list prices, month of 730 hours. Task compute (Spark, BigQuery) is the same order on both sides and is left out.</p>
+<ul><li><b>Managed Airflow (Gen 2), Small, always on:</b> fee 730 × $0.35 ≈ $256, plus CPU, memory and database (the pricing page example shows about $20 for 180 hours, so about $80 for 730) ≈ <b>$340 a month</b> <a class="cite" href="sources.html#t12-15">[15]</a>.</li>
+<li><b>Managed Airflow (Gen 3):</b> assumed average 3 DCU × 730 h × $0.06 ≈ <b>$131 a month</b> plus database storage. Your DCU use depends on workers and scheduler size.</li>
+<li><b>Workflows + Cloud Scheduler:</b> 20 × 10 × 30 = 6,000 internal steps → 1,000 over free → $0.01; Scheduler 17 paid jobs × $0.10 = $1.70 → <b>about $2 a month</b>.</li>
+<li><b>Lakeflow Jobs:</b> <b>$0</b> for orchestration. Note: an always-running <i>continuous</i> job or an all-purpose cluster can cost far more than any orchestrator.</li></ul>
+<p>Lesson: Airflow earns its fixed cost with many complex DAGs, not with a handful of daily jobs.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>DAG of tasks</td><td>Lakeflow job</td><td>Airflow DAG; Workflows steps; Orchestration Pipelines YAML</td><td>Airflow DAGs are Python code with logical dates and backfills; jobs are JSON/YAML with run IDs. Backfill logic must be rebuilt.</td></tr>
+<tr><td>Passing small values</td><td>Task values, dynamic value references</td><td>Airflow XCom; Workflows variables</td><td>XCom size limits and serialization differ; keep values small on both.</td></tr>
+<tr><td>Loop over a list</td><td>For each task (no nesting)</td><td>Airflow dynamic task mapping; Workflows <code>for</code> + <code>parallel</code></td><td>Nested loops need a Run Job task on Databricks.</td></tr>
+<tr><td>Branching</td><td>If/else task, run conditions</td><td><code>BranchPythonOperator</code>, trigger rules; Workflows <code>switch</code></td><td>Trigger rule names differ from run condition names.</td></tr>
+<tr><td>Cron</td><td>Scheduled trigger (Quartz cron, with seconds field)</td><td>Cloud Scheduler / Airflow (unix cron, 5 fields)</td><td>Quartz has 6–7 fields and <code>?</code>; convert carefully, and set time zones explicitly.</td></tr>
+<tr><td>Event start</td><td>File arrival, table update triggers</td><td>Eventarc → Workflows; Airflow sensors</td><td>Sensors hold worker slots; prefer deferrable sensors or Eventarc.</td></tr>
+<tr><td>Partial re-run</td><td>Repair run</td><td>Airflow "clear" failed tasks; re-execute workflow</td><td>Workflows has no repair; design steps to be skippable on re-run.</td></tr>
+<tr><td>Identity</td><td>Run as service principal</td><td>Environment or workflow service account</td><td>Per-task identity is easier in Airflow (connections); plan least privilege per job.</td></tr>
+<tr><td>SQL-only schedule</td><td>SQL task or pipeline in a job</td><td>Dataform workflow configuration / scheduled query</td><td>Dataform needs a compile step about an hour before execution.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is a DAG, and what starts a Lakeflow job run?</summary><p>A directed acyclic graph: tasks with dependencies and no cycles. A run starts from a schedule, a file arrival, a table update, a job completion (Beta), a model update, continuous mode, a manual click, an API call, or an external tool like Airflow.</p></details><details class="qa"><summary>2. (Basic) When would you pick Workflows over Managed Airflow?</summary><p>For API-driven, low-volume sequences where you want serverless pay-per-step pricing and no environment to run or upgrade. Pick Airflow for many complex DAGs, backfills, rich operators, or an existing Airflow team.</p></details><details class="qa"><summary>3. (Intermediate) How do you pass a list from one task to a loop in Lakeflow Jobs?</summary><p>Set it with <code>dbutils.jobs.taskValues.set</code> in a Python notebook, then point a For each task's inputs at <code>{{tasks.&lt;task&gt;.values.&lt;key&gt;}}</code> and reference <code>{{input}}</code> in the nested task. Tune concurrency.</p></details><details class="qa"><summary>4. (Intermediate) Cloud Scheduler is at-least-once. What does that mean for your design?</summary><p>A job can fire twice. Targets must be idempotent: MERGE instead of INSERT, overwrite by partition, or check a run-control table keyed by logical date before doing work.</p></details><details class="qa"><summary>5. (Senior) A team has Airflow orchestrating 300 DAGs and now adopts Databricks. How do you split responsibilities?</summary><p>Keep Airflow as the cross-system outer orchestrator. Each Databricks pipeline becomes a Lakeflow job (inner DAG, retries, repair, serverless) called by <code>DatabricksRunNowOperator</code> with job parameters. Use a service principal with OAuth, pass logical dates as parameters for idempotency, and monitor with both Airflow and system tables. Over time, move Databricks-only DAGs fully into Lakeflow Jobs to cut Airflow load.</p></details><details class="qa"><summary>6. (Senior) What is Orchestration Pipelines, and what would you check before adopting it?</summary><p>A GA (Aug 2026) declarative YAML and CI/CD layer that deploys pipelines to a Managed Airflow runner environment. Check: you still pay for the Airflow environment; deployment is GitHub only; the CLI is still under <code>gcloud beta</code>; supported action types cover your systems; and how it coexists with hand-written DAGs in the same environment.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>How many triggers can one Lakeflow job have since December 2026, and which trigger can't be combined?</li>
+<li>Which Databricks operator does the docs recommend for Airflow, and which API does it call?</li>
+<li>What delivery guarantee does Cloud Scheduler give?</li>
+<li>What runs Orchestration Pipelines under the hood?</li>
+<li>True or false: Lakeflow Jobs charges an orchestration fee per job run.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Up to 5; continuous can't be combined with others.</li><li><code>DatabricksRunNowOperator</code>, calling the Jobs <code>run-now</code> API.</li><li>At least once, so targets must be idempotent.</li><li>A Managed Service for Apache Airflow environment (Gen 2 or Gen 3).</li><li>False. You pay only for the compute tasks use.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Lakeflow pipelines (formerly DLT) inside jobs; Dataform pipelines</td><td>Both</td><td>Topics 8 and 10</td></tr>
+<tr><td>Auto Loader, Lakeflow Connect, BigQuery Data Transfer Service schedules</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Declarative Automation Bundles, Terraform, Cloud Build deployment of jobs and DAGs</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Job run system tables, Cloud Monitoring for Airflow and Workflows, SLAs</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Serverless usage policies, job cost attribution</td><td>Databricks</td><td>Topic 25</td></tr>
+<tr><td>Deployment jobs for MLflow 3 (GA Dec 18, 2026), Managed Pipelines (formerly Vertex AI Pipelines)</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>BigQuery scheduled queries, BigQuery pipelines in Studio</td><td>Google Cloud</td><td><b>Only mentioned here.</b> Proposed: Topic 10.</td></tr>
+<tr><td>Cloud Run jobs and Cloud Tasks as task runners</td><td>Google Cloud</td><td><b>Gap.</b> Proposed: Topic 22 or 23.</td></tr>
+<tr><td>Notification recipient admin controls (Beta, Dec 21, 2026)</td><td>Databricks</td><td><b>Gap.</b> Proposed: Topic 15.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2><h3>Official docs (checked 2026-12-23)</h3><ol><li id="t12-1"><a href="https://docs.databricks.com/aws/en/jobs/">Databricks: Lakeflow Jobs</a> (Nov 5, 2026)</li><li id="t12-2"><a href="https://docs.databricks.com/aws/en/jobs/triggers">Databricks: Automating jobs with schedules and triggers</a> (Dec 16, 2026)</li><li id="t12-3"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li><li id="t12-4"><a href="https://docs.databricks.com/aws/en/jobs/configure-task">Databricks: Configure and edit tasks (task types)</a> (Nov 13, 2026)</li><li id="t12-5"><a href="https://docs.databricks.com/aws/en/jobs/for-each">Databricks: Use a For each task to run another task in a loop</a> (Nov 13, 2026)</li><li id="t12-6"><a href="https://docs.databricks.com/aws/en/jobs/task-values">Databricks: Use task values to pass information between tasks</a> (Nov 5, 2026)</li><li id="t12-7"><a href="https://docs.databricks.com/aws/en/jobs/repair-job-failures">Databricks: Troubleshoot and repair job failures</a> (Dec 10, 2026)</li><li id="t12-8"><a href="https://docs.databricks.com/aws/en/jobs/how-to/use-airflow-with-jobs">Databricks: Orchestrate Lakeflow Jobs with Apache Airflow</a> (Nov 5, 2026)</li><li id="t12-9"><a href="https://docs.databricks.com/aws/en/jobs/run-serverless-jobs">Databricks: Run your Lakeflow Jobs with serverless compute</a> (Nov 6, 2026)</li><li id="t12-10"><a href="https://docs.databricks.com/aws/en/jobs/file-arrival-triggers">Databricks: Trigger jobs when new files arrive</a> (Nov 13, 2026)</li><li id="t12-11"><a href="https://docs.databricks.com/aws/en/jobs/trigger-table-update">Databricks: Trigger jobs when source tables are updated</a> (Nov 6, 2026)</li><li id="t12-12"><a href="https://docs.cloud.google.com/composer/docs/composer-3/composer-overview">Google Cloud: Managed Service for Apache Airflow (Gen 3) overview</a> (2026-12-21)</li><li id="t12-13"><a href="https://docs.cloud.google.com/composer/docs/composer-versioning-overview">Google Cloud: Managed Airflow versioning overview</a> (2026-12-21)</li><li id="t12-14"><a href="https://docs.cloud.google.com/composer/docs/composer-3/manage-dags">Google Cloud: Add and update DAGs</a> (2026-12-21)</li><li id="t12-15"><a href="https://cloud.google.com/composer/pricing">Google Cloud: Managed Airflow pricing</a> (no date shown)</li><li id="t12-16"><a href="https://docs.cloud.google.com/workflows/docs/overview">Google Cloud: Workflows overview</a> (2026-12-10)</li><li id="t12-17"><a href="https://cloud.google.com/workflows/pricing">Google Cloud: Workflows pricing</a> (no date shown)</li><li id="t12-18"><a href="https://docs.cloud.google.com/scheduler/docs/overview">Google Cloud: Cloud Scheduler overview</a> (2026-12-15)</li><li id="t12-19"><a href="https://cloud.google.com/scheduler/pricing">Google Cloud: Cloud Scheduler pricing</a> (no date shown)</li><li id="t12-20"><a href="https://docs.cloud.google.com/dataform/docs/workflow-configurations">Google Cloud: Schedule runs with Dataform workflow configurations</a> (2026-12-10)</li><li id="t12-21"><a href="https://docs.cloud.google.com/eventarc/docs/overview">Google Cloud: Eventarc overview</a> (2026-12-10)</li><li id="t12-22"><a href="https://docs.cloud.google.com/orchestration-pipelines/overview">Google Cloud: Orchestration Pipelines overview</a> (date not captured)</li><li id="t12-23"><a href="https://docs.cloud.google.com/orchestration-pipelines/release-notes">Google Cloud: Orchestration Pipelines release notes</a> (checked 2026-12-23)</li><li id="t12-24"><a href="https://docs.cloud.google.com/orchestration-pipelines/deploy-orchestration-pipelines">Google Cloud: Deploy orchestration pipelines</a> (2026-12-10)</li></ol><h3>O&#39;Reilly</h3><p>Not read.</p><h3>Blogs and talks</h3><p>None used.</p><h3>Customer stories</h3><p>None used. Scenarios are made up for illustration.</p><p><b>Confidence:</b> High for Databricks triggers, task types and limits, and for Google Cloud product scope and pricing (all read on 2026-12-23). Medium for exact JSON field names of the new multi-trigger <code>triggers</code> array and for the Managed Airflow always-on estimate, which is my arithmetic from the pricing page example.</p><div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Orchestration features changed in December 2026 (multiple triggers, repair while running), so current docs come first.</p></div></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Lakeflow Jobs is a built-in, fee-free orchestrator with event triggers, loops, branches and repair. Use it for Databricks work.</li>
+<li>On Google Cloud, match the tool to the job: Workflows + Scheduler/Eventarc for light serverless glue, Managed Airflow for big DAG estates, Dataform schedules for SQL only.</li>
+<li>Orchestration Pipelines is new and GA, but it is a layer on Managed Airflow, not a replacement for it.</li>
+<li>Design every task to be idempotent; schedulers retry and fire twice.</li>
+<li>Run production as service principals or service accounts, never as people.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/jobs/">Lakeflow Jobs</a> · <a href="https://docs.databricks.com/aws/en/jobs/triggers">Triggers</a> · <a href="https://docs.databricks.com/aws/en/jobs/repair-job-failures">Repair runs</a> · <a href="https://docs.databricks.com/aws/en/jobs/how-to/use-airflow-with-jobs">Airflow with Lakeflow Jobs</a></li>
+<li><a href="https://docs.cloud.google.com/composer/docs/composer-3/composer-overview">Managed Airflow (Gen 3)</a> · <a href="https://docs.cloud.google.com/workflows/docs/overview">Workflows</a> · <a href="https://docs.cloud.google.com/orchestration-pipelines/overview">Orchestration Pipelines</a> · <a href="https://docs.cloud.google.com/scheduler/docs/overview">Cloud Scheduler</a> · <a href="https://docs.cloud.google.com/eventarc/docs/overview">Eventarc</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
