@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 27 — Capstone B: the same system on Google Cloud, plus hybrid/multi-cloud and migration plan</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 27</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters: business case and requirements</a></li><li><a href="#databricks">2. Databricks in the hybrid and migration design: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud design: MVP → full platform → production hardening</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams: Google Cloud and hybrid</a></li><li><a href="#scenarios">6. Customer variants: native, hybrid, multi-cloud</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab: Terraform, SQL, Python and hybrid skeleton</a></li><li><a href="#cost">9. Cost: monthly estimate for the reference system</a></li><li><a href="#migration">10. Migration: phased plans in both directions and risk register</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways, course completion and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span><span class="badge b-lvl">Capstone</span>
+<h1>Topic 27 of 27 — Capstone B: the same system on Google Cloud, plus hybrid/multi-cloud and migration plan</h1>
+<p>The Topic 26 retail platform rebuilt on Google Cloud layer by layer, a hybrid design where Databricks and BigQuery share one Iceberg copy, phased migrations in both directions with a risk register, and a course wrap-up.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium</b> (design is our own; product facts are from current docs) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters: business case and requirements</h2>
+<p>Many companies don't pick one platform. They have apps on Google Cloud, a data team on Databricks, an acquisition on the other side, or a CFO asking "what would it cost to move?".
+This capstone answers three questions for the same made-up retailer as <a href="26-capstone-databricks.html">Topic 26</a>: <b>how would we build it on Google Cloud</b>, <b>how do we run both without copying data</b>, and
+<b>how would we migrate</b> in either direction safely.</p>
+<h3>The business case (continued)</h3>
+<p>Northwind Omni (made up for illustration) runs its e-commerce apps on Google Cloud and uses Google Workspace. Marketing wants Looker and Gemini-based conversational analytics;
+the data team already knows Databricks. Leadership asks for: (1) a Google Cloud-native reference design, (2) a hybrid option that avoids two copies of 300 TB, and (3) a costed,
+phased migration plan with risks, in case they consolidate later.</p>
+<h3>Requirements (same as Topic 26, plus two)</h3>
+<table><thead><tr><th>#</th><th>Requirement</th><th>Google Cloud answer (section 3)</th><th>Topics</th></tr></thead><tbody>
+<tr><td>a</td><td>~5 TB/day clickstream and order events, &lt; 1 min to bronze</td><td>Pub/Sub or Managed Kafka, BigQuery subscription or Dataflow</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a></td></tr>
+<tr><td>b</td><td>CDC from Postgres and Oracle, &lt; 5 min</td><td>Datastream</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="22-operational-data.html">Topic 22</a></td></tr>
+<tr><td>c</td><td>Medallion with quality checks</td><td>BigQuery + Iceberg managed tables, Dataform assertions, Knowledge Catalog DQ</td><td><a href="03-storage-foundations.html">Topic 3</a>, <a href="08-batch-etl-medallion.html">Topic 8</a>, <a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a></td></tr>
+<tr><td>d</td><td>Governed metrics and BI for 200 analysts</td><td>LookML + Looker</td><td><a href="14-catalog-lineage-semantic.html">Topic 14</a>, <a href="17-bi-dashboards.html">Topic 17</a></td></tr>
+<tr><td>e</td><td>Demand forecasting with feature store, serving, monitoring</td><td>Gemini platform Pipelines, Feature store, Model registry, inference, Model monitoring</td><td><a href="20-classic-ml-mlops.html">Topic 20</a></td></tr>
+<tr><td>f</td><td>RAG customer-service agent + analytics agent</td><td>ADK + Agent runtime + RAG Engine; Conversational Analytics</td><td><a href="18-conversational-analytics.html">Topic 18</a>, <a href="19-unstructured-multimodal.html">Topic 19</a>, <a href="21-genai-agents.html">Topic 21</a></td></tr>
+<tr><td>g</td><td>PII masking and audit</td><td>Sensitive Data Protection, column-level security and masking, VPC Service Controls, Model Armor</td><td><a href="15-governance-security.html">Topic 15</a></td></tr>
+<tr><td>h</td><td>CI/CD, observability, DR, FinOps</td><td>Terraform + Cloud Build, Cloud Monitoring, BigQuery managed DR, billing export</td><td><a href="23-devops-cicd.html">Topic 23</a>, <a href="24-observability-dr.html">Topic 24</a>, <a href="25-finops.html">Topic 25</a></td></tr>
+<tr><td>i</td><td>Hybrid: one data copy for both engines</td><td>Iceberg + catalog federation both ways (section 5)</td><td><a href="03-storage-foundations.html">Topic 3</a>, <a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a></td></tr>
+<tr><td>j</td><td>Migration plan with risks</td><td>Section 10</td><td>all</td></tr>
+</tbody></table>
+<div class="callout info"><b class="t">Mental model</b><p>On Google Cloud the system is a set of <b>managed services joined by BigQuery</b>: events and CDC land in BigQuery (or Iceberg tables it manages), SQL transforms run as BigQuery jobs,
+Looker and Gemini read the same tables, and Knowledge Catalog governs them. Design it against the Well-Architected Framework <a class="cite" href="sources.html#t27-1">[1]</a> and the Architecture Center reference architectures <a class="cite" href="sources.html#t27-2">[2]</a>.
+For hybrid, think <b>"one writer per table, many readers"</b>: data lives once as Iceberg in Cloud Storage, each table has exactly one engine that writes it, and the other engine reads it through
+catalog federation <a class="cite" href="sources.html#t27-10">[10]</a><a class="cite" href="sources.html#t27-12">[12]</a>.</p></div></section><section class="card" id="databricks"><h2>2. Databricks in the hybrid and migration design: basic → advanced</h2>
+<p>In this capstone Databricks plays two roles: the <b>source platform</b> of a migration, and the <b>partner engine</b> in the hybrid design. Everything below assumes a Databricks workspace
+<b>on Google Cloud</b> for the hybrid (the Google Cloud Lakehouse catalog federation feature requires it <a class="cite" href="sources.html#t27-12">[12]</a>); the Topic 26 design itself, built on the Databricks reference architecture <a class="cite" href="sources.html#t27-17">[17]</a>, is unchanged.</p>
+<h3>Basic: make Databricks data readable by other engines</h3>
+<ul>
+<li><b>External locations on Cloud Storage</b> (<a href="03-storage-foundations.html">Topic 3</a>, <a href="15-governance-security.html">Topic 15</a>): catalogs that BigQuery should read must store data in an external location, not default workspace storage; the Google Cloud
+federation tutorial does not support catalogs that use default storage <a class="cite" href="sources.html#t27-11">[11]</a>.</li>
+<li><b>Iceberg-readable tables</b>: write gold as Unity Catalog managed Iceberg tables (GA) or Delta tables with <b>Iceberg reads</b> (formerly UniForm) so Iceberg clients see Iceberg metadata.</li>
+<li><b>Unity Catalog Iceberg REST catalog</b> <a class="cite" href="sources.html#t27-13">[13]</a>: Iceberg clients connect to <code>&lt;workspace-url&gt;/api/2.1/unity-catalog/iceberg-rest</code> with credential vending.
+Note that UC rejects Iceberg <b>equality-delete</b> files from external writers, so keep Databricks as the only writer of these tables.</li>
+<li><b>Grants for the external reader</b>: a service principal for Google Cloud gets <code>USE CATALOG</code>, <code>USE SCHEMA</code>, <code>SELECT</code> and <code>EXTERNAL USE SCHEMA</code> <a class="cite" href="sources.html#t27-11">[11]</a>.</li>
+</ul>
+<h3>Intermediate: read Google Cloud data from Databricks</h3>
+<ul>
+<li><b>Google Cloud Lakehouse catalog federation</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t27-12">[12]</a>: a Unity Catalog <i>connection</i> of type <code>GOOGLE_CLOUD_LAKEHOUSE</code> and a <i>foreign catalog</i> mirror tables from the
+Lakehouse runtime catalog, including BigQuery-managed Iceberg tables. Foreign tables are <b>read-only</b>; queries run on Databricks compute.</li>
+<li><b>Requirements</b> <a class="cite" href="sources.html#t27-12">[12]</a>: workspace on Google Cloud; Databricks Runtime 18 LTS or later, or a pro/serverless SQL warehouse (dedicated clusters are not supported);
+the service account needs <code>roles/storage.objectViewer</code>, plus <code>roles/bigquery.dataViewer</code> for BigQuery-managed tables; with VPC Service Controls, allow the Databricks egress IPs.</li>
+<li><b>Warehouse paths</b>: a Lakehouse catalog (<code>bl://projects/&lt;p&gt;/catalogs/&lt;c&gt;</code>), a bucket (<code>gs://…</code>) or BigQuery-managed Iceberg (<code>bq://projects/&lt;p&gt;</code>) <a class="cite" href="sources.html#t27-12">[12]</a>.</li>
+</ul>
+<h3>Advanced: run the platform across clouds</h3>
+<ul>
+<li><b>Single writer rule</b> enforced by permissions: only Databricks pipelines have <code>MODIFY</code> on Databricks-owned tables; only BigQuery/Dataform service accounts write Google-owned Iceberg tables.</li>
+<li><b>Governance in two places</b>: Unity Catalog grants and ABAC protect the Databricks side; BigQuery row/column security and masking apply on federated tables in BigQuery (Google Cloud blog, 2026).
+Keep PII masked before data crosses (gold without raw PII), so you don't depend on two policy engines agreeing.</li>
+<li><b>Lineage and catalog</b>: UC lineage covers Databricks jobs; Knowledge Catalog covers BigQuery jobs; cross-engine lineage is partial, so document table ownership in both catalogs (<a href="14-catalog-lineage-semantic.html">Topic 14</a>).</li>
+<li><b>DR</b>: the Databricks side uses the Topic 26 approach (managed DR where available on AWS/Azure; on Google Cloud, verify availability, otherwise IaC redeploy plus storage replication) (<a href="24-observability-dr.html">Topic 24</a>).</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud design: MVP → full platform → production hardening</h2>
+<p>The full Google Cloud design, layer by layer. Status badges come from the course status data, checked 2026-12-23. Note that the old <b>analytics lakehouse Jump Start Solution</b> is no longer
+maintained; Google points to Application Design Center instead <a class="cite" href="sources.html#t27-16">[16]</a>, so build from the pieces below.</p>
+<h3>Basic: the MVP (weeks 1–6)</h3>
+<ul>
+<li><b>Resource hierarchy</b> (<a href="01-platform-overview.html">Topic 1</a>, <a href="15-governance-security.html">Topic 15</a>): organization → folder <code>retail-data</code> → projects <code>retail-dev</code>, <code>retail-stg</code>, <code>retail-prod</code>, plus a shared
+<code>retail-ops</code> project for logging and billing export. All created with Terraform from day one.</li>
+<li><b>(a) Events</b> (<a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a>): apps publish JSON or Avro to a <b>Pub/Sub</b> <span class="badge b-lvl">no release label</span> topic with a schema. A <b>BigQuery subscription</b> writes each message into a bronze table,
+with no extra BigQuery ingestion charge <a class="cite" href="sources.html#t27-14">[14]</a>. No pipeline code to run.</li>
+<li><b>(c) Medallion</b> (<a href="08-batch-etl-medallion.html">Topic 8</a>, <a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a>): <b>Dataform</b> <span class="badge b-lvl">no release label</span> repository with SQLX models: silver (typed, deduplicated, incremental) and gold (daily sales), with <b>assertions</b>
+(non-null, unique keys, row conditions) that fail the run. Tables partitioned by date and clustered by store and SKU (<a href="13-performance-tuning.html">Topic 13</a>).</li>
+<li><b>(d) BI</b> (<a href="17-bi-dashboards.html">Topic 17</a>): a Looker <span class="badge b-lvl">no release label</span> explore and dashboard on gold; or Data Studio for a quick start.</li>
+<li><b>(g) Governance baseline</b>: IAM groups at dataset level; an authorized view that masks email for analysts.</li>
+<li><b>Compute model</b>: BigQuery on-demand during the MVP; switch to Editions reservations once the workload is steady (<a href="04-compute.html">Topic 4</a>, <a href="25-finops.html">Topic 25</a>).</li>
+</ul>
+<h3>Intermediate: the full platform (months 2–4)</h3>
+<ul>
+<li><b>(a) Stream processing</b>: <b>Dataflow</b> <span class="badge b-lvl">no release label</span> (Apache Beam) between Pub/Sub and BigQuery when you need sessionization, dedup windows, late-data handling or enrichment.
+Use <b>Managed Service for Apache Kafka</b> <span class="badge b-lvl">no release label</span> if many services already speak Kafka. BigQuery <b>continuous queries</b> <span class="badge b-lvl">no release label</span> (stateful operations in Preview) can push SQL results to Pub/Sub for real-time actions.</li>
+<li><b>(b) CDC</b> (<a href="22-operational-data.html">Topic 22</a>): <b>Datastream</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t27-5">[5]</a>, serverless CDC. You define <i>connection profiles</i> (source and destination), optional <i>private connectivity</i>
+configurations, and <i>streams</i>. Sources include PostgreSQL and Oracle; destinations are BigQuery (tables kept in sync, with merge or append mode) or Cloud Storage.</li>
+<li><b>Open storage</b> (<a href="03-storage-foundations.html">Topic 3</a>): high-volume bronze/silver as <b>Iceberg managed tables</b> <span class="badge b-ok">GA</span> (BigQuery tables for Apache Iceberg in your bucket), registered in the <b>Lakehouse runtime catalog</b> <span class="badge b-ok">GA</span>
+(formerly BigLake metastore) and exposed through its Iceberg REST endpoint <span class="badge b-ok">GA</span>, so Managed Service for Apache Spark (formerly Dataproc) and other engines read the same copy.</li>
+<li><b>(c) Quality</b>: Knowledge Catalog (formerly Dataplex Universal Catalog) <b>data quality scans</b> and <b>profiling</b> <span class="badge b-ok">GA</span> on silver and gold, publishing results to the catalog.</li>
+<li><b>(d) Semantic layer</b> (<a href="14-catalog-lineage-semantic.html">Topic 14</a>): <b>LookML</b> <span class="badge b-lvl">no release label</span> views and explores define revenue, margin and conversion once; Looker dashboards for analysts.</li>
+<li><b>(f) Analytics agent</b> (<a href="18-conversational-analytics.html">Topic 18</a>): <b>Conversational Analytics</b> <span class="badge b-ok">GA</span> data agents in BigQuery and Looker <a class="cite" href="sources.html#t27-6">[6]</a>: knowledge sources (tables, views, LookML explores), instructions, and
+<b>verified queries</b> (formerly golden queries). Apps embed it with the Conversational Analytics API <span class="badge b-beta">Preview</span>.</li>
+<li><b>(e) ML</b> (<a href="20-classic-ml-mlops.html">Topic 20</a>) <a class="cite" href="sources.html#t27-4">[4]</a>: features computed in BigQuery and registered in the <b>Feature store</b> <span class="badge b-lvl">no release label</span> (BigQuery as the offline store, online serving for low-latency lookups);
+training in <b>Pipelines</b> <span class="badge b-lvl">no release label</span>; models in the <b>Model registry</b>; nightly batch prediction to a gold table and an online endpoint for what-if calls. Target MLOps level 1:
+automated pipeline with continuous training triggered on schedule or drift <a class="cite" href="sources.html#t27-4">[4]</a>.</li>
+<li><b>(f) RAG agent</b> (<a href="19-unstructured-multimodal.html">Topic 19</a>, <a href="21-genai-agents.html">Topic 21</a>) <a class="cite" href="sources.html#t27-3">[3]</a>: documents uploaded to Cloud Storage trigger chunking and embedding; vectors in <b>RAG Engine</b> <span class="badge b-lvl">no release label</span> or Agent retrieval (formerly Vector Search 2.0);
+an <b>ADK</b> <span class="badge b-lvl">no release label</span> agent on <b>Agent runtime</b> <span class="badge b-lvl">no release label</span> (formerly Vertex AI Agent Engine) with <b>Sessions</b> and <b>Memory Bank</b> <span class="badge b-ok">GA</span>, and a tool that reads order status from AlloyDB or Cloud SQL (<a href="22-operational-data.html">Topic 22</a>).
+The RAG reference architectures <a class="cite" href="sources.html#t27-2">[2]</a> offer variants with Vector Search, AlloyDB, Cloud SQL on GKE, Spanner GraphRAG and private connectivity.</li>
+<li><b>Orchestration</b> (<a href="12-orchestration.html">Topic 12</a>): Dataform workflow schedules for SQL; Managed Service for Apache Airflow (formerly Cloud Composer) or Workflows when you chain Datastream checks, Dataform, Pipelines runs and Looker cache refresh.</li>
+</ul>
+<h3>Advanced: production hardening (months 4–6)</h3>
+<ul>
+<li><b>Security</b> (<a href="15-governance-security.html">Topic 15</a>): Sensitive Data Protection discovery profiles tag PII; column-level security and dynamic masking on those columns; row-level security per region;
+<b>VPC Service Controls</b> perimeter around BigQuery, Cloud Storage and the Gemini platform; workload identity federation for CI (no service account keys).</li>
+<li><b>Agent safety</b> (<a href="21-genai-agents.html">Topic 21</a>): <b>Model Armor</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t27-7">[7]</a> templates screen prompts and responses for prompt injection and jailbreaks, sensitive data (through Sensitive Data Protection),
+harmful content and malicious URLs; under VPC Service Controls it needs a Private Service Connect endpoint for regional endpoints. Agent Identity <span class="badge b-beta">Preview</span> gives each agent its own principal.
+Evals (formerly Gen AI evaluation service) as a release gate; Model monitoring <span class="badge b-beta">Preview</span> for the forecast model.</li>
+<li><b>Deploying agents</b> <a class="cite" href="sources.html#t27-8">[8]</a>: Agent runtime accepts source files (good for CI/CD and Terraform), a Dockerfile, a container image (any language), a Git repository, Developer Connect, or the SDK;
+the non-container methods are Python only.</li>
+<li><b>DR</b> (<a href="24-observability-dr.html">Topic 24</a>) <a class="cite" href="sources.html#t27-9">[9]</a>: BigQuery <b>managed disaster recovery</b> <span class="badge b-unk">unknown — not verified</span> needs the <b>Enterprise Plus</b> edition; it pairs a primary and secondary region with standby compute.
+A <i>soft</i> failover waits for replication; a <i>hard</i> failover is immediate but can lose recent data and access-control changes that were not replicated, so manage ACLs in Terraform and re-apply.
+Don't fail over more often than every 10 minutes. Use it only for tier-1 datasets because Enterprise Plus costs more; tier-2 rebuilds from Cloud Storage (dual-region buckets).</li>
+<li><b>Observability</b> (<a href="24-observability-dr.html">Topic 24</a>): Cloud Monitoring dashboards and alerts (Pub/Sub backlog age, Dataflow lag, Datastream freshness, Dataform failures, endpoint latency);
+<code>INFORMATION_SCHEMA.JOBS</code> for slow and costly queries; Cloud Logging sinks to BigQuery.</li>
+<li><b>FinOps</b> (<a href="25-finops.html">Topic 25</a>): billing export to BigQuery, labels on every resource, budgets with Pub/Sub alerts, <b>cost anomaly detection</b> <span class="badge b-ok">GA</span>, reservations per team with BigQuery workload management
+(formerly capacity management), custom quotas on bytes per user for on-demand projects.</li>
+<li><b>Release discipline</b> (<a href="23-devops-cicd.html">Topic 23</a>): Terraform and Cloud Build (or GitHub Actions) promote Dataform, Pipelines and agent code dev → staging → prod; review it against the Well-Architected
+Framework pillars and its AI/ML and agentic AI perspectives <a class="cite" href="sources.html#t27-1">[1]</a>.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<p>The same two kinds of AI as <a href="26-capstone-databricks.html">Topic 26</a>: assistants that help build the platform, and agents the business uses.</p>
+<table class="vs"><thead><tr><th>Job</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>In the hybrid design</th></tr></thead><tbody>
+<tr><td>Build pipelines</td><td>Genie Code agent mode</td><td>Data Engineering Agent, Gemini in BigQuery, Data Agent Kit</td><td>Each team uses its own platform&#39;s assistant on the tables it owns.</td></tr>
+<tr><td>Business questions</td><td>Genie Agents on metric views</td><td>Conversational Analytics on LookML and verified queries <a class="cite" href="sources.html#t27-6">[6]</a></td><td>Conversational Analytics can query federated Databricks tables through the Lakehouse <a class="cite" href="sources.html#t27-10">[10]</a>; keep one metric definition owner.</td></tr>
+<tr><td>Customer-service RAG</td><td>Agent Bricks + AI Search</td><td>ADK + Agent runtime + RAG Engine <a class="cite" href="sources.html#t27-3">[3]</a></td><td>Pick one; don&#39;t run two agents on the same customer channel.</td></tr>
+<tr><td>Guardrails</td><td>Unity Gateway</td><td>Model Armor <a class="cite" href="sources.html#t27-7">[7]</a></td><td>Guardrails live with the agent&#39;s runtime.</td></tr>
+</tbody></table>
+<div class="callout pain"><b class="t">Where agents fail in a hybrid design</b><ul>
+<li><b>Two semantic layers:</b> metric views and LookML both define revenue; agents on each side answer differently. Pick one owner per metric and generate or test the other against it.</li>
+<li><b>Stale federated metadata:</b> a federated table refreshes metadata periodically (the Google Cloud blog mentions intervals as short as about 5 minutes), so an agent can miss the latest commit. State freshness in the agent instructions.</li>
+<li><b>Permission gaps:</b> an agent identity that can read in one catalog but not the other returns partial answers without saying so. Test agents with the least-privileged identity.</li></ul></div></section><section class="card" id="diagrams"><h2>5. Architecture diagrams: Google Cloud and hybrid</h2><div class="diagram"><div class="cap">Capstone B on Google Cloud: BigQuery and the Lakehouse runtime catalog at the center</div><pre class="mermaid">flowchart LR
+  subgraph SRC[&quot;Sources&quot;]
+    APP[&quot;Web and app events&quot;]
+    PG[&quot;Orders DB&lt;br/&gt;Postgres&quot;]
+    ORA[&quot;ERP&lt;br/&gt;Oracle&quot;]
+    DOCS[&quot;Policy PDFs&quot;]
+  end
+  subgraph ING[&quot;Ingest&quot;]
+    PS[&quot;Pub/Sub&lt;br/&gt;or Managed Kafka&quot;]
+    DFL[&quot;Dataflow&lt;br/&gt;optional&quot;]
+    DS[&quot;Datastream&quot;]
+  end
+  subgraph LH[&quot;BigQuery and Lakehouse&quot;]
+    BR[&quot;Bronze&lt;br/&gt;BigQuery subscription tables&quot;]
+    SI[&quot;Silver&lt;br/&gt;Iceberg managed tables&quot;]
+    GO[&quot;Gold&lt;br/&gt;BigQuery tables&quot;]
+    RC[&quot;Lakehouse runtime catalog&quot;]
+  end
+  subgraph SERVE[&quot;Serve and analyze&quot;]
+    DFM[&quot;Dataform&lt;br/&gt;assertions&quot;]
+    LK[&quot;Looker + LookML&quot;]
+    CA[&quot;Conversational Analytics&quot;]
+    FS[&quot;Feature store&lt;br/&gt;Pipelines&quot;]
+    INF[&quot;Inference endpoint&quot;]
+    RAG[&quot;RAG Engine&quot;]
+    ADK[&quot;ADK agent&lt;br/&gt;Agent runtime&quot;]
+    MA[&quot;Model Armor&quot;]
+  end
+  KC[&quot;Knowledge Catalog&lt;br/&gt;DQ, lineage&quot;]
+  OPS[&quot;Terraform, Cloud Build,&lt;br/&gt;Monitoring, billing export,&lt;br/&gt;managed DR&quot;]
+  APP --&gt; PS --&gt; BR
+  PS --&gt; DFL --&gt; BR
+  PG --&gt; DS
+  ORA --&gt; DS
+  DS --&gt; BR
+  BR --&gt; DFM --&gt; SI --&gt; GO
+  SI --- RC
+  GO --&gt; LK --&gt; CA
+  GO --&gt; FS --&gt; INF
+  DOCS --&gt; RAG --&gt; ADK --&gt; MA
+  KC -.-&gt; LH
+  OPS -.-&gt; LH</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SRC[&quot;Sources&quot;]
+    APP[&quot;Web and app events&quot;]
+    PG[&quot;Orders DB&lt;br/&gt;Postgres&quot;]
+    ORA[&quot;ERP&lt;br/&gt;Oracle&quot;]
+    DOCS[&quot;Policy PDFs&quot;]
+  end
+  subgraph ING[&quot;Ingest&quot;]
+    PS[&quot;Pub/Sub&lt;br/&gt;or Managed Kafka&quot;]
+    DFL[&quot;Dataflow&lt;br/&gt;optional&quot;]
+    DS[&quot;Datastream&quot;]
+  end
+  subgraph LH[&quot;BigQuery and Lakehouse&quot;]
+    BR[&quot;Bronze&lt;br/&gt;BigQuery subscription tables&quot;]
+    SI[&quot;Silver&lt;br/&gt;Iceberg managed tables&quot;]
+    GO[&quot;Gold&lt;br/&gt;BigQuery tables&quot;]
+    RC[&quot;Lakehouse runtime catalog&quot;]
+  end
+  subgraph SERVE[&quot;Serve and analyze&quot;]
+    DFM[&quot;Dataform&lt;br/&gt;assertions&quot;]
+    LK[&quot;Looker + LookML&quot;]
+    CA[&quot;Conversational Analytics&quot;]
+    FS[&quot;Feature store&lt;br/&gt;Pipelines&quot;]
+    INF[&quot;Inference endpoint&quot;]
+    RAG[&quot;RAG Engine&quot;]
+    ADK[&quot;ADK agent&lt;br/&gt;Agent runtime&quot;]
+    MA[&quot;Model Armor&quot;]
+  end
+  KC[&quot;Knowledge Catalog&lt;br/&gt;DQ, lineage&quot;]
+  OPS[&quot;Terraform, Cloud Build,&lt;br/&gt;Monitoring, billing export,&lt;br/&gt;managed DR&quot;]
+  APP --&gt; PS --&gt; BR
+  PS --&gt; DFL --&gt; BR
+  PG --&gt; DS
+  ORA --&gt; DS
+  DS --&gt; BR
+  BR --&gt; DFM --&gt; SI --&gt; GO
+  SI --- RC
+  GO --&gt; LK --&gt; CA
+  GO --&gt; FS --&gt; INF
+  DOCS --&gt; RAG --&gt; ADK --&gt; MA
+  KC -.-&gt; LH
+  OPS -.-&gt; LH</pre></details></div><div class="diagram"><div class="cap">Hybrid: one Iceberg copy per table, one writer per table, both engines read everything through catalog federation</div><pre class="mermaid">flowchart LR
+  subgraph DBX[&quot;Databricks on Google Cloud&quot;]
+    LP[&quot;Lakeflow pipelines&lt;br/&gt;writes gold_dbx&quot;]
+    UC[&quot;Unity Catalog&lt;br/&gt;Iceberg REST&quot;]
+    FC[&quot;Foreign catalog&lt;br/&gt;GOOGLE_CLOUD_LAKEHOUSE&lt;br/&gt;read-only&quot;]
+    GEN[&quot;Genie Agents&quot;]
+  end
+  subgraph GCS[&quot;Cloud Storage - one copy&quot;]
+    D1[&quot;gold_dbx&lt;br/&gt;Iceberg, written by Databricks&quot;]
+    G1[&quot;events_silver&lt;br/&gt;Iceberg, written by BigQuery&quot;]
+  end
+  subgraph GCP[&quot;Google Cloud&quot;]
+    BQW[&quot;BigQuery / Dataform&lt;br/&gt;writes events_silver&quot;]
+    RC[&quot;Lakehouse runtime catalog&lt;br/&gt;federated catalog type unity&quot;]
+    LK[&quot;Looker and&lt;br/&gt;Conversational Analytics&quot;]
+  end
+  LP --&gt; D1
+  UC --- D1
+  BQW --&gt; G1
+  RC --&gt;|&quot;federates UC&quot;| UC
+  RC --&gt; LK
+  FC --&gt;|&quot;reads&quot;| G1
+  FC --&gt; GEN</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph DBX[&quot;Databricks on Google Cloud&quot;]
+    LP[&quot;Lakeflow pipelines&lt;br/&gt;writes gold_dbx&quot;]
+    UC[&quot;Unity Catalog&lt;br/&gt;Iceberg REST&quot;]
+    FC[&quot;Foreign catalog&lt;br/&gt;GOOGLE_CLOUD_LAKEHOUSE&lt;br/&gt;read-only&quot;]
+    GEN[&quot;Genie Agents&quot;]
+  end
+  subgraph GCS[&quot;Cloud Storage - one copy&quot;]
+    D1[&quot;gold_dbx&lt;br/&gt;Iceberg, written by Databricks&quot;]
+    G1[&quot;events_silver&lt;br/&gt;Iceberg, written by BigQuery&quot;]
+  end
+  subgraph GCP[&quot;Google Cloud&quot;]
+    BQW[&quot;BigQuery / Dataform&lt;br/&gt;writes events_silver&quot;]
+    RC[&quot;Lakehouse runtime catalog&lt;br/&gt;federated catalog type unity&quot;]
+    LK[&quot;Looker and&lt;br/&gt;Conversational Analytics&quot;]
+  end
+  LP --&gt; D1
+  UC --- D1
+  BQW --&gt; G1
+  RC --&gt;|&quot;federates UC&quot;| UC
+  RC --&gt; LK
+  FC --&gt;|&quot;reads&quot;| G1
+  FC --&gt; GEN</pre></details></div>
+<table class="vs"><thead><tr><th>Direction</th><th class="db">Databricks side</th><th class="gc">Google Cloud side</th><th>Limits to know</th></tr></thead><tbody>
+<tr><td>BigQuery reads Databricks tables</td><td>External location on GCS; grants incl. <code>EXTERNAL USE SCHEMA</code></td><td><code>gcloud biglake iceberg catalogs create … --catalog-type=federated --federated-catalog-type=unity</code>; query as <code>project.catalog.namespace.table</code></td><td>Default-storage catalogs unsupported; metadata refresh is periodic; cross-cloud cache optional</td></tr>
+<tr><td>Databricks reads BigQuery / Lakehouse tables</td><td>Connection <code>GOOGLE_CLOUD_LAKEHOUSE</code> + foreign catalog</td><td>Service account with Storage Object Viewer (+ BigQuery Data Viewer)</td><td>Read-only; workspace must be on Google Cloud; DBR 18 LTS+ or pro/serverless warehouse</td></tr>
+<tr><td>Writes</td><td>Only to Databricks-owned tables</td><td>Only to Google-owned tables</td><td>Two writers on one Iceberg table is not a supported pattern here</td></tr>
+</tbody></table>
+</section><section class="card" id="scenarios"><h2>6. Customer variants: native, hybrid, multi-cloud</h2>
+<h3>Variant A: Google Cloud-native retailer, no Databricks <span class="badge b-unk">made up for illustration</span></h3>
+<p>Section 3 as is. Start on-demand with custom quotas; move to Enterprise edition reservations at steady state; Enterprise Plus only for the tier-1 DR reservation.</p>
+<h3>Variant B: hybrid, data team on Databricks, business on Looker <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Keeps ingestion, medallion and ML (Topic 26). Gold written as Iceberg-readable tables in an external location on GCS.</li>
+<li>Reads Google-owned tables (marketing, web analytics exports) through the <code>GOOGLE_CLOUD_LAKEHOUSE</code> foreign catalog <a class="cite" href="sources.html#t27-12">[12]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Federated Unity catalog in the Lakehouse runtime catalog <a class="cite" href="sources.html#t27-11">[11]</a>; Looker, LookML and Conversational Analytics on top; BigQuery masking on federated tables.</li>
+<li>Marketing data and GA4 exports stay native in BigQuery.</li></ul></div></div>
+<h3>Variant C: multi-cloud — Databricks on AWS, analytics on Google Cloud <span class="badge b-unk">made up for illustration</span></h3>
+<p>The Lakehouse runtime catalog can federate Unity Catalog on AWS, Azure or Google Cloud (also AWS Glue, Snowflake Horizon, Workday and SAP Business Data Cloud) <a class="cite" href="sources.html#t27-10">[10]</a>.
+Cross-cloud reads need a <b>cross-cloud cache</b> or Cross-Cloud Interconnect to control latency and egress; budget for AWS egress on every cache miss.</p>
+<h3>Reference: cross-cloud federation as Google describes it <span class="badge b-ok">from a published source</span></h3>
+<p>Google Cloud documents federating catalogs across clouds over Iceberg REST with OIDC or Secret Manager credentials and credential vending <a class="cite" href="sources.html#t27-10">[10]</a>, and the tutorial for Unity Catalog
+walks through the exact grants and the <code>gcloud biglake</code> command <a class="cite" href="sources.html#t27-11">[11]</a>. A 2026 Google Cloud blog describes the integration as zero-copy and bi-directional. Treat performance claims as vendor claims.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Pub/Sub and BigQuery subscription costs scale with every byte</b> at 5 TB/day.</td><td>Billing export: Pub/Sub throughput SKUs growing with traffic.</td><td>Compact payloads (Avro/Protobuf schema), drop unused fields at the source, batch small messages.</td></tr>
+<tr><td>2</td><td><b>Datastream processed bytes are 2–5× source size</b>, so CDC costs surprise.</td><td>Datastream processed-bytes metric vs database change volume.</td><td>Replicate only needed tables and columns; avoid chatty tables; use the tiered pricing in planning.</td></tr>
+<tr><td>3</td><td><b>Slot contention</b>: Dataform runs and 200 analysts share one reservation.</td><td><code>INFORMATION_SCHEMA.JOBS</code> wait times; slot utilization at 100%.</td><td>Separate reservations for ELT, BI and data science; autoscaling; BI Engine or materialized views for hot dashboards.</td></tr>
+<tr><td>4</td><td><b>Hybrid metadata lag</b>: BigQuery shows yesterday&#39;s Databricks data.</td><td>Compare latest snapshot timestamps in both catalogs.</td><td>Set refresh interval; publish freshness SLAs; avoid real-time use cases across federation.</td></tr>
+<tr><td>5</td><td><b>Two policy engines disagree</b>: a column masked in UC is visible through BigQuery.</td><td>Periodic access tests with an analyst identity on both sides.</td><td>Don&#39;t federate raw PII; mask before gold; mirror policies with Terraform and test them.</td></tr>
+<tr><td>6</td><td><b>Hard failover loses ACL changes</b>.</td><td>DR drill shows missing grants after failover.</td><td>All IAM and dataset ACLs in Terraform; re-apply after failover; prefer soft failover for planned events.</td></tr>
+<tr><td>7</td><td><b>Migration runs forever in dual mode</b>, doubling cost.</td><td>Both platforms&#39; bills rising for months.</td><td>Time-boxed phases with exit criteria; decommission per domain, not at the end.</td></tr>
+<tr><td>8</td><td><b>Agent prompt injection through documents</b> in the RAG corpus.</td><td>Model Armor findings; odd tool calls in traces.</td><td>Model Armor on inputs and retrieved content; least-privilege tools; human review for refunds.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab: Terraform, SQL, Python and hybrid skeleton</h2>
+<p>A minimal Google Cloud skeleton of the MVP plus the hybrid read, in a sandbox project. Steps marked <b>paid</b> cost money (small amounts if you clean up the same day).
+Terraform resource fields follow the Google provider docs; verify against the current provider version.</p>
+<h3>Google Cloud: Terraform foundation</h3>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># main.tf</span>
+terraform {
+  required_providers { google = { source = <span class="s">&quot;hashicorp/google&quot;</span> } }
+}
+variable <span class="s">&quot;project&quot;</span> {}
+variable <span class="s">&quot;region&quot;</span> { default = <span class="s">&quot;us-central1&quot;</span> }
+provider <span class="s">&quot;google&quot;</span> {
+  project = var.project
+  region  = var.region
+}
+data <span class="s">&quot;google_project&quot;</span> <span class="s">&quot;p&quot;</span> {}
+
+resource <span class="s">&quot;google_bigquery_dataset&quot;</span> <span class="s">&quot;layer&quot;</span> {
+  for_each   = toset([<span class="s">&quot;retail_bronze&quot;</span>, <span class="s">&quot;retail_silver&quot;</span>, <span class="s">&quot;retail_gold&quot;</span>])
+  dataset_id = each.key
+  location   = <span class="s">&quot;US&quot;</span>
+  labels     = { app = <span class="s">&quot;retail-capstone&quot;</span>, layer = each.key }
+}
+
+resource <span class="s">&quot;google_bigquery_table&quot;</span> <span class="s">&quot;events_raw&quot;</span> {
+  dataset_id          = google_bigquery_dataset.layer[<span class="s">&quot;retail_bronze&quot;</span>].dataset_id
+  table_id            = <span class="s">&quot;events_raw&quot;</span>
+  deletion_protection = false
+  time_partitioning { type = <span class="s">&quot;DAY&quot;</span> }
+  schema = jsonencode([
+    { name = <span class="s">&quot;subscription_name&quot;</span>, type = <span class="s">&quot;STRING&quot;</span> }, { name = <span class="s">&quot;message_id&quot;</span>, type = <span class="s">&quot;STRING&quot;</span> },
+    { name = <span class="s">&quot;publish_time&quot;</span>, type = <span class="s">&quot;TIMESTAMP&quot;</span> },   { name = <span class="s">&quot;data&quot;</span>, type = <span class="s">&quot;STRING&quot;</span> },
+    { name = <span class="s">&quot;attributes&quot;</span>, type = <span class="s">&quot;STRING&quot;</span> }])
+}
+
+resource <span class="s">&quot;google_pubsub_topic&quot;</span> <span class="s">&quot;events&quot;</span> {
+  name   = <span class="s">&quot;retail-events&quot;</span>
+  labels = { app = <span class="s">&quot;retail-capstone&quot;</span> }
+}
+
+<span class="c"># Pub/Sub service agent writes to BigQuery</span>
+resource <span class="s">&quot;google_project_iam_member&quot;</span> <span class="s">&quot;pubsub_bq&quot;</span> {
+  project = var.project
+  role    = <span class="s">&quot;roles/bigquery.dataEditor&quot;</span>
+  member  = <span class="s">&quot;serviceAccount:service-${data.google_project.p.number}@gcp-sa-pubsub.iam.gserviceaccount.com&quot;</span>
+}
+
+resource <span class="s">&quot;google_pubsub_subscription&quot;</span> <span class="s">&quot;events_bq&quot;</span> {
+  name  = <span class="s">&quot;retail-events-bq&quot;</span>
+  topic = google_pubsub_topic.events.id
+  bigquery_config {
+    table          = <span class="s">&quot;${var.project}.${google_bigquery_table.events_raw.dataset_id}.${google_bigquery_table.events_raw.table_id}&quot;</span>
+    write_metadata = true
+  }
+  depends_on = [google_project_iam_member.pubsub_bq]
+}
+
+<span class="c"># Bucket + connection for Iceberg managed tables</span>
+resource <span class="s">&quot;google_storage_bucket&quot;</span> <span class="s">&quot;lake&quot;</span> {
+  name                        = <span class="s">&quot;${var.project}-retail-lake&quot;</span>
+  location                    = <span class="s">&quot;US&quot;</span>
+  uniform_bucket_level_access = true
+  force_destroy               = true
+}
+resource <span class="s">&quot;google_bigquery_connection&quot;</span> <span class="s">&quot;lake&quot;</span> {
+  connection_id = <span class="s">&quot;lakehouse_conn&quot;</span>
+  location      = <span class="s">&quot;US&quot;</span>
+  cloud_resource {}
+}
+resource <span class="s">&quot;google_storage_bucket_iam_member&quot;</span> <span class="s">&quot;conn_rw&quot;</span> {
+  bucket = google_storage_bucket.lake.name
+  role   = <span class="s">&quot;roles/storage.objectAdmin&quot;</span>
+  member = <span class="s">&quot;serviceAccount:${google_bigquery_connection.lake.cloud_resource[0].service_account_id}&quot;</span>
+}</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> <span class="k">auth</span> application-default <span class="k">login</span>
+terraform init &amp;&amp; terraform apply <span class="n">-var</span> project=&lt;PROJECT_ID&gt;        <span class="c"># paid: tiny</span>
+for i in $(seq 1 200); do
+  <span class="k">gcloud</span> pubsub topics publish retail-events <span class="n">--message</span>=<span class="s">&quot;{\&quot;</span>order_id\<span class="s">&quot;:\&quot;</span>o$i\<span class="s">&quot;,\&quot;</span>store_id\<span class="s">&quot;:\&quot;</span>s00$((i % 3))\<span class="s">&quot;,\&quot;</span>sku\<span class="s">&quot;:\&quot;</span>sku$((i % 20))\<span class="s">&quot;,\&quot;</span>qty\<span class="s">&quot;:1,\&quot;</span>amount\<span class="s">&quot;:$((RANDOM % 80 + 5)),\&quot;</span>email\<span class="s">&quot;:\&quot;</span>user$i@example.com\<span class="s">&quot;}&quot;</span>
+done</code></pre></div>
+<p class="small">The HCL above is shown with YAML highlighting because the course code helper has no HCL mode. In CI, run the same Terraform from Cloud Build with workload identity federation.</p>
+<h3>Google Cloud: silver as an Iceberg managed table, gold, masking, forecast (SQL, paid)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Silver: Iceberg managed table in your bucket, registered for other engines</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> retail_silver.orders_clean (
+  order_id <span class="k">STRING</span>, store_id <span class="k">STRING</span>, sku <span class="k">STRING</span>, qty INT64, amount NUMERIC,
+  email <span class="k">STRING</span>, publish_time <span class="k">TIMESTAMP</span>)
+WITH CONNECTION `us.lakehouse_conn`
+OPTIONS (file_format = <span class="s">&#x27;PARQUET&#x27;</span>, table_format = <span class="s">&#x27;ICEBERG&#x27;</span>,
+         storage_uri = <span class="s">&#x27;gs://&lt;PROJECT_ID&gt;-retail-lake/orders_clean&#x27;</span>);
+
+<span class="k">INSERT</span> <span class="k">INTO</span> retail_silver.orders_clean
+<span class="k">SELECT</span> JSON_VALUE(data, <span class="s">&#x27;$.order_id&#x27;</span>), JSON_VALUE(data, <span class="s">&#x27;$.store_id&#x27;</span>), JSON_VALUE(data, <span class="s">&#x27;$.sku&#x27;</span>),
+       CAST(JSON_VALUE(data, <span class="s">&#x27;$.qty&#x27;</span>) <span class="k">AS</span> INT64), CAST(JSON_VALUE(data, <span class="s">&#x27;$.amount&#x27;</span>) <span class="k">AS</span> NUMERIC),
+       JSON_VALUE(data, <span class="s">&#x27;$.email&#x27;</span>), publish_time
+<span class="k">FROM</span> retail_bronze.events_raw
+<span class="k">WHERE</span> JSON_VALUE(data, <span class="s">&#x27;$.order_id&#x27;</span>) IS <span class="k">NOT</span> NULL
+QUALIFY ROW_NUMBER() OVER (PARTITION <span class="k">BY</span> JSON_VALUE(data, <span class="s">&#x27;$.order_id&#x27;</span>) <span class="k">ORDER</span> <span class="k">BY</span> publish_time <span class="k">DESC</span>) = 1;
+
+<span class="c">-- Gold: daily sales (in the full design this is a Dataform SQLX model with assertions)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> retail_gold.sales_daily
+PARTITION <span class="k">BY</span> sales_date CLUSTER <span class="k">BY</span> store_id <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="k">DATE</span>(publish_time) <span class="k">AS</span> sales_date, store_id, sku,
+       SUM(amount) <span class="k">AS</span> revenue, SUM(qty) <span class="k">AS</span> units, COUNT(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> retail_silver.orders_clean <span class="k">GROUP</span> <span class="k">BY</span> 1, 2, 3;
+
+<span class="c">-- Masked contact view for analysts (production: policy tags + dynamic data masking)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW retail_gold.customer_contacts <span class="k">AS</span>
+<span class="k">SELECT</span> DISTINCT order_id, REGEXP_REPLACE(email, r<span class="s">&#x27;^[^@]+&#x27;</span>, <span class="s">&#x27;***&#x27;</span>) <span class="k">AS</span> email_masked
+<span class="k">FROM</span> retail_silver.orders_clean;
+
+<span class="c">-- Baseline forecast with BigQuery ML (full design: Pipelines + Feature store)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE MODEL retail_gold.demand_arima
+OPTIONS (model_type = <span class="s">&#x27;ARIMA_PLUS&#x27;</span>, time_series_timestamp_col = <span class="s">&#x27;sales_date&#x27;</span>,
+         time_series_data_col = <span class="s">&#x27;units&#x27;</span>, time_series_id_col = <span class="s">&#x27;store_id&#x27;</span>) <span class="k">AS</span>
+<span class="k">SELECT</span> sales_date, store_id, SUM(units) <span class="k">AS</span> units <span class="k">FROM</span> retail_gold.sales_daily <span class="k">GROUP</span> <span class="k">BY</span> 1, 2;
+<span class="k">SELECT</span> * <span class="k">FROM</span> ML.FORECAST(MODEL retail_gold.demand_arima, STRUCT(7 <span class="k">AS</span> horizon));</code></pre></div>
+<p>With one day of lab data the forecast is meaningless; the point is the skeleton. The equivalent Dataform model for gold looks like this:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- definitions/sales_daily.sqlx</span>
+config {
+  type: <span class="s">&quot;incremental&quot;</span>,
+  <span class="k">schema</span>: <span class="s">&quot;retail_gold&quot;</span>,
+  bigquery: { partitionBy: <span class="s">&quot;sales_date&quot;</span>, clusterBy: [<span class="s">&quot;store_id&quot;</span>] },
+  assertions: { nonNull: [<span class="s">&quot;sales_date&quot;</span>, <span class="s">&quot;store_id&quot;</span>], rowConditions: [<span class="s">&quot;revenue &gt;= 0&quot;</span>] }
+}
+<span class="k">SELECT</span> <span class="k">DATE</span>(publish_time) <span class="k">AS</span> sales_date, store_id, sku,
+       SUM(amount) <span class="k">AS</span> revenue, SUM(qty) <span class="k">AS</span> units, COUNT(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> ${ref(<span class="s">&quot;orders_clean&quot;</span>)}
+${when(incremental(), `<span class="k">WHERE</span> <span class="k">DATE</span>(publish_time) &gt; (<span class="k">SELECT</span> MAX(sales_date) <span class="k">FROM</span> ${self()})`)}
+<span class="k">GROUP</span> <span class="k">BY</span> 1, 2, 3</code></pre></div>
+<h3>Google Cloud: customer-service agent skeleton (Python, ADK)</h3>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># agent.py - run locally with `adk web` or `adk run`; deploy to Agent runtime per the deploy doc</span>
+<span class="k">from</span> google.adk.agents <span class="k">import</span> Agent
+<span class="k">from</span> google.cloud <span class="k">import</span> bigquery
+
+bq = bigquery.Client()
+
+<span class="k">def</span> order_status(order_id: str) -&gt; dict:
+    <span class="c"># Tool: look up one order. In production, also filter by the signed-in customer.</span>
+    rows = list(bq.query(
+        <span class="s">&quot;SELECT order_id, store_id, amount FROM retail_silver.orders_clean WHERE order_id = @id&quot;</span>,
+        job_config=bigquery.QueryJobConfig(query_parameters=[
+            bigquery.ScalarQueryParameter(<span class="s">&quot;id&quot;</span>, <span class="s">&quot;STRING&quot;</span>, order_id)])).result())
+    <span class="k">return</span> dict(rows[0]) <span class="k">if</span> rows <span class="k">else</span> {<span class="s">&quot;error&quot;</span>: <span class="s">&quot;order not found&quot;</span>}
+
+root_agent = Agent(
+    name=<span class="s">&quot;retail_cs_agent&quot;</span>,
+    model=<span class="s">&quot;&lt;a current Gemini model id&gt;&quot;</span>,
+    instruction=<span class="s">&quot;Answer order questions using the order_status tool. Never reveal emails.&quot;</span>,
+    tools=[order_status],
+)</code></pre></div>
+<p><b>Production steps (not in the lab):</b> add RAG Engine retrieval over policy documents, Model Armor templates on prompts and responses, and deploy to Agent runtime from source files in CI <a class="cite" href="sources.html#t27-8">[8]</a>.</p>
+<h3>Hybrid: query Databricks tables from BigQuery and BigQuery tables from Databricks</h3>
+<p><b>Requires</b> a Databricks workspace on Google Cloud, a Unity Catalog catalog on an external location, and a Databricks service principal. Commands follow the Google tutorial <a class="cite" href="sources.html#t27-11">[11]</a> and the
+Databricks federation page <a class="cite" href="sources.html#t27-12">[12]</a>; verify option names against the current docs.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- In Databricks: let the Google side read one schema</span>
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">CATALOG</span> <span class="k">ON</span> <span class="k">CATALOG</span> retail_prod <span class="k">TO</span> `&lt;sp-application-id&gt;`;
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">SCHEMA</span>, <span class="k">SELECT</span>, EXTERNAL <span class="k">USE</span> <span class="k">SCHEMA</span> <span class="k">ON</span> <span class="k">SCHEMA</span> retail_prod.gold <span class="k">TO</span> `&lt;sp-application-id&gt;`;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># In Google Cloud: create a federated catalog of type unity (credentials per the tutorial)</span>
+<span class="k">gcloud</span> biglake iceberg catalogs <span class="k">create</span> retail_dbx \
+  <span class="n">--project</span>=&lt;PROJECT_ID&gt; <span class="n">--primary-location</span>=us \
+  <span class="n">--catalog-type</span>=<span class="s">&quot;federated&quot;</span> <span class="n">--federated-catalog-type</span>=<span class="s">&quot;unity&quot;</span> \
+  <span class="n">--unity-service-principal-application-id</span>=&lt;sp-application-id&gt; \
+  <span class="n">--unity-instance-name</span>=&lt;workspace-instance-name&gt; \
+  <span class="n">--unity-catalog-name</span>=retail_prod \
+  <span class="n">--namespace-filters</span>=gold \
+  <span class="n">--cross-cloud-cache</span>=<span class="s">&quot;enabled&quot;</span>
+
+<span class="c"># Query a Databricks table from BigQuery with a 4-part name</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false \
+  <span class="s">&#x27;SELECT store_id, SUM(revenue) FROM `&lt;PROJECT_ID&gt;.retail_dbx.gold.sales_daily` GROUP BY 1&#x27;</span> </code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- In Databricks: read Google-owned Iceberg tables (read-only foreign catalog).</span>
+<span class="c">-- Connection and option names are illustrative; copy the exact syntax from the Databricks page.</span>
+<span class="k">CREATE</span> CONNECTION gcl_conn TYPE GOOGLE_CLOUD_LAKEHOUSE OPTIONS (/* service account credential, per doc */);
+<span class="k">CREATE</span> FOREIGN <span class="k">CATALOG</span> gcl_retail USING CONNECTION gcl_conn
+  OPTIONS (warehouse <span class="s">&#x27;bq://projects/&lt;PROJECT_ID&gt;&#x27;</span>);
+<span class="k">SELECT</span> store_id, COUNT(*) <span class="k">FROM</span> gcl_retail.retail_silver.orders_clean <span class="k">GROUP</span> <span class="k">BY</span> store_id;</code></pre></div>
+<p><b>Expected:</b> ~200 rows in <code>events_raw</code> within a minute; <code>orders_clean</code> files visible under <code>gs://&lt;PROJECT_ID&gt;-retail-lake/orders_clean</code>;
+three stores in <code>sales_daily</code>; masked emails in the view; the forecast returns 7 rows per store; the ADK agent answers "what is the status of order o42?";
+both hybrid queries return the same totals as the native tables.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">-m</span> &lt;PROJECT_ID&gt;:retail_gold.demand_arima
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">-t</span> &lt;PROJECT_ID&gt;:retail_silver.orders_clean
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">-t</span> &lt;PROJECT_ID&gt;:retail_gold.sales_daily
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">-t</span> &lt;PROJECT_ID&gt;:retail_gold.customer_contacts
+<span class="k">gcloud</span> biglake iceberg catalogs <span class="k">delete</span> retail_dbx <span class="n">--project</span>=&lt;PROJECT_ID&gt;   <span class="c"># if created; verify command</span>
+terraform destroy <span class="n">-var</span> project=&lt;PROJECT_ID&gt;</code></pre></div>
+<h3>Databricks</h3>
+<p>The Databricks skeleton (bundle, Zerobus producer, Lakeflow pipeline, metric view, MLflow) is the lab in Topic 26. For the hybrid, point its catalog at an external location on GCS and add the grants above.</p></section><section class="card" id="cost"><h2>9. Cost: monthly estimate for the reference system</h2>
+<table class="vs"><thead><tr><th>Layer</th><th class="db">Databricks (Topic 26)</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Events</td><td>Zerobus usage or Kafka</td><td>Pub/Sub $40/TiB publish; BigQuery subscription $50/TiB, no extra ingestion charge <a class="cite" href="sources.html#t27-14">[14]</a></td></tr>
+<tr><td>CDC</td><td>Pipeline DBUs + gateway VM</td><td>Datastream: tiered per GiB processed; $2.00/GiB then $1.50/GiB in the official example; backfill $0.40/GiB after 500 GiB free <a class="cite" href="sources.html#t27-15">[15]</a></td></tr>
+<tr><td>Transform + BI compute</td><td>Serverless jobs and SQL DBUs</td><td>BigQuery Editions slot-hours (Standard $0.04, Enterprise $0.06, Enterprise Plus $0.10, assumed list) or on-demand $6.25/TiB</td></tr>
+<tr><td>BI licenses</td><td>Included in platform (AI/BI dashboards)</td><td>Looker platform and user licenses (contract pricing)</td></tr>
+<tr><td>Hybrid extras</td><td>Compute reading foreign tables</td><td>Cross-cloud cache and egress for cross-cloud reads</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Monthly estimate for the reference system on Google Cloud — estimate, not a quote</b><p><b>Assumptions:</b> list prices, US region, no committed-use discounts; 5 TB/day ≈ 136 TiB/month of events; ~3,000 GiB/month of Datastream processed bytes;
+~300 TB stored, mostly as Iceberg in Cloud Storage at ~$0.020/GB-month; Enterprise edition at an assumed $0.06/slot-hour; 730 hours/month; Looker licenses excluded.
+Lines marked <i>placeholder</i> are budget guesses, not prices from a pricing page.</p>
+<table><thead><tr><th>Line</th><th>Calculation</th><th>USD/month</th></tr></thead><tbody>
+<tr><td>Pub/Sub publish + BigQuery subscription</td><td>136 TiB × ($40 + $50)</td><td>~12,200</td></tr>
+<tr><td>Datastream CDC</td><td>2,500 GiB × $2.00 + 500 GiB × $1.50 (tiers as in the official example)</td><td>~5,750</td></tr>
+<tr><td>BigQuery Enterprise baseline</td><td>500 slots × 730 h × $0.06</td><td>~21,900</td></tr>
+<tr><td>BigQuery autoscaling (business hours)</td><td>+500 slots × 264 h × $0.06</td><td>~7,900</td></tr>
+<tr><td>Storage</td><td>300,000 GB × $0.020 (Iceberg in GCS) + 30 TB native gold × ~$0.023</td><td>~6,700</td></tr>
+<tr><td>ML: Pipelines, Feature store online serving, inference endpoint</td><td>placeholders</td><td>~3,400</td></tr>
+<tr><td>Agent model tokens</td><td>~9 B tokens × assumed $1 per million (same traffic as Topic 26)</td><td>~9,000</td></tr>
+<tr><td>Agent runtime, RAG Engine, Model Armor</td><td>placeholders</td><td>~3,000</td></tr>
+<tr><td>Monitoring, logging, network</td><td>placeholder</td><td>~3,500</td></tr>
+<tr><td>DR: dual-region storage and replicas for tier-1</td><td>placeholder (Enterprise Plus reservation for DR datasets would add more: e.g. 200 slots × 730 × $0.10 ≈ $14,600)</td><td>~6,000</td></tr>
+<tr><td><b>Total</b></td><td>excluding Looker licenses and an Enterprise Plus DR reservation</td><td><b>~79,000</b> (plausible range 60k–110k)</td></tr>
+</tbody></table>
+<p><b>Comparison:</b> Topic 26 estimated ~$76k/month on Databricks (excluding Zerobus usage). The difference is inside the error bars; decide on fit, skills and commitments, not on this table.
+<b>Hybrid</b> adds both platforms&#39; fixed costs but avoids a second copy of 300 TB (~$6–7k/month of storage plus pipelines to keep it in sync).
+<b>Biggest levers:</b> Pub/Sub payload size, slot commitments (1- or 3-year), Datastream table scope, and the model chosen for most agent turns.</p></div></section><section class="card" id="migration"><h2>10. Migration: phased plans in both directions and risk register</h2>
+<p>Both directions follow the same shape: <b>assess → foundation → federate first (no copy) → move ingestion → move transforms → move ML and agents → cut over and decommission</b>.
+Federating first lets the target platform's users start on real data before anything moves, and keeps rollback cheap.</p>
+<h3>Plan 1: Databricks → Google Cloud</h3>
+<table><thead><tr><th>Phase</th><th>Work</th><th>Exit criteria</th></tr></thead><tbody>
+<tr><td>0. Assess (2–4 weeks)</td><td>Inventory from UC system tables: tables, jobs, pipelines, lineage, query volume, users, models, agents. Classify: SQL-only, PySpark, ML, agent.</td><td>Signed inventory with owners and target per workload</td></tr>
+<tr><td>1. Foundation (4–6 weeks)</td><td>Org, folders, projects, VPC SC, Terraform, CI, identity, reservations, billing export (<a href="23-devops-cicd.html">Topic 23</a>, <a href="25-finops.html">Topic 25</a>)</td><td>Empty prod project deployable by CI</td></tr>
+<tr><td>2. Federate (2–4 weeks)</td><td>Federated Unity catalog in the Lakehouse runtime catalog <a class="cite" href="sources.html#t27-11">[11]</a>; Looker and Conversational Analytics on Databricks gold</td><td>Top dashboards rebuilt in Looker on federated data, totals match</td></tr>
+<tr><td>3. Ingestion (1–2 months)</td><td>Pub/Sub topics and Datastream streams in parallel with Zerobus and Lakeflow Connect; dual-run</td><td>2 weeks of daily reconciliation within tolerance</td></tr>
+<tr><td>4. Transforms (2–4 months)</td><td>Lakeflow SQL → Dataform SQLX; PySpark → Managed Service for Apache Spark or BigQuery DataFrames; expectations → assertions and DQ scans; metric views → LookML</td><td>Gold tables produced natively in BigQuery match federated ones</td></tr>
+<tr><td>5. ML and agents (1–3 months)</td><td>MLflow models → Model registry (re-train, don't just copy artifacts); feature tables → Feature store; Agent Bricks → ADK on Agent runtime; Unity Gateway rules → Model Armor templates and IAM</td><td>Forecast accuracy and agent evaluation scores at least equal to baseline</td></tr>
+<tr><td>6. Cut over (1 month)</td><td>Switch producers; freeze Databricks writes; final sync; DR drill on Google Cloud; decommission per domain</td><td>Databricks spend for the domain at zero</td></tr>
+</tbody></table>
+<h3>Plan 2: Google Cloud → Databricks</h3>
+<table><thead><tr><th>Phase</th><th>Work</th><th>Exit criteria</th></tr></thead><tbody>
+<tr><td>0. Assess</td><td>Inventory from <code>INFORMATION_SCHEMA.JOBS</code>, Knowledge Catalog, billing export, Dataform repos, LookML projects, Pipelines and agents</td><td>Signed inventory</td></tr>
+<tr><td>1. Foundation</td><td>Account, metastore, workspaces (on Google Cloud if you want the federation feature), external locations on GCS, bundles CI, usage policies (<a href="26-capstone-databricks.html">Topic 26</a>)</td><td>Hello-world bundle in prod</td></tr>
+<tr><td>2. Federate</td><td><code>GOOGLE_CLOUD_LAKEHOUSE</code> foreign catalog over Iceberg managed tables <a class="cite" href="sources.html#t27-12">[12]</a> (or query federation to BigQuery for native tables); Genie Agents on federated gold</td><td>Analysts query BigQuery-owned data from Databricks</td></tr>
+<tr><td>3. Ingestion</td><td>Pub/Sub → Zerobus (producers change) or a streaming read from Pub/Sub; Datastream → Lakeflow Connect; dual-run</td><td>Reconciliation within tolerance</td></tr>
+<tr><td>4. Transforms</td><td>Dataform SQLX → Lakeflow pipelines SQL; assertions → expectations; LookML → metric views (keep Looker reading Databricks if wanted)</td><td>Gold parity</td></tr>
+<tr><td>5. ML and agents</td><td>Pipelines → Lakeflow Jobs + MLflow; Feature store → UC feature tables; ADK agents → Agent Bricks or ADK code served on Databricks (verify the hosting option); Model Armor → Unity Gateway guardrails</td><td>Evaluation parity</td></tr>
+<tr><td>6. Cut over</td><td>Switch writers table by table (Iceberg tables can keep their files; one writer at a time), retire reservations at commitment end</td><td>BigQuery spend for the domain at agreed floor</td></tr>
+</tbody></table>
+<h3>Risk register</h3>
+<table><thead><tr><th>#</th><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th><th>Owner</th></tr></thead><tbody>
+<tr><td>R1</td><td>SQL dialect differences change results (NULL handling, rounding, time zones)</td><td>High</td><td>High</td><td>Automated parity tests on every gold table; translate with tools, then review</td><td>Data eng lead</td></tr>
+<tr><td>R2</td><td>Dual-run lasts too long and doubles cost</td><td>High</td><td>Medium</td><td>Time-boxed phases; per-domain decommission; weekly cost review</td><td>Platform owner</td></tr>
+<tr><td>R3</td><td>Commitments (slot commitments, Databricks commit) don&#39;t match the migration timeline</td><td>Medium</td><td>High</td><td>Align phases with renewal dates; avoid new multi-year commits mid-migration</td><td>FinOps</td></tr>
+<tr><td>R4</td><td>Security gaps between UC and BigQuery policies during federation</td><td>Medium</td><td>High</td><td>No raw PII across the boundary; policies in Terraform; access tests per release</td><td>Security</td></tr>
+<tr><td>R5</td><td>CDC cutover loses or duplicates changes</td><td>Medium</td><td>High</td><td>Start the new stream from a known log position; idempotent merges; row-count and checksum reconciliation</td><td>Data eng lead</td></tr>
+<tr><td>R6</td><td>Metrics change meaning when rewritten (metric views ↔ LookML)</td><td>Medium</td><td>High</td><td>Golden reports with signed-off numbers; side-by-side for a month</td><td>Analytics lead</td></tr>
+<tr><td>R7</td><td>Agent quality drops after re-platforming (different model, retrieval, prompts)</td><td>Medium</td><td>Medium</td><td>Same evaluation set on both; canary traffic; rollback switch</td><td>ML lead</td></tr>
+<tr><td>R8</td><td>Feature status changes (Preview features in the design change or are renamed)</td><td>Medium</td><td>Medium</td><td>Track statuses (Topic 2); avoid Preview features on the critical path</td><td>Architect</td></tr>
+<tr><td>R9</td><td>Skills gap: team strong on one platform only</td><td>High</td><td>Medium</td><td>Training plan, pairing, this course; hire or partner for the first phases</td><td>Engineering manager</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) Map the Topic 26 Databricks services to their Google Cloud counterparts in this design.</summary><p>Zerobus/Kafka → Pub/Sub/Managed Kafka (+ Dataflow); Lakeflow Connect → Datastream; Lakeflow pipelines → Dataform (+ Dataflow); Unity Catalog → Knowledge Catalog + Lakehouse runtime catalog + IAM; metric views → LookML; AI/BI dashboards → Looker; Genie Agents → Conversational Analytics; MLflow/feature store/Model Serving → Model registry/Feature store/inference; Agent Bricks + AI Search + Unity Gateway → ADK + Agent runtime + RAG Engine + Model Armor; bundles → Terraform/Cloud Build; system tables → INFORMATION_SCHEMA + billing export.</p></details><details class="qa"><summary>2. (Basic) Why use a BigQuery subscription instead of Dataflow for the MVP?</summary><p>It writes Pub/Sub messages straight into a BigQuery table with no pipeline to build or run, and no extra BigQuery ingestion charge. Add Dataflow later only when you need windowing, dedup or enrichment in flight.</p></details><details class="qa"><summary>3. (Intermediate) How do Databricks and BigQuery share one copy of data, and what are the limits?</summary><p>Store tables as Iceberg in Cloud Storage. BigQuery reads Databricks tables through a federated Unity catalog in the Lakehouse runtime catalog (UC catalog must use an external location; grants include EXTERNAL USE SCHEMA). Databricks reads Google-owned Iceberg tables through a GOOGLE_CLOUD_LAKEHOUSE foreign catalog, read-only, on a Google Cloud workspace with DBR 18 LTS+ or a pro/serverless warehouse. One writer per table; metadata freshness is periodic.</p></details><details class="qa"><summary>4. (Intermediate) What does BigQuery managed disaster recovery require, and what can a hard failover lose?</summary><p>Enterprise Plus edition and a paired secondary region. A hard failover can lose data not yet replicated and ACL changes, so keep ACLs in Terraform and re-apply them; prefer soft failover for planned moves.</p></details><details class="qa"><summary>5. (Senior) Present a phased Databricks → Google Cloud migration with exit criteria.</summary><p>Assess from system tables; build the foundation with Terraform; federate first so Looker and Conversational Analytics run on Databricks gold with no copy; dual-run ingestion with reconciliation; move transforms domain by domain with parity tests; re-train models and re-evaluate agents; cut over per domain with DR drill and decommission. Each phase has measurable exit criteria and a rollback path.</p></details><details class="qa"><summary>6. (Senior) The board asks: one platform, the other, or hybrid?</summary><p>Compare on fit, not list price: where the apps and identities live, team skills, BI tool commitments, agent stack, existing commitments and contract renewal dates. Hybrid is reasonable when two strong communities exist and federation covers the read paths, but it doubles governance and fixed costs; if chosen, set the one-writer rule, one metric owner, and a review date. Recommend with a risk register and a cost range, not a single number.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which two Pub/Sub throughput charges apply when you use a BigQuery subscription?</li>
+<li>Which BigQuery edition is required for managed disaster recovery?</li>
+<li>Which connection type does Databricks use to read Lakehouse runtime catalog tables, and are those tables writable?</li>
+<li>Which Unity Catalog privilege, beyond SELECT, does an external engine need to read a schema through federation?</li>
+<li>Name the four Model Armor screening categories listed in this design.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Publish throughput ($40/TiB) and BigQuery subscription throughput ($50/TiB).</li><li>Enterprise Plus.</li><li><code>GOOGLE_CLOUD_LAKEHOUSE</code>; foreign tables are read-only.</li><li><code>EXTERNAL USE SCHEMA</code> (with USE CATALOG and USE SCHEMA).</li><li>Prompt injection and jailbreak, sensitive data, harmful content, malicious URLs.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Layer of the capstone</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Pub/Sub, Managed Kafka, Dataflow, Datastream</td><td>Google Cloud</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a></td></tr>
+<tr><td>Iceberg managed tables, Lakehouse runtime catalog, Iceberg REST</td><td>Both</td><td><a href="03-storage-foundations.html">Topic 3</a></td></tr>
+<tr><td>Dataform, assertions, Knowledge Catalog DQ</td><td>Google Cloud</td><td><a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a></td></tr>
+<tr><td>LookML, Looker, Conversational Analytics</td><td>Google Cloud</td><td><a href="14-catalog-lineage-semantic.html">Topic 14</a>, <a href="17-bi-dashboards.html">Topic 17</a>, <a href="18-conversational-analytics.html">Topic 18</a></td></tr>
+<tr><td>Pipelines, Feature store, Model registry, Model monitoring</td><td>Google Cloud</td><td><a href="20-classic-ml-mlops.html">Topic 20</a></td></tr>
+<tr><td>ADK, Agent runtime, RAG Engine, Model Armor, Agent Identity</td><td>Google Cloud</td><td><a href="21-genai-agents.html">Topic 21</a></td></tr>
+<tr><td>Terraform, Cloud Build, BigQuery managed DR, billing export</td><td>Google Cloud</td><td><a href="23-devops-cicd.html">Topic 23</a>, <a href="24-observability-dr.html">Topic 24</a>, <a href="25-finops.html">Topic 25</a></td></tr>
+<tr><td>Cross-cloud catalog federation (both directions)</td><td>Both</td><td><a href="03-storage-foundations.html">Topic 3</a>, <a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a>, and this topic</td></tr>
+<tr><td>Application Design Center (replacement for Jump Start Solutions) <a class="cite" href="sources.html#t27-16">[16]</a></td><td>Google Cloud</td><td><b>Not covered by any topic.</b> Proposed: <a href="23-devops-cicd.html">Topic 23</a> as an IaC starting point.</td></tr>
+<tr><td>Cross-Cloud Interconnect and cross-cloud cache sizing</td><td>Google Cloud</td><td><b>Only mentioned.</b> Proposed: <a href="24-observability-dr.html">Topic 24</a> (network) and <a href="25-finops.html">Topic 25</a> (egress cost).</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t27-1"><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud: Well-Architected Framework</a></li>
+<li id="t27-2"><a href="https://docs.cloud.google.com/architecture/rag-reference-architectures">Google Cloud: RAG reference architectures</a></li>
+<li id="t27-3"><a href="https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search">Google Cloud: RAG infrastructure with Agent Platform and Vector Search</a> (Oct 16, 2026)</li>
+<li id="t27-4"><a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">Google Cloud: MLOps — continuous delivery and automation pipelines in ML</a></li>
+<li id="t27-5"><a href="https://docs.cloud.google.com/datastream/docs/overview">Google Cloud: Datastream overview</a></li>
+<li id="t27-6"><a href="https://docs.cloud.google.com/bigquery/docs/conversational-analytics">Google Cloud: Conversational analytics in BigQuery</a></li>
+<li id="t27-7"><a href="https://docs.cloud.google.com/model-armor/overview">Google Cloud: Model Armor overview</a></li>
+<li id="t27-8"><a href="https://docs.cloud.google.com/gemini/platform/scale/runtime/deploy-an-agent">Google Cloud: Deploy an agent on Agent runtime</a></li>
+<li id="t27-9"><a href="https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery">Google Cloud: BigQuery managed disaster recovery</a></li>
+<li id="t27-10"><a href="https://docs.cloud.google.com/lakehouse/docs/about-cross-cloud-data-access">Google Cloud: Cross-cloud data access (Lakehouse)</a></li>
+<li id="t27-11"><a href="https://docs.cloud.google.com/lakehouse/docs/query-databricks-unity-catalog-tutorial">Google Cloud: Tutorial — query Databricks Unity Catalog tables</a> (Dec 10, 2026)</li>
+<li id="t27-12"><a href="https://docs.databricks.com/gcp/en/query-federation/google-cloud-lakehouse">Databricks: Google Cloud Lakehouse catalog federation</a> (Dec 10, 2026)</li>
+<li id="t27-13"><a href="https://docs.databricks.com/gcp/en/external-access/iceberg">Databricks: Access Databricks tables from Iceberg clients</a> (Dec 4, 2026)</li>
+<li id="t27-14"><a href="https://cloud.google.com/pubsub/pricing">Google Cloud: Pub/Sub pricing</a></li>
+<li id="t27-15"><a href="https://cloud.google.com/datastream/pricing">Google Cloud: Datastream pricing</a></li>
+<li id="t27-16"><a href="https://docs.cloud.google.com/architecture/big-data-analytics/analytics-lakehouse">Google Cloud: Analytics lakehouse Jump Start Solution (no longer maintained)</a></li>
+<li id="t27-17"><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/reference">Databricks: Data + AI Platform reference architectures</a> (Dec 4, 2026)</li>
+</ol>
+<p>Feature statuses come from the course status data (Topic 2), checked 2026-12-23. BigQuery Editions slot prices are the assumed list prices used across this course.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p><i>Apache Iceberg: The Definitive Guide</i>, <i>Fundamentals of Data Engineering</i> and <i>GenAI on Google Cloud</i> are relevant. None were opened; none of their content is used.</p></div>
+<p><b>Blogs:</b> Google Cloud blog (2026), "Querying Databricks Iceberg tables with Google Cloud&#39;s Lakehouse": zero-copy, bi-directional federation, periodic metadata refresh, BigQuery security on federated tables (vendor claims).
+<b>Customer stories:</b> none; the retailer and variants are <i>made up for illustration</i>.
+<b>Confidence: medium</b>: federation facts come from both vendors&#39; current docs; the design, sizing and placeholder cost lines are our own assumptions, and the Databricks foreign-catalog SQL options are not verified.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways, course completion and further reading</h2><ul>
+<li>The Google Cloud design is a set of managed services joined by BigQuery and the Lakehouse runtime catalog; start with the BigQuery subscription and Dataform, add Dataflow, Datastream and Iceberg as needed.</li>
+<li>Hybrid works when each table has one writer, data lives once as Iceberg, and both engines read through catalog federation; it costs you two governance models.</li>
+<li>Migrate by federating first, then moving ingestion, transforms, and ML/agents domain by domain with exit criteria and a risk register.</li>
+<li>Cost estimates for the two platforms land within each other&#39;s error bars; decide on fit, skills and commitments.</li></ul>
+<h3>Course completion: what you can now do</h3>
+<p>After 27 topics you should be able to:</p>
+<ul>
+<li><b>Explain both platforms</b>: account and project structure, storage formats, compute options and the developer workflow (<a href="01-platform-overview.html">Topic 1</a>–<a href="06-agentic-dev-tools.html">Topic 6</a>).</li>
+<li><b>Build data pipelines</b>: batch and streaming ingestion, CDC, medallion transforms, data quality, orchestration and tuning on Databricks and Google Cloud (<a href="07-data-ingestion.html">Topic 7</a>–<a href="13-performance-tuning.html">Topic 13</a>).</li>
+<li><b>Govern and share data</b>: catalogs, lineage, semantic layers, access control, masking and cross-organization sharing (<a href="14-catalog-lineage-semantic.html">Topic 14</a>–<a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a>).</li>
+<li><b>Serve analytics</b>: dashboards and conversational analytics agents grounded in governed metrics (<a href="17-bi-dashboards.html">Topic 17</a>, <a href="18-conversational-analytics.html">Topic 18</a>).</li>
+<li><b>Ship ML and GenAI</b>: unstructured data, classic MLOps, RAG agents with guardrails and evaluation, and operational databases behind them (<a href="19-unstructured-multimodal.html">Topic 19</a>–<a href="22-operational-data.html">Topic 22</a>).</li>
+<li><b>Run it in production</b>: CI/CD, observability, disaster recovery and FinOps (<a href="23-devops-cicd.html">Topic 23</a>–<a href="25-finops.html">Topic 25</a>).</li>
+<li><b>Design and defend an architecture</b> on either platform or both, estimate its cost, and plan a migration with risks (<a href="26-capstone-databricks.html">Topic 26</a>, this topic).</li>
+</ul>
+<p><b>Suggested next steps:</b> rebuild the Topic 26 and 27 labs in your own sandbox with real data volumes; write an architecture decision record for one choice per layer;
+re-check the feature statuses in <a href="02-feature-landscape.html">Topic 2</a> every quarter, since many features used here are in Preview or have no release label.</p>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a> · <a href="https://docs.cloud.google.com/architecture/rag-reference-architectures">RAG reference architectures</a> · <a href="https://docs.cloud.google.com/lakehouse/docs/about-cross-cloud-data-access">Cross-cloud data access</a></li>
+<li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/reference">Databricks reference architectures</a> · <a href="https://docs.databricks.com/gcp/en/query-federation/google-cloud-lakehouse">Google Cloud Lakehouse catalog federation (Databricks)</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
