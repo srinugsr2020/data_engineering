@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 22 — Operational and transactional data</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 22</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 22 of 27 — Operational and transactional data</h1>
+<p>Databases that serve applications, and how they connect to analytics: Lakebase Postgres (branching, autoscaling, synced tables, Lakebase Change Data Feed, Insights, online feature serving) vs AlloyDB, Cloud SQL, Spanner, Bigtable, Firestore, Datastream and BigQuery reverse ETL.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for features and status labels, <b>medium</b> for prices (Lakebase storage rate from a third-party summary) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Analytics platforms are built for big scans. Applications need the opposite: thousands of small reads and writes per second, each in a few milliseconds, with transactions.
+That is <b>OLTP</b> (online transaction processing). Most companies run OLTP databases next to the lakehouse and copy data back and forth:
+<b>CDC</b> (change data capture) moves changes <i>into</i> analytics; <b>reverse ETL</b> pushes results (scores, segments, features) <i>back</i> to the database the app reads.
+Each copy is a pipeline to build, secure and monitor. Both vendors now try to shrink that gap ("zero-ETL" or "HTAP", hybrid transactional and analytical processing).</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b> adds <b>one</b> OLTP engine to the platform: <b>Lakebase Postgres</b>, a managed Postgres with separated storage. It plugs into Unity Catalog in both directions:
+<b>synced tables</b> push Delta tables into Postgres (reverse ETL), and <b>Lakebase Change Data Feed</b> (formerly Lakehouse sync) writes every Postgres change back as Delta.</li>
+<li><b>Google Cloud</b> offers a <b>family</b> of databases, each tuned for a shape of workload: <b>AlloyDB</b> and <b>Cloud SQL</b> (Postgres/MySQL/SQL Server), <b>Spanner</b> (global, relational, strongly consistent),
+<b>Bigtable</b> (wide-column, huge key-value throughput), <b>Firestore</b> (documents). <b>BigQuery</b> is the hub: it reads them in place (federation, external datasets, Data Boost),
+pulls changes in with <b>Datastream</b>, and pushes results out with <b>EXPORT DATA</b> (reverse ETL).</li></ul>
+<p>So on Databricks you pick <i>whether</i> to use Lakebase; on Google Cloud you first pick <i>which</i> database.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: what Lakebase Postgres is <a class="cite" href="sources.html#t22-1">[1]</a><a class="cite" href="sources.html#t22-2">[2]</a></h3>
+<ul>
+<li><b>Lakebase Postgres</b> <span class="badge b-ok">GA</span>: fully managed PostgreSQL inside Databricks. Standard Postgres drivers, <code>psql</code>, extensions (for example PostGIS, pgvector-style search through Lakebase Search). Supported major versions include Postgres 16–19 <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+<li><b>Project → branch → compute → database</b> <a class="cite" href="sources.html#t22-2">[2]</a>. A <b>project</b> is the top container. A <b>branch</b> is a copy-on-write version of the data (like a Git branch). Each branch has a read-write <b>compute</b> (plus optional read replicas) and one or more Postgres <b>databases</b>.</li>
+<li><b>Separated storage</b>: data lives in a distributed, zone-redundant storage layer; compute is stateless. That is what makes instant branches, read replicas without copies, and scale-to-zero possible.</li>
+<li><b>Capacity unit (CU)</b>: the size unit for compute. The docs describe 64 CU as 128 GB RAM, so 1 CU ≈ 2 GB RAM plus matching CPU <a class="cite" href="sources.html#t22-7">[7]</a>. You set a min and max CU range for <b>autoscaling</b>.</li>
+<li><b>Scale to zero</b>: an idle compute suspends after a timeout (60 seconds to 7 days) and resumes on the next connection; you don't pay compute while suspended.</li>
+<li><b>Authentication</b>: Databricks users and service principals connect with short-lived OAuth tokens mapped to Postgres roles; native Postgres password roles also exist. Connection pooling now supports OAuth roles <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+</ul>
+
+<h3>Intermediate: branches, synced tables, apps <a class="cite" href="sources.html#t22-3">[3]</a></h3>
+<ul>
+<li><b>Branches</b>: create a branch from the current state or from a point in time (instant restore). Use one per developer, per pull request in CI, or to test a migration on production-sized data. Branches with an expiration only pay storage for what changes.</li>
+<li><b>Synced tables (reverse ETL)</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-3">[3]</a>: pick a Unity Catalog table and Lakebase keeps a read-only copy in Postgres. A managed Lakeflow pipeline does the work, using up to 16 connections. Sync modes:
+<b>Snapshot</b> (one full copy), <b>Triggered</b> (incremental on demand or on a schedule), <b>Continuous</b> (streaming, lowest lag). Incremental modes need Delta change data feed on the source and a primary key (verify against the current doc).
+Complex types (ARRAY, MAP, STRUCT, VARIANT) become <code>JSONB</code>.</li>
+<li><b>LTAP Direct Writes</b> <span class="badge b-ok">GA</span>: writes synced-table loads straight to Lakebase storage instead of through your compute, so big initial loads don't slow your app <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+<li><b>Apps</b>: Databricks Apps can declare a Lakebase database as a resource; external apps connect with any Postgres driver or the Data API.</li>
+<li><b>Online feature serving</b> <a class="cite" href="sources.html#t22-6">[6]</a>: the <b>Databricks Online Feature Store</b> is backed by a Lakebase project. <code>FeatureEngineeringClient.publish_table()</code> publishes a Unity Catalog feature table to an online table; Model Serving and Feature Serving endpoints look features up by key.
+Up to 3 read replicas per online store. Gotcha: the online table's Unity Catalog catalog name must equal the Lakebase database name, or the serving endpoint fails to deploy.</li>
+</ul>
+
+<h3>Advanced: CDF, observability, operations <a class="cite" href="sources.html#t22-4">[4]</a><a class="cite" href="sources.html#t22-5">[5]</a></h3>
+<ul>
+<li><b>Lakebase Change Data Feed</b> <span class="badge b-beta">Public Preview</span> (formerly <b>Lakehouse sync</b>, which was Beta) <a class="cite" href="sources.html#t22-4">[4]</a><a class="cite" href="sources.html#t22-7">[7]</a>: reads the Postgres write-ahead log (WAL) and writes every insert, update and delete as a new row in a Unity Catalog managed Delta table named <code>lb_&lt;table&gt;_history</code>, flushed about every 15 seconds.
+Each row carries <code>_pg_change_type</code>, an LSN (log sequence number), transaction ID and timestamp. Tables need <code>REPLICA IDENTITY FULL</code>. Schema changes trigger a re-snapshot of that table; empty tables don't appear until they have a row. Destination catalogs on default storage aren't supported.
+Downstream, materialized views, Lakeflow pipelines and Structured Streaming read the history table incrementally (AUTO CDC, formerly APPLY CHANGES, can rebuild a current-state silver table).</li>
+<li><b>Postgres logical replication</b> in and out of Lakebase, and a one-time <b>migration</b> tool from another Postgres <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+<li><b>Observability</b> <a class="cite" href="sources.html#t22-5">[5]</a>: Monitoring page (metrics, active queries, top 100 queries from <code>pg_stat_statements</code>); <b>telemetry in system tables</b> <span class="badge b-beta">Beta</span> in <code>system.lakebase</code> (query plans, sessions, wait events, logs; about 7 days retention target);
+<b>Lakebase Insights</b> <span class="badge b-beta">Beta</span>: a background agent that reviews that telemetry on a schedule, and reports issues with severity, evidence and a recommended fix.</li>
+<li><b>Resilience</b>: high availability (automatic failover), disaster recovery to a secondary workspace in another region, snapshots and backup schedules (APIs GA), connection pooling (now with OAuth roles) <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+<li><b>Infrastructure as code</b>: Terraform resources (<code>databricks_postgres_project</code>, <code>…_branch</code>, <code>…_endpoint</code>, <code>…_synced_table</code>…) and bundle resources (<code>postgres_projects</code>, <code>postgres_synced_tables</code>) — Topic 23.</li>
+</ul>
+<div class="callout tip"><b class="t">When not to use Lakebase</b><p>Lakebase is regional Postgres. If you need multi-region writes with strong consistency, millions of writes per second on a key-value model, or a document API, a specialist database (Spanner, Bigtable, Firestore, or a third-party one) fits better. Databricks then connects to it through Lakeflow Connect, Lakehouse Federation or Spark connectors.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: pick the right database</h3>
+<table class="vs"><thead><tr><th>Service</th><th class="gc">What it is</th><th>Typical use</th></tr></thead><tbody>
+<tr><td><b>Cloud SQL</b></td><td>Managed MySQL, PostgreSQL, SQL Server on VMs; Enterprise and Enterprise Plus editions (sub-second maintenance downtime on Enterprise Plus) <a class="cite" href="sources.html#t22-22">[22]</a></td><td>Lift-and-shift apps, small/medium OLTP</td></tr>
+<tr><td><b>AlloyDB for PostgreSQL</b></td><td>Postgres-compatible, Google-built storage; primary + read pool instances; columnar engine; AlloyDB AI <a class="cite" href="sources.html#t22-10">[10]</a></td><td>Demanding Postgres OLTP plus operational analytics</td></tr>
+<tr><td><b>Spanner</b></td><td>Relational (GoogleSQL or PostgreSQL dialect), horizontally scalable, strongly consistent, regional or multi-region; editions Standard / Enterprise / Enterprise Plus</td><td>Global systems of record, very high write scale</td></tr>
+<tr><td><b>Bigtable</b></td><td>Wide-column NoSQL (HBase-compatible), single-digit-millisecond reads at huge scale; GoogleSQL queries; continuous materialized views</td><td>Time series, IoT, feature and profile lookups</td></tr>
+<tr><td><b>Firestore</b></td><td>Serverless document database, now with MongoDB compatibility <a class="cite" href="sources.html#t22-26">[26]</a></td><td>Web and mobile app back ends</td></tr>
+</tbody></table>
+
+<h3>Intermediate: analytics on operational data, in place <a class="cite" href="sources.html#t22-9">[9]</a><a class="cite" href="sources.html#t22-12">[12]</a><a class="cite" href="sources.html#t22-14">[14]</a><a class="cite" href="sources.html#t22-17">[17]</a></h3>
+<ul>
+<li><b>AlloyDB columnar engine</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-9">[9]</a>: keeps selected columns in memory in columnar format, with a columnar planner. Default 30% of instance memory; <b>auto-columnarization</b> picks columns. Can run on a <b>read pool</b> so analytics don't touch the primary. Also accelerates HNSW vector indexes.</li>
+<li><b>Spanner columnar engine</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-13">[13]</a>: Enterprise and Enterprise Plus editions. Builds a columnar copy during compactions and merges recent writes at query time, so scans stay strongly consistent. Google claims up to 200x faster scans.</li>
+<li><b>Spanner Data Boost</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-12">[12]</a>: Google-managed, serverless compute for analytics and exports against Spanner, with near-zero impact on the provisioned instance. Pay only when used.</li>
+<li><b>Bigtable Data Boost</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-17">[17]</a>: serverless read-only compute for batch jobs and BigQuery queries, billed in serverless processing units (SPUs; 1,000 SPUs ≈ one node); reads data written more than about 35 minutes earlier.</li>
+<li><b>BigQuery federation</b> <a class="cite" href="sources.html#t22-22">[22]</a><a class="cite" href="sources.html#t22-14">[14]</a>: <code>EXTERNAL_QUERY()</code> sends SQL to Cloud SQL, AlloyDB or Spanner; <b>Spanner external datasets</b> map a whole Spanner database into BigQuery as read-only tables (always via Data Boost); <b>Bigtable external tables</b> (Data Boost compute for them is <span class="badge b-beta">Preview</span>) <a class="cite" href="sources.html#t22-19">[19]</a>.</li>
+</ul>
+
+<h3>Advanced: moving data both ways <a class="cite" href="sources.html#t22-21">[21]</a><a class="cite" href="sources.html#t22-15">[15]</a><a class="cite" href="sources.html#t22-18">[18]</a><a class="cite" href="sources.html#t22-20">[20]</a></h3>
+<ul>
+<li><b>Datastream</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t22-21">[21]</a>: serverless CDC from MySQL, PostgreSQL, AlloyDB, Oracle, SQL Server, MongoDB and Spanner (plus Salesforce, and some SaaS sources in Preview) into BigQuery (near real-time, applies upserts) or Cloud Storage. Covered in depth in Topic 7.</li>
+<li><b>Reverse ETL with EXPORT DATA</b>: <code>format='CLOUD_SPANNER'</code> upserts query results into a Spanner table <a class="cite" href="sources.html#t22-15">[15]</a>; <code>format='CLOUD_BIGTABLE'</code> writes rows keyed by a <code>rowkey</code> column, merging cells <a class="cite" href="sources.html#t22-18">[18]</a>.
+For Spanner, throughput is about 5 MiB/s per Spanner node; a <code>priority</code> option protects app traffic. Spanner Graph has a documented reverse ETL pattern that loads node tables before edge tables <a class="cite" href="sources.html#t22-16">[16]</a>.</li>
+<li><b>Continuous queries</b> <a class="cite" href="sources.html#t22-20">[20]</a>: a long-running BigQuery SQL job that processes new rows as they arrive (via <code>APPENDS()</code>) and can <code>EXPORT DATA</code> to Bigtable, Spanner or Pub/Sub. Needs an Enterprise or Enterprise Plus reservation with a <code>CONTINUOUS</code> assignment. Stateful operations (joins, aggregations) are <span class="badge b-beta">Preview</span>.</li>
+<li><b>BigQuery → AlloyDB sync</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t22-11">[11]</a>: the <code>alloydb_sync</code> extension copies or mirrors BigQuery tables into AlloyDB for low-latency access — the closest match to Lakebase synced tables.</li>
+<li><b>AlloyDB AI</b> <a class="cite" href="sources.html#t22-10">[10]</a><a class="cite" href="sources.html#t22-11">[11]</a>: <code>vector</code> (pgvector-based) and ScaNN indexes, <code>google_ml_integration</code> for embeddings and AI functions in SQL (<code>ai.if</code>, <code>ai.rank</code>, <code>ai.summarize</code>…; optimized AI functions <span class="badge b-ok">GA</span> December 2026), model endpoint management.</li>
+<li><b>AlloyDB Express</b> <span class="badge b-beta">Preview</span> <a class="cite" href="sources.html#t22-11">[11]</a><a class="cite" href="sources.html#t22-23">[23]</a>: fast-provisioning, scale-to-zero AlloyDB for prototypes and agent workflows, billed in compute units — Google's nearest answer to Lakebase's scale-to-zero.</li>
+<li><b>Spanner Graph</b> (graph algorithms <span class="badge b-ok">GA</span> Dec 2026) and Spanner full-text/vector search let one database serve graph, search and relational queries <a class="cite" href="sources.html#t22-24">[24]</a>.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Lakebase Insights</b> <span class="badge b-beta">Beta</span>: scheduled agent that diagnoses slow queries, lock waits and config problems from <code>system.lakebase</code> telemetry, with a "Fix with Genie" follow-up <a class="cite" href="sources.html#t22-5">[5]</a>.</li>
+<li><b>Genie Code</b> in the Lakebase project UI and SQL editor writes and explains Postgres SQL <a class="cite" href="sources.html#t22-7">[7]</a>.</li>
+<li><b>Agents use Lakebase</b> as a state store (conversation memory, checkpoints) and Lakebase Search for vector/keyword retrieval (Topic 21).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>AlloyDB AI</b>: AI functions in SQL, natural-language-to-SQL, AI query tuning <a class="cite" href="sources.html#t22-11">[11]</a>.</li>
+<li><b>Spanner QueryData</b> generates GQL from natural-language questions over Spanner Graph <a class="cite" href="sources.html#t22-24">[24]</a>.</li>
+<li><b>Gemini in Databases / Database Center</b> and Data Agent Kit can inspect fleets and write SQL (Topic 6) <span class="badge b-unk">unknown — not verified</span> for exact feature names.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail here</b><p>Agents that write to OLTP databases can do real damage: a generated <code>UPDATE</code> without a <code>WHERE</code>, or an index added on a hot table during peak hours. Give agents read-only roles on production, let them work on a <b>branch</b> (Lakebase) or a clone/dev instance, and keep DDL behind review. Note that Insights model inference is billed to Lakebase (December 2026 change), not to Genie <a class="cite" href="sources.html#t22-7">[7]</a>.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: Lakebase in both directions around Unity Catalog</div><pre class="mermaid">flowchart LR
+  APP[&quot;Application&lt;br/&gt;Databricks App or any Postgres client&quot;] -- &quot;OAuth Postgres role&quot; --&gt; LB[&quot;Lakebase Postgres&lt;br/&gt;branch + autoscaling compute&quot;]
+  subgraph UC[&quot;Unity Catalog lakehouse&quot;]
+    GOLD[&quot;Gold Delta tables&lt;br/&gt;segments, scores&quot;]
+    FT[&quot;Feature tables&quot;]
+    HIST[&quot;lb_orders_history&lt;br/&gt;Delta change feed&quot;]
+    SILVER[&quot;Silver / gold&lt;br/&gt;AUTO CDC, MVs&quot;]
+  end
+  GOLD -- &quot;Synced table&lt;br/&gt;Snapshot, Triggered, Continuous&quot; --&gt; LB
+  FT -- &quot;publish_table&quot; --&gt; OFS[&quot;Online feature store&lt;br/&gt;Lakebase-backed&quot;]
+  OFS --&gt; MS[&quot;Model / Feature Serving&quot;]
+  LB -- &quot;Lakebase CDF from WAL&lt;br/&gt;about 15 s&quot; --&gt; HIST --&gt; SILVER
+  LB -. &quot;telemetry&quot; .-&gt; SYS[&quot;system.lakebase&quot;] --&gt; INS[&quot;Insights agent&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  APP[&quot;Application&lt;br/&gt;Databricks App or any Postgres client&quot;] -- &quot;OAuth Postgres role&quot; --&gt; LB[&quot;Lakebase Postgres&lt;br/&gt;branch + autoscaling compute&quot;]
+  subgraph UC[&quot;Unity Catalog lakehouse&quot;]
+    GOLD[&quot;Gold Delta tables&lt;br/&gt;segments, scores&quot;]
+    FT[&quot;Feature tables&quot;]
+    HIST[&quot;lb_orders_history&lt;br/&gt;Delta change feed&quot;]
+    SILVER[&quot;Silver / gold&lt;br/&gt;AUTO CDC, MVs&quot;]
+  end
+  GOLD -- &quot;Synced table&lt;br/&gt;Snapshot, Triggered, Continuous&quot; --&gt; LB
+  FT -- &quot;publish_table&quot; --&gt; OFS[&quot;Online feature store&lt;br/&gt;Lakebase-backed&quot;]
+  OFS --&gt; MS[&quot;Model / Feature Serving&quot;]
+  LB -- &quot;Lakebase CDF from WAL&lt;br/&gt;about 15 s&quot; --&gt; HIST --&gt; SILVER
+  LB -. &quot;telemetry&quot; .-&gt; SYS[&quot;system.lakebase&quot;] --&gt; INS[&quot;Insights agent&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: BigQuery as the hub; specialist databases at the edge</div><pre class="mermaid">flowchart LR
+  APPS[&quot;Applications&quot;] --&gt; SQL[&quot;Cloud SQL / AlloyDB&quot;]
+  APPS --&gt; SP[&quot;Spanner&quot;]
+  APPS --&gt; BT[&quot;Bigtable&quot;]
+  SQL -- &quot;Datastream CDC&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  SP -- &quot;Datastream or change streams&quot; --&gt; BQ
+  BQ -- &quot;EXTERNAL_QUERY&quot; --&gt; SQL
+  BQ -- &quot;External dataset&lt;br/&gt;Data Boost&quot; --&gt; SP
+  BQ -- &quot;External table&lt;br/&gt;Data Boost&quot; --&gt; BT
+  BQ -- &quot;EXPORT DATA&lt;br/&gt;reverse ETL&quot; --&gt; SP
+  BQ -- &quot;Continuous query&lt;br/&gt;EXPORT DATA&quot; --&gt; BT
+  BQ -- &quot;alloydb_sync&quot; --&gt; SQL</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  APPS[&quot;Applications&quot;] --&gt; SQL[&quot;Cloud SQL / AlloyDB&quot;]
+  APPS --&gt; SP[&quot;Spanner&quot;]
+  APPS --&gt; BT[&quot;Bigtable&quot;]
+  SQL -- &quot;Datastream CDC&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  SP -- &quot;Datastream or change streams&quot; --&gt; BQ
+  BQ -- &quot;EXTERNAL_QUERY&quot; --&gt; SQL
+  BQ -- &quot;External dataset&lt;br/&gt;Data Boost&quot; --&gt; SP
+  BQ -- &quot;External table&lt;br/&gt;Data Boost&quot; --&gt; BT
+  BQ -- &quot;EXPORT DATA&lt;br/&gt;reverse ETL&quot; --&gt; SP
+  BQ -- &quot;Continuous query&lt;br/&gt;EXPORT DATA&quot; --&gt; BT
+  BQ -- &quot;alloydb_sync&quot; --&gt; SQL</pre></details></div><div class="diagram"><div class="cap">Comparison: the three integration needs on each platform</div><pre class="mermaid">flowchart TB
+  N1[&quot;Need: serve analytics results to an app&quot;] --&gt; D1[&quot;Databricks: synced table to Lakebase&quot;]
+  N1 --&gt; G1[&quot;Google Cloud: EXPORT DATA to Spanner or Bigtable,&lt;br/&gt;or alloydb_sync to AlloyDB&quot;]
+  N2[&quot;Need: app changes into analytics&quot;] --&gt; D2[&quot;Databricks: Lakebase CDF, or Lakeflow Connect for other DBs&quot;]
+  N2 --&gt; G2[&quot;Google Cloud: Datastream to BigQuery&quot;]
+  N3[&quot;Need: query live OLTP data from analytics&quot;] --&gt; D3[&quot;Databricks: Lakehouse Federation, Lakebase catalog&quot;]
+  N3 --&gt; G3[&quot;Google Cloud: federation, external datasets, Data Boost&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  N1[&quot;Need: serve analytics results to an app&quot;] --&gt; D1[&quot;Databricks: synced table to Lakebase&quot;]
+  N1 --&gt; G1[&quot;Google Cloud: EXPORT DATA to Spanner or Bigtable,&lt;br/&gt;or alloydb_sync to AlloyDB&quot;]
+  N2[&quot;Need: app changes into analytics&quot;] --&gt; D2[&quot;Databricks: Lakebase CDF, or Lakeflow Connect for other DBs&quot;]
+  N2 --&gt; G2[&quot;Google Cloud: Datastream to BigQuery&quot;]
+  N3[&quot;Need: query live OLTP data from analytics&quot;] --&gt; D3[&quot;Databricks: Lakehouse Federation, Lakebase catalog&quot;]
+  N3 --&gt; G3[&quot;Google Cloud: federation, external datasets, Data Boost&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: personalization app reading nightly segments <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> marketing computes customer segments and churn scores in the lakehouse; the web app needs them in under 10 ms per customer, and needs to record offers shown.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Gold table <code>customer_segments</code> (with primary key) → <b>Triggered</b> synced table into Lakebase after each nightly job.</li>
+<li>The app writes <code>offers_shown</code> into a normal Lakebase table; <b>Lakebase CDF</b> <span class="badge b-beta">Public Preview</span> streams it back as Delta for attribution analysis.</li>
+<li>Schema migrations tested on a <b>branch</b> in CI before production.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>BigQuery scheduled query ends with <code>EXPORT DATA … format='CLOUD_BIGTABLE'</code> (simple key lookups) or <code>CLOUD_SPANNER</code> (relational, transactional).</li>
+<li>App writes offers to Spanner; Datastream (or a Spanner external dataset for fresh reads) brings them into BigQuery.</li></ul></div></div>
+
+<h3>Scenario B: fraud graph refreshed from the warehouse <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t22-16">[16]</a></h3>
+<p>Google's Spanner Graph documentation describes a pattern: build person/account/transfer tables in BigQuery, load them into Spanner Graph with <code>EXPORT DATA</code> (nodes before edges so foreign keys and interleaving pass), then keep them fresh with a <b>continuous query</b> starting from <code>APPENDS()</code> where the batch load stopped.
+Fraud checks then run graph queries in Spanner at transaction time. <b>Databricks equivalent:</b> sync node and edge tables to Lakebase and query with recursive SQL, or keep graph analytics in the lakehouse — Lakebase has no native graph query language.</p>
+
+<h3>Scenario C: real-time model features <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t22-6">[6]</a></h3>
+<p>The Databricks Online Feature Store docs describe publishing a Unity Catalog feature table to a Lakebase-backed online store and serving it to a model endpoint, which looks features up by primary key automatically through lineage.
+On Google Cloud, the equivalent is Feature store (formerly Vertex AI Feature Store) with Bigtable-backed online serving, or a Bigtable table loaded by <code>EXPORT DATA</code>.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Analytics queries slowing the OLTP primary</b> (BI tool pointed at the app database).</td><td>CPU spikes and lock waits on the primary during report hours; slow app p99.</td><td>Databricks: read replicas or CDF + lakehouse queries. Google: read pools, Data Boost, columnar engine on a read pool.</td></tr>
+<tr><td>2</td><td><b>Reverse ETL overwhelms the serving database.</b></td><td>Latency spikes during loads; Spanner high-priority CPU above target.</td><td>LTAP Direct Writes on Lakebase; <code>priority='LOW'</code> and enough nodes for Spanner exports; app profiles for Bigtable.</td></tr>
+<tr><td>3</td><td><b>Missing primary keys / replica identity</b> break incremental sync and CDC.</td><td>Synced table stuck on Snapshot; CDF table missing; Datastream backfill only.</td><td>Add primary keys; <code>ALTER TABLE … REPLICA IDENTITY FULL</code> for Lakebase CDF; enable Delta change data feed on sources.</td></tr>
+<tr><td>4</td><td><b>Writes to "read-only" copies.</b> Someone fixes data in the synced Postgres table.</td><td>Values in Postgres differ from the Delta source; next refresh overwrites them.</td><td>Fix data at the source; restrict <code>databricks_superuser</code>; app roles get SELECT only.</td></tr>
+<tr><td>5</td><td><b>Scale-to-zero cold starts</b> hurting the first request.</td><td>Occasional slow first query after idle periods.</td><td>Longer inactivity timeout or disable scale-to-zero for production; keep minimum CU above zero.</td></tr>
+<tr><td>6</td><td><b>Schema drift</b> between the operational DB and analytics.</td><td>CDF re-snapshots; Datastream schema errors; broken downstream jobs.</td><td>Migration tooling with review; test on a branch; schema evolution in pipelines (Topic 8).</td></tr>
+<tr><td>7</td><td><b>Choosing the wrong Google database</b> and migrating later.</td><td>Hot-spotting in Bigtable; Cloud SQL vertical limits; Spanner cost for a small app.</td><td>Decide on access pattern, scale and consistency first; prototype on AlloyDB Express or Spanner free trial.</td></tr>
+<tr><td>8</td><td><b>Copies without governance</b>: PII lands in app databases outside the catalog.</td><td>Unknown copies in audit; no lineage.</td><td>Synced tables keep Unity Catalog lineage; on Google Cloud register databases in Knowledge Catalog and use IAM database auth.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Goal: push a lakehouse table into an OLTP database, read it with low latency, and send app changes back to analytics. Both halves cost money; run cleanup.</p>
+<h3>Databricks (Lakebase GA; CDF step is Public Preview and needs the workspace preview enabled)</h3>
+<p><b>Setup:</b> in the app switcher open <b>Lakebase</b> → <b>New project</b> <code>t22</code> (Postgres 18, autoscaling 0.5–2 CU). Copy the connection string from <b>Connect</b> (OAuth).</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. In a Databricks SQL warehouse: create a source Delta table with a primary key and change data feed</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t22;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t22.customer_segments (
+  customer_id <span class="k">STRING</span> <span class="k">NOT</span> NULL, segment <span class="k">STRING</span>, churn_score DOUBLE,
+  CONSTRAINT pk_cs PRIMARY KEY (customer_id))
+TBLPROPERTIES (delta.enableChangeDataFeed = true);
+<span class="k">INSERT</span> <span class="k">INTO</span> main.t22.customer_segments <span class="k">VALUES</span>
+  (<span class="s">&#x27;c1&#x27;</span>,<span class="s">&#x27;vip&#x27;</span>,0.05), (<span class="s">&#x27;c2&#x27;</span>,<span class="s">&#x27;at_risk&#x27;</span>,0.81), (<span class="s">&#x27;c3&#x27;</span>,<span class="s">&#x27;new&#x27;</span>,0.30);</code></pre></div>
+<p>2. Catalog Explorer → <code>customer_segments</code> → <b>Create → Synced table</b>: target your <code>t22</code> project, database <code>databricks_postgres</code>, sync mode <b>Triggered</b>. (Or define <code>databricks_postgres_synced_table</code> in Terraform / <code>postgres_synced_tables</code> in a bundle.)</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 3. In the Lakebase SQL editor or psql: read the synced table (schema name = UC schema)</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> t22.customer_segments_synced <span class="k">WHERE</span> customer_id = <span class="s">&#x27;c2&#x27;</span>;
+<span class="c">--  c2 | at_risk | 0.81</span>
+
+<span class="c">-- 4. Operational table written by the app; prepare it for Lakebase CDF</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> offers_shown (id serial PRIMARY KEY, customer_id text, offer text, ts timestamptz DEFAULT now());
+ALTER <span class="k">TABLE</span> offers_shown REPLICA IDENTITY FULL;
+<span class="k">INSERT</span> <span class="k">INTO</span> offers_shown (customer_id, offer) <span class="k">VALUES</span> (<span class="s">&#x27;c2&#x27;</span>,<span class="s">&#x27;20pct_retention&#x27;</span>);
+UPDATE offers_shown SET offer = <span class="s">&#x27;25pct_retention&#x27;</span> <span class="k">WHERE</span> customer_id = <span class="s">&#x27;c2&#x27;</span>;</code></pre></div>
+<p>5. Lakebase project → <b>Change Data Feed</b> → start a feed for schema <code>public</code> into Unity Catalog <code>main.t22</code> (Public Preview; verify menu names against the current doc). Wait ~15–30 seconds.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 6. Back in Databricks SQL: the change history as Delta</span>
+<span class="k">SELECT</span> _pg_change_type, customer_id, offer
+<span class="k">FROM</span> main.t22.lb_offers_shown_history <span class="k">ORDER</span> <span class="k">BY</span> _pg_lsn;   <span class="c">-- column names: verify against the current doc</span>
+<span class="c">-- expected: an insert row, then update rows for c2</span></code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 7. Optional: publish a feature table to a Lakebase-backed online store (ML runtime / serverless with databricks-feature-engineering)</span>
+<span class="k">from</span> databricks.feature_engineering <span class="k">import</span> FeatureEngineeringClient
+fe = FeatureEngineeringClient()
+fe.create_online_store(name=<span class="s">&quot;t22-online&quot;</span>, capacity=<span class="s">&quot;CU_1&quot;</span>)      <span class="c"># argument names: verify against the current doc</span>
+fe.publish_table(online_store=fe.get_online_store(name=<span class="s">&quot;t22-online&quot;</span>),
+                 source_table_name=<span class="s">&quot;main.t22.customer_segments&quot;</span>,
+                 online_table_name=<span class="s">&quot;t22_online.t22.customer_segments_online&quot;</span>)</code></pre></div>
+<p><b>Expected:</b> the synced row is readable in Postgres; the history table shows one insert and update rows. <b>Cleanup:</b> stop the CDF feed, delete the synced table, delete the Lakebase project and online store, <code>DROP SCHEMA main.t22 CASCADE</code>.</p>
+
+<h3>Google Cloud (Spanner is billed per hour; EXPORT DATA to Spanner needs an Enterprise or Enterprise Plus reservation — verify against the current doc)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. A small Spanner instance (100 processing units) and a table</span>
+<span class="k">gcloud</span> spanner instances <span class="k">create</span> t22-inst --<span class="k">config</span>=regional-us-central1 \
+  <span class="n">--processing-units</span>=100 <span class="n">--edition</span>=STANDARD <span class="n">--description</span>=<span class="s">&quot;t22 lab&quot;</span>
+<span class="k">gcloud</span> spanner databases <span class="k">create</span> t22db <span class="n">--instance</span>=t22-inst \
+  <span class="n">--ddl</span>=<span class="s">&#x27;CREATE TABLE customer_segments (customer_id STRING(36) NOT NULL, segment STRING(32), churn_score FLOAT64) PRIMARY KEY (customer_id)&#x27;</span>
+
+<span class="c"># 2. BigQuery source table</span>
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--dataset</span> <span class="n">--location</span>=US t22
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false &quot;CREATE TABLE t22.customer_segments AS
+  SELECT <span class="s">&#x27;c1&#x27;</span> customer_id, <span class="s">&#x27;vip&#x27;</span> segment, 0.05 churn_score UNION ALL
+  SELECT <span class="s">&#x27;c2&#x27;</span>,<span class="s">&#x27;at_risk&#x27;</span>,0.81 UNION ALL SELECT <span class="s">&#x27;c3&#x27;</span>,<span class="s">&#x27;new&#x27;</span>,0.30&quot;</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 3. Reverse ETL: BigQuery -&gt; Spanner (upsert by primary key)</span>
+EXPORT DATA OPTIONS (
+  uri = <span class="s">&#x27;https://spanner.googleapis.com/projects/PROJECT_ID/instances/t22-inst/databases/t22db&#x27;</span>,
+  format = <span class="s">&#x27;CLOUD_SPANNER&#x27;</span>,
+  spanner_options = <span class="s">&#x27;{&quot;table&quot;: &quot;customer_segments&quot;, &quot;priority&quot;: &quot;LOW&quot;}&#x27;</span>
+) <span class="k">AS</span>
+<span class="k">SELECT</span> customer_id, segment, churn_score <span class="k">FROM</span> t22.customer_segments;
+
+<span class="c">-- 4. Read Spanner from BigQuery without copying (Data Boost is always used)</span>
+<span class="k">CREATE</span> EXTERNAL <span class="k">SCHEMA</span> t22_live
+OPTIONS (external_source = <span class="s">&#x27;google-cloudspanner:/projects/PROJECT_ID/instances/t22-inst/databases/t22db&#x27;</span>,
+         location = <span class="s">&#x27;US&#x27;</span>);   <span class="c">-- source format: verify against the current doc</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> t22_live.customer_segments <span class="k">WHERE</span> churn_score &gt; 0.5;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 5. Low-latency point read from Spanner, as the app would do</span>
+<span class="k">gcloud</span> spanner databases execute-sql t22db <span class="n">--instance</span>=t22-inst \
+  <span class="n">--sql</span>=<span class="s">&quot;SELECT * FROM customer_segments WHERE customer_id = &#x27;c2&#x27;&quot;</span>
+<span class="c"># customer_id  segment  churn_score</span>
+<span class="c"># c2           at_risk  0.81</span></code></pre></div>
+<p class="small">Optional, CDC direction: create a Datastream stream from a Cloud SQL for PostgreSQL instance to BigQuery (needs logical decoding and a publication on the source; see Topic 7).</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">gcloud</span> spanner instances <span class="k">delete</span> t22-inst <span class="n">--quiet</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> t22
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-f</span> <span class="n">-d</span> t22_live   <span class="c"># external dataset</span></code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks Lakebase</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Compute</td><td>Per CU-hour while compute runs (autoscaling; zero when suspended). List $0.092/CU-hour on AWS, includes the cloud instance; a lower "minimum usage" rate of $0.069 applies to always-on baseline.</td><td>AlloyDB: per vCPU-hour + per GiB-hour of memory (HA uses two nodes). Cloud SQL: similar per vCPU/memory. Spanner: per node or processing-unit hour by edition. Bigtable: per node-hour. AlloyDB Express: per compute unit, scale-to-zero.</td></tr>
+<tr><td>Storage</td><td>Per GB-month (third-party summaries quote $0.345 on AWS); branches pay only for changed data</td><td>Per GB-month per service (AlloyDB about $0.30/GB-month per the pricing page example)</td></tr>
+<tr><td>Analytics isolation</td><td>Read replicas (compute only; no extra storage)</td><td>Read pools (AlloyDB), Data Boost (Spanner, Bigtable: pay per use)</td></tr>
+<tr><td>Data movement</td><td>Synced tables run a managed Lakeflow pipeline (serverless DBUs); CDF compute not separately listed</td><td>Datastream per GiB processed; EXPORT DATA uses slots (continuous queries need Enterprise reservations)</td></tr>
+<tr><td>AI ops</td><td>Insights: compute free during Beta; model tokens billed to Lakebase</td><td>AlloyDB AI function calls billed via model usage</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> one production Postgres app database, busy 12 hours a day at an average of 8 CU (≈16 GB RAM), idle (scaled to zero) the other 12 hours, no HA, 100 GB storage, US region, list prices checked 2026-12-23.</p>
+<ul><li><b>Lakebase:</b> 8 CU × 12 h × 30 days × $0.092 ≈ <b>$265</b> compute + 100 GB × $0.345 ≈ $35 storage → about <b>$300/month</b>. (Third-party sources report a temporary discount on AWS; not applied here.)</li>
+<li><b>AlloyDB (always on, no scale-to-zero):</b> 4 vCPU + 32 GiB, 730 h: 4 × $0.06608 × 730 ≈ $193 + 32 × $0.0112 × 730 ≈ $262 = <b>$455</b> compute + 100 GB × $0.30 = $30 → about <b>$485/month</b> before committed-use discounts (rates from the first column of the pricing table; verify your region).</li>
+<li>Turn on HA and both roughly double compute. The real swing factor is idle time: scale-to-zero only helps if the app is actually idle.</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Managed Postgres</td><td>Lakebase Postgres</td><td>AlloyDB or Cloud SQL for PostgreSQL</td><td>Extension lists differ; check every extension you use. Lakebase has no columnar engine.</td></tr>
+<tr><td>Global, strongly consistent OLTP</td><td>— (use an external database)</td><td>Spanner</td><td>No Lakebase equivalent; keep Spanner and federate or ingest.</td></tr>
+<tr><td>Key-value at huge scale</td><td>— (Lakebase for moderate scale)</td><td>Bigtable</td><td>Row-key design does not translate to Postgres indexes.</td></tr>
+<tr><td>Reverse ETL</td><td>Synced tables</td><td>EXPORT DATA to Spanner/Bigtable; alloydb_sync</td><td>Synced tables are read-only in Postgres; EXPORT DATA upserts and never deletes rows you omit.</td></tr>
+<tr><td>CDC into analytics</td><td>Lakebase CDF (Lakebase); Lakeflow Connect (others)</td><td>Datastream</td><td>Different metadata columns; rewrite merge logic.</td></tr>
+<tr><td>Query live OLTP from analytics</td><td>Lakehouse Federation; Lakebase catalog in UC</td><td>EXTERNAL_QUERY, external datasets, Data Boost</td><td>Push filters down; federation is not for heavy scans.</td></tr>
+<tr><td>Online features</td><td>Online Feature Store on Lakebase</td><td>Feature store (Bigtable-backed online serving)</td><td>Catalog-name = database-name rule on Databricks.</td></tr>
+<tr><td>Dev/test copies</td><td>Branches (copy-on-write)</td><td>Clones / backups restored to new instances</td><td>Google clones copy data and take longer; budget for them.</td></tr>
+</tbody></table>
+<p><b>Google Cloud → Databricks:</b> move only Postgres-shaped apps to Lakebase (logical replication or the Beta migration tool); keep Spanner/Bigtable and connect them. <b>Databricks → Google Cloud:</b> <code>pg_dump</code> or Database Migration Service from Lakebase to AlloyDB/Cloud SQL; replace synced tables with alloydb_sync or EXPORT DATA; replace CDF with Datastream.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is reverse ETL, and how does each platform do it?</summary><p>Pushing analytics results back into operational systems. Databricks: synced tables from Unity Catalog into Lakebase Postgres. Google Cloud: <code>EXPORT DATA</code> to Spanner or Bigtable (batch or continuous query), or alloydb_sync into AlloyDB.</p></details><details class="qa"><summary>2. (Basic) What makes Lakebase branching instant?</summary><p>Storage is separated from compute and copy-on-write: a branch points at the parent's data and stores only changed pages, so no data is copied when you create it.</p></details><details class="qa"><summary>3. (Intermediate) How do you run analytics on Spanner without hurting the app?</summary><p>Use Data Boost (serverless, isolated compute) via BigQuery external datasets or federated queries, or the columnar engine on Enterprise editions; or CDC the data into BigQuery with Datastream.</p></details><details class="qa"><summary>4. (Intermediate) What does Lakebase Change Data Feed need, and what does it produce?</summary><p>Public Preview enabled, tables with <code>REPLICA IDENTITY FULL</code>, UC privileges on a non-default-storage catalog. It produces append-only Delta tables <code>lb_&lt;table&gt;_history</code> with change type, LSN, transaction ID and timestamp, flushed about every 15 seconds.</p></details><details class="qa"><summary>5. (Senior) Choose between Lakebase, AlloyDB, Spanner and Bigtable for a new app.</summary><p>Start from access pattern and scale. Regional Postgres app close to lakehouse data with dev branches → Lakebase (on Databricks) or AlloyDB (on Google Cloud, if you also need columnar analytics or AlloyDB AI). Multi-region writes and strong consistency → Spanner. Massive key lookups / time series → Bigtable. Then design the integration: CDC out, reverse ETL in, federation for ad hoc.</p></details><details class="qa"><summary>6. (Senior) Design a feature-serving path with under 20 ms latency and daily freshness on each platform.</summary><p>Databricks: feature tables in UC → <code>publish_table</code> to a Lakebase online store with read replicas → Model Serving looks features up via lineage; monitor sync lag. Google Cloud: features in BigQuery → Feature store online serving or <code>EXPORT DATA</code> to Bigtable keyed by entity ID → model on Gemini platform endpoint or Cloud Run reads Bigtable; continuous queries if fresher than daily is needed.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What was Lakebase Change Data Feed called before, and what is its status?</li>
+<li>Which three sync modes do Lakebase synced tables offer?</li>
+<li>What BigQuery reservation is needed for continuous queries?</li>
+<li>Which compute do queries on Spanner external datasets always use?</li>
+<li>Name the AlloyDB feature that speeds analytic scans by keeping columns in memory.</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Lakehouse sync (Beta); now Public Preview.</li><li>Snapshot, Triggered, Continuous.</li><li>An Enterprise or Enterprise Plus edition reservation with a CONTINUOUS assignment.</li><li>Spanner Data Boost.</li><li>The columnar engine (optionally on read pools, with auto-columnarization).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Datastream, Lakeflow Connect database connectors, Zerobus Ingest</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>AUTO CDC (formerly APPLY CHANGES), Structured Streaming on change feeds</td><td>Databricks</td><td>Topics 8 and 9</td></tr>
+<tr><td>Lakehouse Federation; BigQuery federation basics</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Feature engineering, Feature store, Model Serving</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Lakebase as agent memory; Lakebase Search; AlloyDB vector search</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Databricks Apps / Cloud Run apps on these databases</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Lakebase and database Terraform / bundle resources</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>HA, DR, backups for Lakebase, AlloyDB, Spanner</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Memorystore (Redis/Valkey), Database Migration Service, Bigtable continuous materialized views</td><td>Google Cloud</td><td><b>Not covered in depth.</b> Proposed: Topic 24 (Memorystore caching for reliability) and Capstone B (Database Migration Service).</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t22-1"><a href="https://docs.databricks.com/aws/en/oltp/projects/">Databricks: Lakebase Postgres</a> (Nov 11, 2026)</li>
+<li id="t22-2"><a href="https://docs.databricks.com/aws/en/oltp/projects/core-concepts">Databricks: Lakebase core concepts</a> (Oct 30, 2026)</li>
+<li id="t22-3"><a href="https://docs.databricks.com/aws/en/oltp/projects/sync-tables">Databricks: Serve lakehouse data with synced tables</a> (Dec 18, 2026)</li>
+<li id="t22-4"><a href="https://docs.databricks.com/aws/en/oltp/projects/lakebase-cdf">Databricks: Lakebase Change Data Feed</a> (Dec 2, 2026)</li>
+<li id="t22-5"><a href="https://docs.databricks.com/aws/en/oltp/projects/observability-ai-insights">Databricks: Detect issues with Insights</a> (Dec 17, 2026); <a href="https://docs.databricks.com/aws/en/oltp/projects/monitor">Observability</a> (Nov 13, 2026)</li>
+<li id="t22-6"><a href="https://docs.databricks.com/aws/en/machine-learning/feature-store/online-feature-store">Databricks: Online Feature Stores</a> (Dec 8, 2026)</li>
+<li id="t22-7"><a href="https://docs.databricks.com/aws/en/release-notes/lakebase/">Databricks: Lakebase release notes</a> (entries to Dec 17, 2026)</li>
+<li id="t22-8"><a href="https://www.databricks.com/product/pricing/lakebase">Databricks: Lakebase pricing</a></li>
+<li id="t22-9"><a href="https://docs.cloud.google.com/alloydb/docs/columnar-engine/about">Google Cloud: About the AlloyDB columnar engine</a> (2026-12-14)</li>
+<li id="t22-10"><a href="https://docs.cloud.google.com/alloydb/docs/overview">Google Cloud: AlloyDB overview (incl. AlloyDB AI)</a></li>
+<li id="t22-11"><a href="https://docs.cloud.google.com/alloydb/docs/release-notes">Google Cloud: AlloyDB release notes</a> (entries to 2026-12-22)</li>
+<li id="t22-12"><a href="https://docs.cloud.google.com/spanner/docs/databoost/databoost-overview">Google Cloud: Spanner Data Boost overview</a> (2026-12-17)</li>
+<li id="t22-13"><a href="https://docs.cloud.google.com/spanner/docs/columnar-engine">Google Cloud: Spanner columnar engine</a> (2026-12-17)</li>
+<li id="t22-14"><a href="https://docs.cloud.google.com/bigquery/docs/spanner-external-datasets">Google Cloud: Create Spanner external datasets</a></li>
+<li id="t22-15"><a href="https://docs.cloud.google.com/bigquery/docs/export-to-spanner">Google Cloud: Export data to Spanner (reverse ETL)</a> (2026-12-17)</li>
+<li id="t22-16"><a href="https://docs.cloud.google.com/spanner/docs/graph/reverse-etl">Google Cloud: Reverse ETL from BigQuery into Spanner Graph</a> (2026-11-12)</li>
+<li id="t22-17"><a href="https://docs.cloud.google.com/bigtable/docs/data-boost-overview">Google Cloud: Bigtable Data Boost overview</a> (2026-12-21)</li>
+<li id="t22-18"><a href="https://docs.cloud.google.com/bigquery/docs/export-to-bigtable">Google Cloud: Export data to Bigtable (reverse ETL)</a> (2026-12-10)</li>
+<li id="t22-19"><a href="https://docs.cloud.google.com/bigquery/docs/external-data-bigtable">Google Cloud: Query Bigtable data from BigQuery</a></li>
+<li id="t22-20"><a href="https://docs.cloud.google.com/bigquery/docs/continuous-queries-introduction">Google Cloud: Introduction to continuous queries</a></li>
+<li id="t22-21"><a href="https://docs.cloud.google.com/datastream/docs/overview">Google Cloud: Datastream overview</a> (2026-11-10)</li>
+<li id="t22-22"><a href="https://docs.cloud.google.com/bigquery/docs/cloud-sql-federated-queries">Google Cloud: Cloud SQL federated queries</a> (2026-11-10); <a href="https://docs.cloud.google.com/sql/docs/postgres/introduction">Cloud SQL overview</a> (2026-12-22)</li>
+<li id="t22-23"><a href="https://cloud.google.com/alloydb/pricing">Google Cloud: AlloyDB pricing</a></li>
+<li id="t22-24"><a href="https://docs.cloud.google.com/spanner/docs/release-notes">Google Cloud: Spanner release notes</a> (entries to Dec 2026)</li>
+<li id="t22-25"><a href="https://docs.cloud.google.com/bigtable/docs/release-notes">Google Cloud: Bigtable release notes</a> (entries to 2026-12-17)</li>
+<li id="t22-26"><a href="https://cloud.google.com/firestore">Google Cloud: Firestore product page</a></li>
+</ol>
+<p><b>Other:</b> LakeSentry, "Databricks Lakebase pricing" (2026) — third-party source for the storage rate and a reported temporary discount. Google Cloud Blog, "Introducing BigQuery external datasets for Spanner" (2024).</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles (not opened, none of their content used): <i>Designing Data-Intensive Applications</i> (Kleppmann), <i>Database Reliability Engineering</i> (Campbell &amp; Majors).</p></div>
+<p><b>Customer stories:</b> none verified; scenarios B and C follow official documented patterns, A is made up. <b>Confidence: high</b> for features and labels (read from current docs and release notes); <b>medium</b> for prices and for some CLI/SQL parameter names marked "verify".</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks has one OLTP engine (Lakebase Postgres) wired into Unity Catalog both ways: synced tables out, Change Data Feed in.</li>
+<li>Google Cloud has several specialist databases; BigQuery connects to them by federation, Data Boost, Datastream and EXPORT DATA.</li>
+<li>Protect the OLTP primary: replicas, read pools, Data Boost or CDC for analytics; low-priority, throttled reverse ETL.</li>
+<li>Branches (Lakebase) make safe migrations and CI tests cheap; Google Cloud needs clones or separate instances.</li>
+<li>Check status labels: Lakebase CDF is Public Preview, Insights is Beta, AlloyDB Express is Preview.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/oltp/projects/use-cases">Lakebase use cases</a> · <a href="https://docs.databricks.com/aws/en/oltp/projects/branches">Lakebase branches</a> · <a href="https://docs.databricks.com/aws/en/oltp/projects/logical-replication">Logical replication</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/federated-queries-intro">BigQuery federated queries</a> · <a href="https://docs.cloud.google.com/spanner/docs/graph/overview">Spanner Graph</a> · <a href="https://docs.cloud.google.com/bigtable/docs/overview">Bigtable overview</a> · <a href="https://docs.cloud.google.com/datastream/docs">Datastream</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
