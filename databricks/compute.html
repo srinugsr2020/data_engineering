@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 4 — Compute</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 4</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 4 of 27 — Compute</h1>
+<p>Classic and serverless compute, Photon and SQL warehouses vs BigQuery slots, Managed Service for Apache Spark (formerly Dataproc) and Dataflow.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for options and limits, <b>medium</b> for prices (BigQuery edition rates from third-party summaries of the official price list) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Compute is where most of the money goes, and where most performance problems live. Both platforms separate storage from compute, so the same table can be
+processed by several engines. The real choices are: <b>who manages the machines</b> (you or the vendor), <b>which engine</b> (Spark, a SQL engine, a streaming engine),
+and <b>how you pay</b> (per hour of running capacity, or per unit of work).</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b> = one engine family (Apache Spark + the Photon vectorized engine) in several packages: classic clusters you configure,
+serverless compute Databricks runs for you, and SQL warehouses tuned for SQL and BI. You pay <b>DBUs per hour while it runs</b> (plus VMs on classic).</li>
+<li><b>Google Cloud</b> = several engines: <b>BigQuery</b> (Dremel SQL engine; pay per TiB scanned or per slot-hour), <b>Managed Service for Apache Spark</b>
+(clusters or serverless; pay per VM or per DCU-hour) and <b>Dataflow</b> (Apache Beam; pay per worker vCPU, memory and data processed).</li></ul>
+<p>So on Databricks you choose a <i>compute type</i>; on Google Cloud you mostly choose a <i>service</i>.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: the three families <a class="cite" href="sources.html#t04-1">[1]</a></h3>
+<table class="vs"><thead><tr><th>Family</th><th class="db">What it is</th><th>Use for</th></tr></thead><tbody>
+<tr><td><b>Serverless compute</b> (notebooks, jobs, pipelines)</td><td>Databricks runs the machines in its own account (the serverless compute plane). Starts in seconds, autoscales, no configuration.</td><td>Default for new notebooks, Lakeflow Jobs and Lakeflow pipelines.</td></tr>
+<tr><td><b>Classic compute</b></td><td>Clusters of VMs in <i>your</i> cloud account. You pick runtime version, instance types, autoscaling range, spot vs on-demand. Two kinds: <b>all-purpose compute</b> (formerly interactive cluster) and <b>job compute</b> (formerly automated cluster, created per job run).</td><td>Workloads serverless doesn't support: R, RDD APIs, GPUs, custom networking, init scripts, Maven libraries.</td></tr>
+<tr><td><b>SQL warehouses</b> (formerly SQL endpoints)</td><td>Compute for SQL and BI. Types: <b>serverless</b>, <b>pro</b>, <b>classic</b>.</td><td>Dashboards, BI tools, SQL editor, dbt, Genie.</td></tr>
+</tbody></table>
+<ul>
+<li><b>Databricks Runtime (DBR)</b>: the versioned bundle of Spark, Delta, Python libraries and Databricks optimizations on classic compute. Use an <b>LTS</b> version for production.
+Serverless uses a versionless runtime that Databricks upgrades for you (you pin an <i>environment version</i> for Python dependencies).</li>
+<li><b>Access modes</b> on classic compute: <b>standard</b> (formerly shared; many users, isolated by <b>Lakeguard</b>) and <b>dedicated</b> (formerly single user; one user or group).
+Both enforce Unity Catalog. "No isolation shared" is legacy and bypasses Unity Catalog.</li>
+</ul>
+
+<h3>Intermediate: Photon, SQL warehouse types, sizing <a class="cite" href="sources.html#t04-2">[2]</a><a class="cite" href="sources.html#t04-3">[3]</a></h3>
+<ul>
+<li><b>Photon</b> <span class="badge b-lvl">no release label</span>: a vectorized engine written in C++ that runs Spark SQL and DataFrame operators faster. No code change; operators it doesn't support fall back to the JVM.
+It's always on for SQL warehouses and serverless, and optional (higher DBU rate) on classic clusters. Biggest wins: scans, joins, aggregations, writes to Delta. Little help for Python UDFs or RDD code.</li>
+<li><b>SQL warehouse types</b> <a class="cite" href="sources.html#t04-2">[2]</a>:
+<table><thead><tr><th>Type</th><th>Photon</th><th>Predictive IO</th><th>Intelligent workload management</th><th>Start time</th></tr></thead><tbody>
+<tr><td>Serverless</td><td>✓</td><td>✓</td><td>✓</td><td>typically 2–6 s</td></tr>
+<tr><td>Pro</td><td>✓</td><td>✓</td><td>—</td><td>about 4 min (runs in your account)</td></tr>
+<tr><td>Classic</td><td>✓</td><td>—</td><td>—</td><td>minutes</td></tr></tbody></table>
+Pro is for regions without serverless or for custom networking (for example federation to databases in your private network).</li>
+<li><b>Warehouse sizing:</b> a t-shirt size (2X-Small … 4X-Large) sets the power of one cluster; <b>min/max clusters</b> scale out for concurrency. Bigger size = faster big queries;
+more clusters = more concurrent queries. Set <b>auto-stop</b> so idle warehouses shut down.</li>
+<li><b>Classic sizing knobs:</b> autoscaling min/max workers, spot instances with on-demand driver, <b>instance pools</b> (warm idle VMs to cut start time), cluster policies
+(admins limit instance types, max DBUs, required tags).</li>
+<li><b>Lakehouse Real-Time</b> (Lakehouse//RT) <span class="badge b-beta">Public Preview</span>: a specialized serverless warehouse type for sub-second, high-concurrency reads (Topic 9).</li>
+</ul>
+
+<h3>Advanced: serverless trade-offs, Spark Connect, governance <a class="cite" href="sources.html#t04-4">[4]</a></h3>
+<ul>
+<li><b>Serverless limitations</b> <a class="cite" href="sources.html#t04-4">[4]</a>: no R, <b>only Spark Connect APIs (no RDDs)</b>, ANSI SQL mode on by default (bad casts now error instead of returning NULL),
+UTC session time zone, no Spark UI (use the query profile), no Spark driver logs, Unity Catalog required for all data access, no Maven coordinates, PySpark UDFs
+sandboxed with a 1 GiB memory limit.</li>
+<li><b>Spark Connect</b>: client and server are separated; your code sends logical plans over gRPC. Analysis happens later, at execution, so some errors appear later than on classic Spark.
+This is also what Databricks Connect uses from your IDE (Topic 5).</li>
+<li><b>Serverless jobs performance mode</b>: standard mode (cheaper, slower start) vs performance-optimized mode (fast start). <span class="badge b-unk">unknown — not verified</span></li>
+<li><b>Cost governance:</b> <b>serverless usage policies</b> (formerly serverless budget policies) tag serverless usage for chargeback; cluster policies cap classic spend; system tables
+(<code>system.billing.usage</code>, <code>system.compute.*</code>) show who used what (Topics 24–25).</li>
+<li><b>Lakeguard</b>: isolates users' code on shared compute (each user's Python and UDFs in sandboxes), which is what makes Unity Catalog row filters and masks safe on standard compute.</li>
+</ul>
+<div class="callout tip"><b class="t">Default choice in 2026</b><p>Start with <b>serverless</b> for notebooks, jobs and pipelines and a <b>serverless SQL warehouse</b> for SQL. Drop to classic only for a concrete reason (R, RDDs, GPUs, init scripts, private networking that serverless can&#39;t reach, or steady 24×7 load where reserved VMs are cheaper).</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: three engines</h3>
+<table class="vs"><thead><tr><th>Engine</th><th class="gc">What it is</th><th>Use for</th></tr></thead><tbody>
+<tr><td><b>BigQuery</b></td><td>Serverless SQL engine (Dremel). No clusters at all: you submit SQL, and BigQuery assigns <b>slots</b> (units of CPU, memory and network) to run it.</td><td>SQL ETL (Dataform), BI, ad hoc analysis, BigQuery ML.</td></tr>
+<tr><td><b>Managed Service for Apache Spark</b> (formerly Dataproc)</td><td>Managed Spark (and Hadoop ecosystem) as <b>clusters</b> you size, <b>serverless batches</b>, or <b>serverless interactive sessions</b> <a class="cite" href="sources.html#t04-5">[5]</a>.</td><td>Existing Spark code, ML feature pipelines, Iceberg processing.</td></tr>
+<tr><td><b>Dataflow</b></td><td>Managed runner for <b>Apache Beam</b> pipelines, batch and streaming, with autoscaling workers.</td><td>Streaming ETL from Pub/Sub, exactly-once processing, event-time windows (Topic 9).</td></tr>
+</tbody></table>
+
+<h3>Intermediate: BigQuery capacity: on-demand vs editions <a class="cite" href="sources.html#t04-6">[6]</a></h3>
+<ul>
+<li><b>On-demand:</b> pay per TiB <i>scanned</i> (about <b>$6.25/TiB</b> in the US, first 1 TiB a month free <a class="cite" href="sources.html#t04-9">[9]</a>). Each project shares a large pool of slots (around 2,000 by default, with bursting).
+Good for spiky, light usage. Bad for big scans run often.</li>
+<li><b>Editions</b> (capacity): pay per <b>slot-hour</b> through <b>reservations</b>. Three editions <a class="cite" href="sources.html#t04-6">[6]</a>:
+<table><thead><tr><th>Edition</th><th>US pay-as-you-go <a class="cite" href="sources.html#t04-9">[9]</a></th><th>Key differences</th></tr></thead><tbody>
+<tr><td>Standard</td><td>≈ $0.04 / slot-hour</td><td>Autoscaling only, max 1,600 slots per reservation, 99.9% SLO, no BI Engine, no commitments.</td></tr>
+<tr><td>Enterprise</td><td>≈ $0.06 / slot-hour</td><td>Baseline + autoscaling, idle slot sharing, target concurrency, BI Engine, 1- or 3-year commitments.</td></tr>
+<tr><td>Enterprise Plus</td><td>≈ $0.10 / slot-hour</td><td>Adds compliance controls through Assured Workloads and managed disaster recovery.</td></tr></tbody></table></li>
+<li><b>Reservations and assignments:</b> you buy capacity in a <i>reservation</i>, then <i>assign</i> projects, folders or the organization to it. Unassigned projects use on-demand. You can mix both.</li>
+<li><b>Autoscaling</b> adds slots in steps up to a max; you're billed for scaled slots (1-minute minimum by default; <b>fluid scaling</b> removes the minimum).</li>
+<li><b>BI Engine</b>: in-memory acceleration for dashboards (Topic 13).</li>
+</ul>
+
+<h3>Intermediate: Managed Service for Apache Spark <a class="cite" href="sources.html#t04-5">[5]</a><a class="cite" href="sources.html#t04-7">[7]</a></h3>
+<ul>
+<li><b>Clusters:</b> VMs you size (master + workers, optional secondary/preemptible workers), with image versions, initialization actions and autoscaling policies. You pay Compute Engine VM prices plus a small service fee.</li>
+<li><b>Serverless batches:</b> submit a Spark job (<code>gcloud dataproc batches submit</code>), it runs and tears down; billed per <b>Data Compute Unit (DCU)</b> hour and shuffle storage while running.</li>
+<li><b>Interactive sessions</b> (Spark Connect) for notebooks and local IDEs, configured through <b>runtime profiles</b> (formerly session templates).</li>
+<li><b>Tiers</b> <a class="cite" href="sources.html#t04-7">[7]</a>: <b>standard</b> and <b>premium</b>. Premium (≈ $0.089 per DCU-hour in the US <a class="cite" href="sources.html#t04-8">[8]</a>) includes <b>Lightning Engine</b>, Google's vectorized Spark engine
+(Google claims up to 4.9× faster than open-source Spark), plus extended memory and shuffle-optimized infrastructure. Interactive sessions always bill at the premium rate.</li>
+<li><b>Managed Spark on GKE</b>: virtual clusters as node pools on your Kubernetes cluster.</li>
+</ul>
+<p class="small">The CLI and API still use the old name: <code>gcloud dataproc</code>, <code>dataproc.googleapis.com</code>.</p>
+
+<h3>Advanced: Dataflow internals <a class="cite" href="sources.html#t04-10">[10]</a></h3>
+<ul>
+<li><b>Execution:</b> Beam pipeline → optimized job graph (fusion of steps) → workers (Compute Engine VMs) that Dataflow manages and autoscales horizontally.</li>
+<li><b>Streaming Engine</b> and <b>Dataflow Shuffle</b> move state and shuffle off the workers into a Google-managed backend, so workers are smaller and autoscaling is faster. You pay per data processed by these services.</li>
+<li><b>Right fitting</b> and <b>vertical autoscaling</b> (Dataflow Prime) adjust worker memory and resources per stage. <span class="badge b-unk">unknown — not verified</span></li>
+<li><b>FlexRS</b>: delay-tolerant batch jobs at about 40% lower vCPU and memory prices, using a mix of preemptible and regular VMs <a class="cite" href="sources.html#t04-10">[10]</a>.</li>
+<li><b>Templates</b> (classic and Flex) let you launch parameterized pipelines without a build environment, including Google-provided templates (for example Pub/Sub → BigQuery).</li>
+</ul>
+<div class="callout tip"><b class="t">Which Google engine?</b><p>SQL-shaped work → <b>BigQuery</b>. Existing Spark code or Spark libraries → <b>Managed Spark serverless</b>. Low-latency streaming with event-time logic, or a Beam codebase → <b>Dataflow</b>. Many teams use all three against the same BigQuery and Iceberg tables.</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Intelligent workload management</b> on serverless SQL warehouses predicts query cost and scales clusters up and down.</li>
+<li><b>Genie Code</b> can diagnose a failed job or slow query: it reads the error or query profile, explains the bottleneck and proposes a fix. It can't change compute policies you aren't allowed to change.</li>
+<li><b>Where it fails:</b> advice on memory, skew and shuffle is generic without the Spark UI (unavailable on serverless). Validate with the query profile.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b> explains and optimizes SQL, and the <b>slot recommender</b> suggests edition and reservation sizes from history.</li>
+<li><b>Gemini Cloud Assist</b> helps troubleshoot Managed Spark and Dataflow jobs from logs and metrics. <span class="badge b-unk">unknown — not verified</span></li>
+<li><b>Data Agent Kit</b> can create Managed Spark interactive sessions and pipelines from VS Code or an agent CLI <a class="cite" href="sources.html#t04-5">[5]</a>.</li>
+<li><b>Where it fails:</b> cost advice depends on your pricing model; recommendations based on on-demand bytes don't apply under editions.</li></ul></div></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one engine family, serverless or in your account</div><pre class="mermaid">flowchart TB
+  U[&quot;Users, jobs, BI tools&quot;] --&gt; CP[&quot;Databricks control plane&quot;]
+  subgraph SL[&quot;Serverless compute plane (Databricks account)&quot;]
+    SN[&quot;Serverless notebooks / jobs / pipelines&lt;br/&gt;Spark Connect + Photon&quot;]
+    SW[&quot;Serverless SQL warehouse&lt;br/&gt;Photon, Predictive IO, IWM&quot;]
+  end
+  subgraph CL[&quot;Classic compute plane (your cloud account)&quot;]
+    AP[&quot;All-purpose compute&lt;br/&gt;standard or dedicated mode&quot;]
+    JC[&quot;Job compute&lt;br/&gt;per run&quot;]
+    PW[&quot;Pro / classic SQL warehouse&quot;]
+    POOL[&quot;Instance pools&quot;]
+  end
+  CP --&gt; SN &amp; SW &amp; AP &amp; JC &amp; PW
+  POOL -.-&gt; AP &amp; JC
+  SN &amp; SW &amp; AP &amp; JC &amp; PW --&gt; UC[&quot;Unity Catalog&quot;] --&gt; ST[(&quot;Delta / Iceberg in object storage&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  U[&quot;Users, jobs, BI tools&quot;] --&gt; CP[&quot;Databricks control plane&quot;]
+  subgraph SL[&quot;Serverless compute plane (Databricks account)&quot;]
+    SN[&quot;Serverless notebooks / jobs / pipelines&lt;br/&gt;Spark Connect + Photon&quot;]
+    SW[&quot;Serverless SQL warehouse&lt;br/&gt;Photon, Predictive IO, IWM&quot;]
+  end
+  subgraph CL[&quot;Classic compute plane (your cloud account)&quot;]
+    AP[&quot;All-purpose compute&lt;br/&gt;standard or dedicated mode&quot;]
+    JC[&quot;Job compute&lt;br/&gt;per run&quot;]
+    PW[&quot;Pro / classic SQL warehouse&quot;]
+    POOL[&quot;Instance pools&quot;]
+  end
+  CP --&gt; SN &amp; SW &amp; AP &amp; JC &amp; PW
+  POOL -.-&gt; AP &amp; JC
+  SN &amp; SW &amp; AP &amp; JC &amp; PW --&gt; UC[&quot;Unity Catalog&quot;] --&gt; ST[(&quot;Delta / Iceberg in object storage&quot;)]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: three engines over shared storage</div><pre class="mermaid">flowchart TB
+  subgraph BQ[&quot;BigQuery&quot;]
+    OD[&quot;On-demand&lt;br/&gt;per TiB scanned&quot;]
+    RES[&quot;Reservations&lt;br/&gt;Standard / Enterprise / Enterprise Plus&lt;br/&gt;slot-hours&quot;]
+  end
+  subgraph MS[&quot;Managed Service for Apache Spark&quot;]
+    CLU[&quot;Clusters (VMs)&quot;]
+    BAT[&quot;Serverless batches&quot;]
+    SES[&quot;Interactive sessions&lt;br/&gt;Spark Connect&quot;]
+    LE[&quot;Premium tier: Lightning Engine&quot;]
+  end
+  subgraph DF[&quot;Dataflow&quot;]
+    W[&quot;Autoscaled workers&quot;]
+    SE[&quot;Streaming Engine / Shuffle&quot;]
+  end
+  PS[&quot;Pub/Sub&quot;] --&gt; DF
+  BQ --&gt; BS[(&quot;BigQuery storage&quot;)]
+  MS --&gt;|&quot;Storage Read/Write API&quot;| BS
+  DF --&gt; BS
+  MS --&gt; GCS[(&quot;Cloud Storage / Iceberg&quot;)]
+  BQ --&gt; GCS
+  LE -.-&gt; BAT &amp; SES</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  subgraph BQ[&quot;BigQuery&quot;]
+    OD[&quot;On-demand&lt;br/&gt;per TiB scanned&quot;]
+    RES[&quot;Reservations&lt;br/&gt;Standard / Enterprise / Enterprise Plus&lt;br/&gt;slot-hours&quot;]
+  end
+  subgraph MS[&quot;Managed Service for Apache Spark&quot;]
+    CLU[&quot;Clusters (VMs)&quot;]
+    BAT[&quot;Serverless batches&quot;]
+    SES[&quot;Interactive sessions&lt;br/&gt;Spark Connect&quot;]
+    LE[&quot;Premium tier: Lightning Engine&quot;]
+  end
+  subgraph DF[&quot;Dataflow&quot;]
+    W[&quot;Autoscaled workers&quot;]
+    SE[&quot;Streaming Engine / Shuffle&quot;]
+  end
+  PS[&quot;Pub/Sub&quot;] --&gt; DF
+  BQ --&gt; BS[(&quot;BigQuery storage&quot;)]
+  MS --&gt;|&quot;Storage Read/Write API&quot;| BS
+  DF --&gt; BS
+  MS --&gt; GCS[(&quot;Cloud Storage / Iceberg&quot;)]
+  BQ --&gt; GCS
+  LE -.-&gt; BAT &amp; SES</pre></details></div><div class="diagram"><div class="cap">Comparison: which compute for which workload</div><pre class="mermaid">flowchart LR
+  subgraph W[&quot;Workload&quot;]
+    A[&quot;Ad hoc / BI SQL&quot;]
+    B[&quot;Batch Spark ETL&quot;]
+    C[&quot;Streaming&quot;]
+    D[&quot;Notebook exploration&quot;]
+  end
+  A --&gt; DA[&quot;Serverless SQL warehouse&quot;]
+  A --&gt; GA[&quot;BigQuery (on-demand or editions)&quot;]
+  B --&gt; DB[&quot;Serverless jobs / job compute&quot;]
+  B --&gt; GB[&quot;Managed Spark serverless batch&quot;]
+  C --&gt; DC[&quot;Structured Streaming (jobs or pipelines)&quot;]
+  C --&gt; GC[&quot;Dataflow&quot;]
+  D --&gt; DD[&quot;Serverless notebooks&quot;]
+  D --&gt; GD[&quot;Managed Spark interactive session / BigQuery Studio&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph W[&quot;Workload&quot;]
+    A[&quot;Ad hoc / BI SQL&quot;]
+    B[&quot;Batch Spark ETL&quot;]
+    C[&quot;Streaming&quot;]
+    D[&quot;Notebook exploration&quot;]
+  end
+  A --&gt; DA[&quot;Serverless SQL warehouse&quot;]
+  A --&gt; GA[&quot;BigQuery (on-demand or editions)&quot;]
+  B --&gt; DB[&quot;Serverless jobs / job compute&quot;]
+  B --&gt; GB[&quot;Managed Spark serverless batch&quot;]
+  C --&gt; DC[&quot;Structured Streaming (jobs or pipelines)&quot;]
+  C --&gt; GC[&quot;Dataflow&quot;]
+  D --&gt; DD[&quot;Serverless notebooks&quot;]
+  D --&gt; GD[&quot;Managed Spark interactive session / BigQuery Studio&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: BI dashboards with Monday-morning spikes <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> 300 analysts open dashboards at 9:00 on Mondays; the rest of the week is quiet.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Serverless SQL warehouse, size Medium, min 1 / max 8 clusters, auto-stop 10 minutes. Scale-out absorbs the spike; you pay only while clusters run.</li>
+<li>Result caching and materialized views for the heaviest dashboards (Topic 13).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Enterprise reservation with a small baseline (say 100 slots) and autoscaling to 800, plus BI Engine for the dashboard tables.</li>
+<li>On-demand may be cheaper if dashboards scan little data; check scanned bytes first.</li></ul></div></div>
+<h3>Scenario B: migrating 400 nightly Spark jobs from on-premises Hadoop <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Jobs using DataFrames and SQL move to serverless jobs. Jobs using RDDs, custom JARs or R stay on job compute until rewritten.</li>
+<li>Photon speeds up most SQL-heavy jobs without code changes.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Lift and shift to Managed Spark clusters first (closest to Hadoop, supports Hive and RDDs), then move jobs to serverless batches on the premium tier.</li>
+<li>Pure SQL jobs are candidates for rewrite in BigQuery and Dataform.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Idle all-purpose clusters and warehouses</b> burning DBUs overnight.</td><td><code>system.billing.usage</code> shows usage at hours nobody works.</td><td>Auto-termination (≤ 30 min), auto-stop on warehouses, cluster policies that enforce them; prefer serverless.</td></tr>
+<tr><td>2</td><td><b>Running jobs on all-purpose compute</b> (higher DBU rate).</td><td>Job runs attached to an existing all-purpose cluster.</td><td>Use serverless jobs or job compute.</td></tr>
+<tr><td>3</td><td><b>Serverless migration breaks code:</b> RDDs, ANSI casts, relative imports, time zone, Maven libraries.</td><td>Errors after switching compute, or changed numeric results.</td><td>Follow the serverless migration guide; test on serverless before switching production; fix casts explicitly.</td></tr>
+<tr><td>4</td><td><b>BigQuery on-demand bill shock</b> from <code>SELECT *</code> on large unpartitioned tables.</td><td><code>INFORMATION_SCHEMA.JOBS</code> sorted by <code>total_bytes_billed</code>.</td><td>Partition and cluster (Topic 13), require partition filters, set <i>maximum bytes billed</i> and custom quotas, or move heavy projects to editions.</td></tr>
+<tr><td>5</td><td><b>Reservation too small:</b> queries queue or slow down.</td><td>High <code>period_slot_ms</code> contention and pending time in <code>INFORMATION_SCHEMA.JOBS_TIMELINE</code>.</td><td>Raise max autoscale, use idle slot sharing, split workloads into separate reservations (ETL vs BI).</td></tr>
+<tr><td>6</td><td><b>Edition can't be changed in place</b> on a reservation.</td><td>Need a feature (BI Engine, CMEK compliance) your edition lacks.</td><td>Create a new reservation in the right edition and move assignments.</td></tr>
+<tr><td>7</td><td><b>Dataflow streaming jobs that never scale down</b> or hot keys that stall.</td><td>Backlog and system lag metrics; one worker at 100% CPU.</td><td>Enable Streaming Engine, set max workers, fix key skew (add salt or combine early).</td></tr>
+<tr><td>8</td><td><b>Spark skew and spills</b> on either platform.</td><td>A few tasks far slower than the median in the Spark UI or query profile.</td><td>AQE skew join handling (on by default), salting, broadcast joins for small tables; premium tier or Photon for heavy shuffles.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Goal: run the <b>same aggregation</b> on each engine and record time and cost. Uses the public NYC taxi sample data.</p>
+<h3>Databricks</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Create a small serverless SQL warehouse with the CLI (needs permission to create warehouses)</span>
+<span class="k">databricks</span> warehouses <span class="k">create</span> <span class="n">--json</span> &#x27;{
+  <span class="s">&quot;name&quot;</span>: <span class="s">&quot;t04-lab&quot;</span>, <span class="s">&quot;cluster_size&quot;</span>: <span class="s">&quot;2X-Small&quot;</span>, <span class="s">&quot;min_num_clusters&quot;</span>: 1, <span class="s">&quot;max_num_clusters&quot;</span>: 1,
+  <span class="s">&quot;auto_stop_mins&quot;</span>: 5, <span class="s">&quot;enable_serverless_compute&quot;</span>: true, <span class="s">&quot;warehouse_type&quot;</span>: <span class="s">&quot;PRO&quot;</span>
+}&#x27;
+<span class="k">databricks</span> warehouses list <span class="n">--output</span> json | grep -A2 t04-lab</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 2. In the SQL editor on the t04-lab warehouse</span>
+<span class="k">SELECT</span> date_trunc(<span class="s">&#x27;hour&#x27;</span>, tpep_pickup_datetime) <span class="k">AS</span> hr, count(*) <span class="k">AS</span> trips, round(avg(fare_amount),2) <span class="k">AS</span> avg_fare
+<span class="k">FROM</span> samples.nyctaxi.trips
+<span class="k">GROUP</span> <span class="k">BY</span> 1 <span class="k">ORDER</span> <span class="k">BY</span> trips <span class="k">DESC</span> <span class="k">LIMIT</span> 10;
+<span class="c">-- Open the query profile: look for Photon operators and time spent per operator.</span></code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. Same query from a serverless notebook (Python, Spark Connect)</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+df = spark.table(<span class="s">&quot;samples.nyctaxi.trips&quot;</span>)
+(df.groupBy(F.date_trunc(<span class="s">&quot;hour&quot;</span>, <span class="s">&quot;tpep_pickup_datetime&quot;</span>).alias(<span class="s">&quot;hr&quot;</span>))
+   .agg(F.count(<span class="s">&quot;*&quot;</span>).alias(<span class="s">&quot;trips&quot;</span>), F.round(F.avg(<span class="s">&quot;fare_amount&quot;</span>), 2).alias(<span class="s">&quot;avg_fare&quot;</span>))
+   .orderBy(F.desc(<span class="s">&quot;trips&quot;</span>)).limit(10).show())
+
+<span class="c"># This fails on serverless (RDD APIs aren&#x27;t supported) - try it to see the error:</span>
+<span class="c"># spark.sparkContext.parallelize([1, 2, 3]).count()</span></code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 4. Who used what (admins; system tables can lag by a few hours)</span>
+<span class="k">SELECT</span> sku_name, usage_date, round(sum(usage_quantity), 3) <span class="k">AS</span> dbus
+<span class="k">FROM</span> system.billing.<span class="k">usage</span>
+<span class="k">WHERE</span> usage_date &gt;= current_date() - 1
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span> <span class="k">ORDER</span> <span class="k">BY</span> dbus <span class="k">DESC</span>;</code></pre></div>
+<p><b>Expected:</b> 10 rows of busiest hours; the query profile shows Photon operators; the RDD call errors on serverless; SKUs include <code>SERVERLESS_SQL</code> and serverless jobs/notebook SKUs.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">databricks</span> warehouses <span class="k">delete</span> &lt;WAREHOUSE_ID&gt;</code></pre></div>
+<h3>Google Cloud</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. BigQuery on-demand: dry run first to see bytes that would be billed</span>
+<span class="c">-- (In the console the validator shows it; with bq add --dry_run)</span>
+<span class="k">SELECT</span> TIMESTAMP_TRUNC(pickup_datetime, HOUR) <span class="k">AS</span> hr, COUNT(*) <span class="k">AS</span> trips, ROUND(AVG(fare_amount),2) <span class="k">AS</span> avg_fare
+<span class="k">FROM</span> `bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022`
+<span class="k">GROUP</span> <span class="k">BY</span> hr <span class="k">ORDER</span> <span class="k">BY</span> trips <span class="k">DESC</span> <span class="k">LIMIT</span> 10;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--dry_run</span> <span class="s">&quot;SELECT TIMESTAMP_TRUNC(pickup_datetime, HOUR) hr, COUNT(*) c FROM \`bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022\` GROUP BY hr&quot;</span>
+
+<span class="c"># 2. Slot usage and bytes for your recent queries</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false &quot;
+SELECT job_id, total_bytes_billed/POW(1024,3) AS gib_billed, total_slot_ms/1000 AS slot_seconds,
+       TIMESTAMP_DIFF(end_time, start_time, MILLISECOND) AS ms
+FROM \`region-us\`.INFORMATION_SCHEMA.JOBS_BY_USER
+WHERE creation_time &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)
+ORDER BY creation_time DESC LIMIT 5&quot;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. Same aggregation on Managed Spark serverless (needs billing; uses the BigQuery connector built into the runtime)</span>
+cat &gt; t04_job.py &lt;&lt;<span class="s">&#x27;EOF&#x27;</span>
+from pyspark.sql import SparkSession, functions as F
+spark = SparkSession.builder.appName(<span class="s">&quot;t04&quot;</span>).getOrCreate()
+df = (spark.read.format(<span class="s">&quot;bigquery&quot;</span>)
+      .load(<span class="s">&quot;bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022&quot;</span>))
+(df.groupBy(F.date_trunc(<span class="s">&quot;hour&quot;</span>, <span class="s">&quot;pickup_datetime&quot;</span>).alias(<span class="s">&quot;hr&quot;</span>))
+   .agg(F.count(<span class="s">&quot;*&quot;</span>).alias(<span class="s">&quot;trips&quot;</span>)).orderBy(F.desc(<span class="s">&quot;trips&quot;</span>)).<span class="k">show</span>(10))
+EOF
+<span class="k">gcloud</span> dataproc batches submit pyspark t04_job.py <span class="n">--region</span>=us-central1 \
+  <span class="n">--properties</span>=dataproc.tier=premium        <span class="c"># premium tier turns on Lightning Engine</span>
+<span class="k">gcloud</span> dataproc batches list <span class="n">--region</span>=us-central1 <span class="n">--limit</span>=3</code></pre></div>
+<p><b>Expected:</b> the dry run reports bytes processed (a few GiB for the selected columns); <code>JOBS_BY_USER</code> shows bytes billed and slot-seconds;
+the batch finishes in a few minutes and its output appears in the batch's driver log in the console. The batch needs a default VPC subnet with Private Google Access in the region.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup: batches tear down automatically; delete old batch records if you like</span>
+<span class="k">gcloud</span> dataproc batches <span class="k">delete</span> &lt;BATCH_ID&gt; <span class="n">--region</span>=us-central1</code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Unit</td><td>DBU-hours (rate depends on SKU: jobs, all-purpose, SQL, serverless, Photon), plus VMs on classic</td><td>BigQuery: TiB scanned or slot-hours. Managed Spark: VM-hours (clusters) or DCU-hours (serverless). Dataflow: vCPU-, memory- and data-processed-hours</td></tr>
+<tr><td>Cheapest Spark batch</td><td>Job compute on spot VMs, or serverless jobs in standard mode</td><td>Managed Spark clusters with preemptible secondary workers, or standard-tier serverless</td></tr>
+<tr><td>Commitments</td><td>Databricks commit contracts (discount for committed spend)</td><td>BigQuery 1- and 3-year slot commitments (about 20% / 40% off); Compute Engine committed use discounts</td></tr>
+<tr><td>Free tier</td><td>Trial credits; Free Edition for learning</td><td>1 TiB queries + 10 GiB storage per month in BigQuery</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: an analytics team running 20 TiB of SQL scans a month, 8 busy hours a day (estimate, not a quote)</b><ul>
+<li><b>BigQuery on-demand:</b> (20 − 1 free) TiB × $6.25 ≈ <b>$119 a month</b>. Cheap because the workload is light.</li>
+<li><b>BigQuery Enterprise, autoscaling averaging 100 slots for 176 hours:</b> 100 × 176 × $0.06 ≈ <b>$1,056 a month</b>. Only worth it when on-demand scans grow past roughly 170 TiB a month, or you need editions features.</li>
+<li><b>Databricks serverless SQL warehouse, Small, 176 hours:</b> at an assumed 12 DBU/hour × an assumed $0.70/DBU ≈ <b>$1,478 a month</b>; with auto-stop it may run far fewer hours.</li></ul>
+<p>Lesson: compare on <b>your actual usage shape</b>. BigQuery on-demand is unbeatable for light, spiky SQL; capacity pricing (slots or warehouses) wins for heavy, steady use. Databricks rates are <b>assumptions</b>; check your contract.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>SQL engine</td><td>SQL warehouse (Photon)</td><td>BigQuery</td><td>Dialects differ (Databricks SQL / ANSI vs GoogleSQL); translate with the BigQuery migration service or sqlglot.</td></tr>
+<tr><td>Spark batch</td><td>Serverless jobs / job compute</td><td>Managed Spark serverless batches / clusters</td><td>Delta-specific APIs and <code>dbutils</code> don't exist on Google Cloud.</td></tr>
+<tr><td>Interactive Spark</td><td>Serverless notebooks / all-purpose compute</td><td>Interactive sessions, Colab Enterprise</td><td>Sessions bill at the premium rate.</td></tr>
+<tr><td>Vectorized engine</td><td>Photon</td><td>Lightning Engine (premium tier)</td><td>Different operator coverage; benchmark your jobs.</td></tr>
+<tr><td>Streaming engine</td><td>Structured Streaming</td><td>Dataflow (Beam) or Spark Structured Streaming on Managed Spark</td><td>Beam is a rewrite, not a port.</td></tr>
+<tr><td>Capacity control</td><td>Warehouse size and min/max clusters; cluster policies</td><td>Reservations, assignments, autoscaling max, quotas</td><td>Slot capacity is shared by all assigned projects.</td></tr>
+<tr><td>Runtime version</td><td>DBR LTS / serverless environment version</td><td>Managed Spark runtime / image version</td><td>Library versions differ; pin and test.</td></tr>
+<tr><td>Isolation</td><td>Standard vs dedicated access mode, Lakeguard</td><td>Per-job service accounts; personal clusters</td><td>Fine-grained policies on Spark differ (Topic 15).</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) All-purpose compute vs job compute vs serverless jobs?</summary><p>All-purpose: long-lived, interactive, shared, highest DBU rate. Job compute: created for a job run and terminated after, cheaper. Serverless jobs: no cluster config, starts fast, Databricks manages capacity; limited to Spark Connect APIs.</p></details><details class="qa"><summary>2. (Basic) What is a BigQuery slot, and how do on-demand and editions differ?</summary><p>A slot is a unit of compute (CPU, memory, network) used to execute query stages. On-demand bills bytes scanned using a shared pool; editions bill slot-hours from reservations you size, with features that depend on the edition.</p></details><details class="qa"><summary>3. (Intermediate) When does Photon not help?</summary><p>Python UDFs and pandas code that stays in Python, RDD-based code, very small queries dominated by overhead, and operators Photon doesn't support (they fall back to the JVM).</p></details><details class="qa"><summary>4. (Intermediate) Your team's BigQuery bill doubled. How do you investigate?</summary><p>Query INFORMATION_SCHEMA.JOBS for top users, queries and tables by bytes billed or slot-ms; check for unpartitioned scans and SELECT *; check scheduled queries and BI tools refreshing too often; then fix with partitioning/clustering, max bytes billed, materialized views, or move to a reservation.</p></details><details class="qa"><summary>5. (Senior) Choose between Managed Spark serverless and Dataflow for a new streaming pipeline.</summary><p>Dataflow if you need event-time windowing, late data handling, exactly-once sinks to BigQuery, autoscaling streaming and no Spark code to keep. Managed Spark if the team knows Spark, the logic is shared with batch Spark jobs, or you need Spark libraries. Also weigh cost per throughput and operational experience.</p></details><details class="qa"><summary>6. (Senior) Design compute for a company with 50 BI users, 200 nightly ETL jobs, and data scientists, on each platform.</summary><p>Databricks: serverless SQL warehouse (BI) with auto-stop and scale-out; serverless jobs for ETL with usage policies for chargeback; serverless notebooks or dedicated GPU clusters for DS; cluster policies to limit classic. Google Cloud: Enterprise reservation for BI with baseline + autoscale and BI Engine, separate ETL reservation (or on-demand) for Dataform; Managed Spark serverless for Spark ETL; Colab Enterprise or interactive sessions for DS. On both: tag everything and monitor with system tables / INFORMATION_SCHEMA.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which SQL warehouse types support Intelligent Workload Management?</li>
+<li>Name three limitations of Databricks serverless compute.</li>
+<li>What is the maximum reservation size in BigQuery Standard edition?</li>
+<li>What does the premium tier of Managed Service for Apache Spark add?</li>
+<li>Which Dataflow feature moves streaming state off worker VMs?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Only serverless.</li><li>Any three: no R; no RDD APIs (Spark Connect only); no Spark UI or driver logs; ANSI mode on; UTC default; no Maven coordinates; 1 GiB PySpark UDF sandbox.</li><li>1,600 slots.</li><li>Lightning Engine (vectorized Spark), extended memory and shuffle-optimized infrastructure, at a premium DCU rate.</li><li>Streaming Engine.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Databricks Connect, Spark Connect clients, notebooks</td><td>Both</td><td>Topic 5</td></tr>
+<tr><td>Structured Streaming, Dataflow streaming, Lakehouse Real-Time</td><td>Both</td><td>Topic 9</td></tr>
+<tr><td>Disk cache, result cache, BI Engine, AQE, query profile tuning</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>Serverless network policies, private connectivity, VPC Service Controls for compute</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>GPU compute, AI Runtime, Managed training</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Lakebase compute, AlloyDB, Spanner</td><td>Both</td><td>Topic 22</td></tr>
+<tr><td>Usage policies, cluster policies, reservations as FinOps tools</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td>Ray on Databricks / Ray on Gemini platform</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Cloud Data Fusion (visual pipelines, runs on Managed Spark)</td><td>Google Cloud</td><td>Topic 6</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t04-1"><a href="https://docs.databricks.com/aws/en/compute/">Databricks: Compute</a> (Nov 5, 2026)</li>
+<li id="t04-2"><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types">Databricks: SQL warehouse types</a> (Dec 15, 2026)</li>
+<li id="t04-3"><a href="https://docs.databricks.com/aws/en/compute/photon">Databricks: What is Photon?</a> (status from Topic 2 verification)</li>
+<li id="t04-4"><a href="https://docs.databricks.com/aws/en/compute/serverless/limitations">Databricks: Serverless compute limitations</a> (Nov 23, 2026)</li>
+<li id="t04-5"><a href="https://docs.cloud.google.com/managed-spark/docs/overview/key-concepts">Google Cloud: Managed Service for Apache Spark key concepts</a> (Nov 19, 2026) and <a href="https://docs.cloud.google.com/managed-spark/docs/serverless-overview">serverless overview</a> (Dec 15, 2026)</li>
+<li id="t04-6"><a href="https://docs.cloud.google.com/bigquery/docs/editions-intro">Google Cloud: Understand BigQuery editions</a></li>
+<li id="t04-7"><a href="https://docs.cloud.google.com/managed-spark/docs/tiers">Google Cloud: Managed Service for Apache Spark tiers</a> (Nov 19, 2026)</li>
+<li id="t04-8"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">Google Cloud: Managed Service for Apache Spark pricing</a> (Lightning Engine performance figures are Google&#39;s claims)</li>
+<li id="t04-9">BigQuery prices: official <a href="https://cloud.google.com/bigquery/pricing">BigQuery pricing</a>, with US rates read from third-party summaries of that page (<a href="https://olapeconomics.com/guides/bigquery-pricing">OLAP Economics</a>, <a href="https://tools.finitizer.com/bigquery-pricing">Finitizer</a>, both Nov 2026). Verify on the official page before quoting.</li>
+<li id="t04-10"><a href="https://cloud.google.com/dataflow/pricing">Google Cloud: Dataflow pricing</a> (FlexRS discount, Streaming Engine units)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Relevant titles for later: <i>Spark: The Definitive Guide</i> (2018, outdated on runtimes), <i>Google BigQuery: The Definitive Guide</i> (2019; slots chapter predates editions), <i>Streaming Systems</i> (Akidau et al., 2018; Dataflow model).</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Both scenarios are <i>made up for illustration</i>.</p>
+<p><b>Confidence: high</b> for options and limits; <b>medium</b> for prices (BigQuery edition rates via third-party summaries; Databricks DBU rates assumed).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks: one engine family in serverless, classic and SQL warehouse packages. Default to serverless; know its limits (Spark Connect only, no Spark UI).</li>
+<li>Google Cloud: pick the engine: BigQuery for SQL, Managed Spark for Spark, Dataflow for Beam streaming.</li>
+<li>BigQuery has two pricing models (bytes or slots) that you can mix per project. Measure before choosing.</li>
+<li>Vectorized engines (Photon, Lightning Engine) speed up SQL-style work, not Python UDFs.</li>
+<li>Idle compute is the most common waste on both platforms. Auto-stop and policies first.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/compute/serverless/migration">Databricks: Migrate to serverless</a> · <a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior">SQL warehouse sizing and autoscaling</a> · <a href="https://docs.databricks.com/aws/en/compute/lakeguard">Lakeguard</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reservations-intro">BigQuery reservations</a> · <a href="https://docs.cloud.google.com/bigquery/docs/slots-autoscaling-intro">Slots autoscaling</a> · <a href="https://docs.cloud.google.com/managed-spark/docs/tiers">Managed Spark tiers</a> · <a href="https://docs.cloud.google.com/dataflow/docs/overview">Dataflow overview</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
