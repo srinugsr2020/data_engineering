@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 13 — Performance tuning</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 13</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 13 of 27 — Performance tuning</h1>
+<p>Making queries read less and run faster: liquid clustering, predictive optimization, data skipping, deletion vectors, caches, Photon, AQE and search optimization on Databricks vs BigQuery partitioning, clustering, materialized views, BI Engine, search indexes, history-based optimizations and the execution graph.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> (medium on one BigQuery status) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>On both platforms you pay for work done: Databricks bills compute time (DBUs), BigQuery bills bytes scanned (on-demand) or slot time (editions).
+A slow query is usually an expensive query. Most wins come from one idea: <b>read less data</b>. The engine can skip files or blocks only if data is laid out well and has statistics.</p>
+<p>Terms first. <b>Pruning</b> or <b>data skipping</b> means skipping files or blocks whose min/max statistics prove they hold no matching rows.
+<b>Clustering</b> means storing rows with similar key values together, so pruning works. <b>Skew</b> means one task gets far more data than others and runs much longer.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: tables are Delta (or Iceberg) files with per-file statistics. <b>Liquid clustering</b> lays out files by key; <b>predictive optimization</b> runs OPTIMIZE, VACUUM and ANALYZE for you;
+<b>Photon</b> and <b>AQE</b> speed up execution; caches avoid repeat work. You tune layout, then let automation keep it healthy.</li>
+<li><b>Google Cloud</b>: BigQuery storage is managed. You choose <b>partitioning</b> and <b>clustering</b>; BigQuery re-clusters automatically.
+Then <b>materialized views</b>, <b>BI Engine</b>, <b>search indexes</b> and <b>history-based optimizations</b> cut repeat work. The <b>execution graph</b> shows where time goes.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: layout and statistics</h3>
+<ul>
+<li><b>Data skipping</b> <a class="cite" href="sources.html#t13-11">[11]</a>: Delta stores min, max and null counts per file for the first 32 columns by default. Change with <code>delta.dataSkippingNumIndexedCols</code> or list columns in <code>delta.dataSkippingStatsColumns</code>.
+Put filter columns in the stats.</li>
+<li><b>Liquid clustering</b> <a class="cite" href="sources.html#t13-1">[1]</a> <span class="badge b-ok">GA</span>: <code>CLUSTER BY (col1, col2)</code>, up to 4 keys. It replaces partitioning and <code>ZORDER</code> for new tables.
+GA for Delta on Databricks Runtime (DBR) 15.4 LTS and above, and for managed Iceberg on 16.4 LTS and above. Keys can change later without rewriting the table.
+<code>OPTIMIZE t</code> clusters new data incrementally; <code>OPTIMIZE t FULL</code> reclusters everything (use after changing keys).</li>
+<li><b>Automatic liquid clustering</b> <a class="cite" href="sources.html#t13-2">[2]</a> <span class="badge b-lvl">no release label</span>: <code>CLUSTER BY AUTO</code> lets Databricks choose and change keys from your query history. Needs predictive optimization and DBR 15.4 LTS+. Works for materialized views and streaming tables too.</li>
+<li><b>Legacy guidance</b> <a class="cite" href="sources.html#t13-7">[7]</a>: don't partition tables under 1 TB. For most tables use liquid clustering. Ingestion-time clustering already helps time filters on unpartitioned tables.
+<code>ZORDER BY</code> on partitioned tables still works but is the old way. Convert with <code>ALTER TABLE t REPLACE PARTITIONED BY WITH CLUSTER BY (…)</code>; a <code>DRY RUN</code> option arrived Dec 11, 2026 (DBR 19+) <a class="cite" href="sources.html#t13-14">[14]</a>.</li>
+</ul>
+<h3>Intermediate: maintenance and automation</h3>
+<ul>
+<li><b>OPTIMIZE</b> compacts small files and applies clustering. <b>VACUUM</b> deletes files no longer referenced (after the retention period). <b>ANALYZE TABLE … COMPUTE STATISTICS</b> feeds the cost-based optimizer.
+<code>OPTIMIZE … EXTENDED</code> is <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t13-14">[14]</a>.</li>
+<li><b>Predictive optimization</b> <a class="cite" href="sources.html#t13-3">[3]</a> <span class="badge b-lvl">no release label</span>: enabled by default for Unity Catalog managed tables. It decides when to run OPTIMIZE, VACUUM, ANALYZE and search index refresh.
+It also collects statistics beyond the first 32 columns for columns you filter on. Billed on the serverless jobs SKU; history in <code>system.storage.predictive_optimization_operations_history</code>.</li>
+<li><b>Deletion vectors</b> <a class="cite" href="sources.html#t13-8">[8]</a>: UPDATE, DELETE and MERGE mark rows as deleted instead of rewriting whole files. Writes get much faster; reads apply the marks.
+Default for new tables is controlled by a workspace setting. <code>REORG TABLE t APPLY (PURGE)</code> rewrites files to remove marked rows. Photon adds <b>predictive I/O</b> for updates.</li>
+<li><b>Caches</b>: the <b>disk cache</b> <a class="cite" href="sources.html#t13-6">[6]</a> (formerly Delta cache or DBIO cache) keeps remote Parquet data on local SSDs; on by default for suitable instance types (<code>spark.databricks.io.cache.enabled</code>).
+<code>CACHE SELECT</code> is ignored on SQL warehouses and DBR 14.2+. The <b>query result cache</b> <a class="cite" href="sources.html#t13-10">[10]</a> on SQL warehouses returns repeat results; serverless warehouses add a remote result cache shared across warehouses (24-hour life, invalidated when tables change).</li>
+</ul>
+<h3>Advanced: execution engine and diagnosis</h3>
+<ul>
+<li><b>Photon</b> <a class="cite" href="sources.html#t13-12">[12]</a>: a vectorized C++ engine; on by default for SQL warehouses and serverless. Best for scans, joins, aggregations and writes; UDF-heavy code gains less.</li>
+<li><b>Adaptive query execution (AQE)</b> <a class="cite" href="sources.html#t13-9">[9]</a>: on by default. At run time it switches sort-merge joins to broadcast joins when one side is small, <b>coalesces</b> small shuffle partitions
+(target <code>spark.sql.adaptive.advisoryPartitionSizeInBytes</code>, 64 MB), splits <b>skewed</b> partitions in joins, and removes empty branches.</li>
+<li><b>Search optimization</b> <a class="cite" href="sources.html#t13-4">[4]</a> <span class="badge b-ok">GA</span> (GA Dec 17, 2026 <a class="cite" href="sources.html#t13-14">[14]</a>): <code>ALTER TABLE t ALTER COLUMN c ENABLE SEARCH OPTIMIZATION [SUBSTRING | WORD]</code>.
+Speeds needle-in-haystack filters: <code>LIKE</code>, <code>ILIKE</code>, <code>contains</code>, <code>search_substring</code>, <code>search_word</code>. Needs DBR 19+, row tracking, predictive optimization and a clustered or partitioned table; max 10 per table.
+The older <code>CREATE SEARCH INDEX</code> and <code>search</code>/<code>isearch</code> functions are deprecated.</li>
+<li><b>Bloom filter indexes</b> <a class="cite" href="sources.html#t13-5">[5]</a> <span class="badge b-unk">Deprecated</span>: remove them; rely on clustering, statistics and search optimization. Parquet-native Bloom filters are not affected.</li>
+<li><b>Query profile</b> <a class="cite" href="sources.html#t13-13">[13]</a>: per-operator time, rows, <b>files and bytes pruned</b>, spill, and cache hits. Use it before and after every change. <code>system.query.history</code> has the same numbers for many queries.</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: partitioning and clustering</h3>
+<ul>
+<li><b>Partitioning</b> <a class="cite" href="sources.html#t13-15">[15]</a> splits a table into segments. Types: <b>time-unit column</b> (DATE, TIMESTAMP, DATETIME by hour, day, month or year), <b>ingestion time</b> (pseudo-column <code>_PARTITIONTIME</code>), and <b>integer range</b>.
+Limit 10,000 partitions per table. A dry run shows the bytes after partition pruning, so cost is predictable.</li>
+<li><b>Require partition filter</b>: <code>require_partition_filter = TRUE</code> rejects queries that don't filter on the partition column. A cheap guard against full scans.</li>
+<li><b>Clustering</b> <a class="cite" href="sources.html#t13-16">[16]</a>: sort storage blocks by up to 4 columns. Helps tables or partitions over about 64 MB. BigQuery re-clusters in the background automatically.
+Caution: the dry-run estimate doesn't include clustering savings; the actual bytes billed are lower.</li>
+<li><b>Nested and repeated fields</b> <a class="cite" href="sources.html#t13-25">[25]</a>: <code>STRUCT</code> and <code>ARRAY</code> columns denormalize one-to-many data into one table, avoiding joins and shuffle. This is Google's recommended way to denormalize.</li>
+</ul>
+<h3>Intermediate: reuse work</h3>
+<ul>
+<li><b>Materialized views with smart tuning</b> <a class="cite" href="sources.html#t13-18">[18]</a>: BigQuery rewrites queries against base tables to use a matching materialized view automatically. The view must use the same base tables and include all needed columns and rows.
+Not supported for views referencing logical views, with <code>UNION ALL</code> or <code>LEFT OUTER JOIN</code>, or non-incremental views. <code>max_staleness</code> trades freshness for cost.</li>
+<li><b>BI Engine</b> <a class="cite" href="sources.html#t13-19">[19]</a>: in-memory cache reserved per project and region (needs an edition reservation or capacity). Mark <b>preferred tables</b> so dashboards get the memory. Partition and cluster large tables so only hot partitions load.</li>
+<li><b>Search indexes</b> <a class="cite" href="sources.html#t13-20">[20]</a>: <code>CREATE SEARCH INDEX</code> on text and JSON columns; then <code>SEARCH()</code> and supported operators do fast row lookups for logs and audits. <code>ALTER SEARCH INDEX</code> is <span class="badge b-beta">Preview</span> <a class="cite" href="sources.html#t13-26">[26]</a>.</li>
+<li><b>Cached results</b>: repeat identical queries return cached results free for about 24 hours if tables didn't change.</li>
+</ul>
+<h3>Advanced: engine features and diagnosis</h3>
+<ul>
+<li><b>Advanced runtime</b> <a class="cite" href="sources.html#t13-23">[23]</a> <a class="cite" href="sources.html#t13-26">[26]</a>: enhanced vectorization and short query optimizations; GA, and the default runtime for all projects since Mar 12, 2026.
+<b>Short query optimizations</b> run eligible small queries as a single stage without shuffle. A 2025 release note labeled them Preview; I couldn't confirm a newer label <span class="badge b-unk">unknown — not verified</span>.</li>
+<li><b>Optional job creation mode</b> <a class="cite" href="sources.html#t13-23">[23]</a>: set <code>jobCreationMode = JOB_CREATION_OPTIONAL</code> on <code>jobs.query</code>; small queries return rows directly, with a query ID but no job. GA since May 2025 <a class="cite" href="sources.html#t13-26">[26]</a>. Good for dashboards and APIs.</li>
+<li><b>History-based optimizations</b> <a class="cite" href="sources.html#t13-17">[17]</a>: BigQuery learns from earlier runs of similar queries and applies extra optimizations when confident. On by default since 2025 <a class="cite" href="sources.html#t13-26">[26]</a>.
+See what was applied in <code>INFORMATION_SCHEMA.JOBS</code> → <code>query_info.optimization_details</code>.</li>
+<li><b>Query plan and execution graph</b> <a class="cite" href="sources.html#t13-21">[21]</a> <a class="cite" href="sources.html#t13-22">[22]</a>: each stage shows wait, read, compute and write time, rows, and shuffle bytes. <b>Performance insights</b> flag <b>slot contention</b> (queries waiting for slots), <b>insufficient shuffle quota</b> and <b>partition skew</b> in joins.
+Fix contention with reservations, autoscaling or by reading less; fix skew by filtering hot keys or pre-aggregating.</li>
+<li><b>Partition and cluster recommender</b> <a class="cite" href="sources.html#t13-24">[24]</a>: uses up to 30 days of your workload and machine learning to suggest "partition on X by DAY" or "cluster on Y" with estimated slot-hours saved. Viewing recommendations through <code>INFORMATION_SCHEMA</code> is <span class="badge b-beta">Preview</span>.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Automatic liquid clustering</b> and <b>predictive optimization</b> are AI-driven maintenance: they choose keys and schedules from your workload <a class="cite" href="sources.html#t13-2">[2]</a> <a class="cite" href="sources.html#t13-3">[3]</a>.</li>
+<li><b>Genie Code</b> (formerly Databricks Assistant) explains query profiles and suggests fixes in the SQL editor and notebooks; it can diagnose slow or failed Spark jobs.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Partition and cluster recommender</b> uses machine learning on 30 days of workload <a class="cite" href="sources.html#t13-24">[24]</a>. <b>History-based optimizations</b> learn from past runs <a class="cite" href="sources.html#t13-17">[17]</a>.</li>
+<li><b>Gemini in BigQuery</b> explains and rewrites SQL; <b>Gemini Cloud Assist</b> helps investigate slow jobs (Topic 6).</li></ul></div></div>
+<div class="callout tip"><b class="t">Check the robot</b><p>Automation picks keys from past queries. After a workload change (new dashboard, new filter column) check DESCRIBE DETAIL / table options and the recommender again; measure with the query profile or execution graph, not with feelings.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: where a query saves time</div><pre class="mermaid">flowchart LR
+  Q[&quot;Query with filter&quot;] --&gt; P[&quot;Planner reads Delta log&lt;br/&gt;file stats&quot;]
+  P --&gt; SK[&quot;Skip files by min/max&lt;br/&gt;liquid clustering helps&quot;]
+  SK --&gt; C[&quot;Disk cache on SSD&quot;]
+  C --&gt; PH[&quot;Photon execution&quot;]
+  PH --&gt; AQ[&quot;AQE: broadcast switch,&lt;br/&gt;coalesce, skew split&quot;]
+  AQ --&gt; R[&quot;Result cache&quot;]
+  PO[&quot;Predictive optimization&lt;br/&gt;OPTIMIZE, VACUUM, ANALYZE&quot;] -.-&gt; P</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  Q[&quot;Query with filter&quot;] --&gt; P[&quot;Planner reads Delta log&lt;br/&gt;file stats&quot;]
+  P --&gt; SK[&quot;Skip files by min/max&lt;br/&gt;liquid clustering helps&quot;]
+  SK --&gt; C[&quot;Disk cache on SSD&quot;]
+  C --&gt; PH[&quot;Photon execution&quot;]
+  PH --&gt; AQ[&quot;AQE: broadcast switch,&lt;br/&gt;coalesce, skew split&quot;]
+  AQ --&gt; R[&quot;Result cache&quot;]
+  PO[&quot;Predictive optimization&lt;br/&gt;OPTIMIZE, VACUUM, ANALYZE&quot;] -.-&gt; P</pre></details></div><div class="diagram"><div class="cap">BigQuery: where a query saves bytes and slot time</div><pre class="mermaid">flowchart LR
+  Q[&quot;Query with filter&quot;] --&gt; RW[&quot;Smart tuning:&lt;br/&gt;rewrite to materialized view?&quot;]
+  RW --&gt; PP[&quot;Partition pruning&quot;]
+  PP --&gt; CP[&quot;Cluster block pruning&quot;]
+  CP --&gt; BI[&quot;BI Engine memory&lt;br/&gt;if reserved&quot;]
+  CP --&gt; SL[&quot;Slots run stages&lt;br/&gt;advanced runtime&quot;]
+  SL --&gt; HB[&quot;History-based optimizations&lt;br/&gt;for repeat queries&quot;]
+  SL --&gt; EG[&quot;Execution graph&lt;br/&gt;insights: contention, skew&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  Q[&quot;Query with filter&quot;] --&gt; RW[&quot;Smart tuning:&lt;br/&gt;rewrite to materialized view?&quot;]
+  RW --&gt; PP[&quot;Partition pruning&quot;]
+  PP --&gt; CP[&quot;Cluster block pruning&quot;]
+  CP --&gt; BI[&quot;BI Engine memory&lt;br/&gt;if reserved&quot;]
+  CP --&gt; SL[&quot;Slots run stages&lt;br/&gt;advanced runtime&quot;]
+  SL --&gt; HB[&quot;History-based optimizations&lt;br/&gt;for repeat queries&quot;]
+  SL --&gt; EG[&quot;Execution graph&lt;br/&gt;insights: contention, skew&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: the same four levers</div><pre class="mermaid">flowchart TB
+  L[&quot;Layout&quot;] --&gt; L1[&quot;Databricks: liquid clustering, CLUSTER BY AUTO&quot;]
+  L --&gt; L2[&quot;BigQuery: partition + cluster&quot;]
+  M[&quot;Maintenance&quot;] --&gt; M1[&quot;Databricks: predictive optimization&quot;]
+  M --&gt; M2[&quot;BigQuery: automatic reclustering&quot;]
+  RU[&quot;Reuse&quot;] --&gt; R1[&quot;Databricks: disk + result cache, MVs&quot;]
+  RU --&gt; R2[&quot;BigQuery: MV smart tuning, BI Engine, cached results&quot;]
+  D[&quot;Diagnose&quot;] --&gt; D1[&quot;Databricks: query profile&quot;]
+  D --&gt; D2[&quot;BigQuery: execution graph&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  L[&quot;Layout&quot;] --&gt; L1[&quot;Databricks: liquid clustering, CLUSTER BY AUTO&quot;]
+  L --&gt; L2[&quot;BigQuery: partition + cluster&quot;]
+  M[&quot;Maintenance&quot;] --&gt; M1[&quot;Databricks: predictive optimization&quot;]
+  M --&gt; M2[&quot;BigQuery: automatic reclustering&quot;]
+  RU[&quot;Reuse&quot;] --&gt; R1[&quot;Databricks: disk + result cache, MVs&quot;]
+  RU --&gt; R2[&quot;BigQuery: MV smart tuning, BI Engine, cached results&quot;]
+  D[&quot;Diagnose&quot;] --&gt; D1[&quot;Databricks: query profile&quot;]
+  D --&gt; D2[&quot;BigQuery: execution graph&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: dashboard scans the whole fact table <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a 20 TB sales table; every dashboard tile filters on <code>order_date</code> and <code>store_id</code>. Tiles take 40 seconds; the bill doubles each quarter.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Query profile shows 0 files pruned. Switch the old <code>PARTITIONED BY (country)</code> table to <code>CLUSTER BY (order_date, store_id)</code> using <code>REPLACE PARTITIONED BY</code> with DRY RUN first, then <code>OPTIMIZE FULL</code>.</li>
+<li>Run the dashboard on a serverless SQL warehouse to get the remote result cache; build a materialized view for the daily rollup.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Recreate as <code>PARTITION BY order_date CLUSTER BY store_id</code> with <code>require_partition_filter</code>; the recommender likely already suggested it.</li>
+<li>Add a materialized view for the daily rollup (smart tuning rewrites tiles automatically) and a BI Engine reservation with the view as a preferred table.</li></ul></div></div>
+<h3>Scenario B: security team greps 50 TB of logs <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> analysts search for an IP address or user agent substring across a year of logs. Each search scans everything.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Cluster the log table by event time; enable search optimization (SUBSTRING) on the message column; drop old Bloom filter indexes, which are deprecated.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Partition by day, create a search index on the log columns, and use <code>SEARCH()</code>; require partition filters so searches name a date range.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Over-partitioning</b>: thousands of tiny partitions and files.</td><td>Databricks: many small files in DESCRIBE DETAIL. BigQuery: partitions far under 1 GB, near the 10,000 limit.</td><td>Liquid clustering instead of partitions; coarser BigQuery partitions (month) plus clustering.</td></tr>
+<tr><td>2</td><td><b>Filters that don't prune</b> (functions on the column, wrong type, filter on a non-stats column).</td><td>Query profile: files pruned = 0. BigQuery: bytes processed equals table size.</td><td>Filter directly on clustering or partition columns; add stats columns; require partition filter.</td></tr>
+<tr><td>3</td><td><b>Small files from streaming and frequent MERGE</b>.</td><td>File counts grow daily; reads slow down.</td><td>Predictive optimization or scheduled OPTIMIZE; deletion vectors; BigQuery handles this itself.</td></tr>
+<tr><td>4</td><td><b>Skewed joins</b>: one task runs for an hour.</td><td>Query profile task-time spread; BigQuery partition skew insight.</td><td>AQE skew join (on by default); salt or pre-aggregate hot keys; filter nulls before joins.</td></tr>
+<tr><td>5</td><td><b>Slot contention</b> on BigQuery.</td><td>Execution graph insight; high wait time per stage.</td><td>Reservations and autoscaling; workload isolation by reservation; read less data.</td></tr>
+<tr><td>6</td><td><b>Stale or legacy tuning</b>: Bloom filters, ZORDER jobs, CACHE SELECT that no longer do anything.</td><td>Old maintenance jobs; deprecated syntax warnings.</td><td>Remove Bloom filter indexes; move to liquid clustering and predictive optimization.</td></tr>
+<tr><td>7</td><td><b>Benchmarks fooled by caches</b>.</td><td>Second run is suddenly 10× faster.</td><td>Disable result cache (<code>SET use_cached_result = false</code>; BigQuery <code>--nouse_cache</code>) and compare bytes read, not only time.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Measure the same query before and after a layout change on each platform. Compare <b>bytes read</b> and <b>files pruned</b>, not only time.</p>
+<h3>Databricks (serverless SQL warehouse; DBUs billed while running)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Setup: a 30M-row copy of TPC-H lineitem in random order (no useful layout)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t13;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> main.t13.li <span class="k">AS</span>
+<span class="k">SELECT</span> l.*, x.id <span class="k">AS</span> copy_id
+<span class="k">FROM</span> samples.tpch.lineitem l CROSS JOIN range(5) x
+<span class="k">ORDER</span> <span class="k">BY</span> rand();
+SET use_cached_result = false;
+
+<span class="c">-- 2. BEFORE: run the probe query (the comment tags it in query history)</span>
+<span class="k">SELECT</span> /* t13 probe */ l_returnflag, count(*), sum(l_extendedprice)
+<span class="k">FROM</span> main.t13.li <span class="k">WHERE</span> l_shipdate = <span class="k">DATE</span><span class="s">&#x27;1995-06-17&#x27;</span> <span class="k">GROUP</span> <span class="k">BY</span> 1;
+
+<span class="c">-- 3. Change the layout and refresh statistics</span>
+ALTER <span class="k">TABLE</span> main.t13.li CLUSTER <span class="k">BY</span> (l_shipdate);
+OPTIMIZE main.t13.li FULL;
+ANALYZE <span class="k">TABLE</span> main.t13.li COMPUTE STATISTICS FOR <span class="k">ALL</span> COLUMNS;
+DESCRIBE DETAIL main.t13.li;        <span class="c">-- numFiles, clusteringColumns = [l_shipdate]</span>
+DESCRIBE HISTORY main.t13.li;       <span class="c">-- shows CLUSTER BY and OPTIMIZE operations</span>
+
+<span class="c">-- 4. AFTER: same probe</span>
+<span class="k">SELECT</span> /* t13 probe */ l_returnflag, count(*), sum(l_extendedprice)
+<span class="k">FROM</span> main.t13.li <span class="k">WHERE</span> l_shipdate = <span class="k">DATE</span><span class="s">&#x27;1995-06-17&#x27;</span> <span class="k">GROUP</span> <span class="k">BY</span> 1;
+
+<span class="c">-- 5. Compare (query history can lag a few minutes)</span>
+<span class="k">SELECT</span> start_time, total_duration_ms, read_files, pruned_files, read_bytes, read_rows
+<span class="k">FROM</span> system.query.history
+<span class="k">WHERE</span> statement_text LIKE <span class="s">&#x27;%t13 probe%&#x27;</span> <span class="k">AND</span> statement_text <span class="k">NOT</span> LIKE <span class="s">&#x27;%system.query%&#x27;</span>
+<span class="k">ORDER</span> <span class="k">BY</span> start_time <span class="k">DESC</span> <span class="k">LIMIT</span> 2;</code></pre></div>
+<p><b>Expected:</b> before, <code>pruned_files</code> is 0 and <code>read_bytes</code> is roughly the whole table. After, most files are pruned and <code>read_bytes</code> drops sharply; duration falls too, though on a table this small startup time can hide it.
+Open the <b>query profile</b> of each run to see "files pruned" on the scan node. Option: create the table with <code>CLUSTER BY AUTO</code> instead and let predictive optimization pick keys over the next days.</p>
+<p class="small">If <code>system.query.history</code> is not enabled in your account, read the same numbers from the query profile.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Cleanup</span>
+<span class="k">DROP</span> <span class="k">SCHEMA</span> main.t13 <span class="k">CASCADE</span>;</code></pre></div>
+<h3>Google Cloud (BigQuery on-demand; about 3–6 GiB scanned in setup, inside the 1 TiB monthly free tier for most accounts)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code>bq mk <span class="c">--dataset --location=US t13</span>
+
+<span class="c">-- 1. Setup: flat copy vs partitioned + clustered copy of 2022 NYC yellow taxi trips</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t13.trips_flat <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> `bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022`;
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t13.trips_pc
+PARTITION <span class="k">BY</span> <span class="k">DATE</span>(pickup_datetime)
+CLUSTER <span class="k">BY</span> pickup_location_id, payment_type
+OPTIONS (require_partition_filter = TRUE) <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> `bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022`;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 2. Estimate with dry runs (no cost)</span>
+Q=&quot;SELECT payment_type, COUNT(*) n, SUM(total_amount) amt FROM t13.TABLE
+   WHERE DATE(pickup_datetime) = <span class="s">&#x27;2022-06-15&#x27;</span> AND pickup_location_id = <span class="s">&#x27;132&#x27;</span> GROUP BY 1&quot;
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--dry_run</span> <span class="s">&quot;${Q/TABLE/trips_flat}&quot;</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--dry_run</span> <span class="s">&quot;${Q/TABLE/trips_pc}&quot;</span>
+
+<span class="c"># 3. Run both without the result cache</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--nouse_cache</span> <span class="n">--label</span>=lab:t13 <span class="s">&quot;${Q/TABLE/trips_flat}&quot;</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--nouse_cache</span> <span class="n">--label</span>=lab:t13 <span class="s">&quot;${Q/TABLE/trips_pc}&quot;</span>
+
+<span class="c"># 4. Guard check: this should FAIL on trips_pc (no partition filter)</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&quot;SELECT COUNT(*) FROM t13.trips_pc&quot;</span></code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 5. Compare actual bytes and slot time</span>
+<span class="k">SELECT</span> creation_time,
+       REGEXP_EXTRACT(query, r<span class="s">&#x27;FROM t13\.(\w+)&#x27;</span>) <span class="k">AS</span> tbl,
+       total_bytes_processed, total_bytes_billed, total_slot_ms,
+       TIMESTAMP_DIFF(end_time, start_time, MILLISECOND) <span class="k">AS</span> elapsed_ms,
+       query_info.optimization_details
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS_BY_USER
+<span class="k">WHERE</span> creation_time &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)
+  <span class="k">AND</span> <span class="k">EXISTS</span> (<span class="k">SELECT</span> 1 <span class="k">FROM</span> UNNEST(labels) l <span class="k">WHERE</span> l.key = <span class="s">&#x27;lab&#x27;</span> <span class="k">AND</span> l.value = <span class="s">&#x27;t13&#x27;</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> creation_time;</code></pre></div>
+<p><b>Expected:</b> the flat dry run reports a few GiB (the columns read across the whole year). The partitioned dry run reports roughly 1/365 of that. The actual <code>total_bytes_processed</code> on <code>trips_pc</code> is lower still, because clustering prunes blocks the dry run can't predict.
+Step 4 fails with an error saying a partition filter is required. <code>optimization_details</code> may be empty on first runs; re-run the same query a few times to see whether history-based optimizations apply.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> t13</code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>What a slow query costs</td><td>Compute time: warehouse or cluster DBUs (plus VMs on classic)</td><td>On-demand: $6.25 per TiB scanned after 1 TiB free a month <a class="cite" href="sources.html#t13-27">[27]</a>; editions: slot-hours used</td></tr>
+<tr><td>Layout maintenance</td><td>Predictive optimization billed on the serverless jobs SKU <a class="cite" href="sources.html#t13-3">[3]</a>; manual OPTIMIZE uses your compute</td><td>Automatic reclustering runs in the background; no separate line item found on the pricing page</td></tr>
+<tr><td>Materialized views</td><td>Refresh compute + storage</td><td>Refresh bytes or slots + storage</td></tr>
+<tr><td>In-memory acceleration</td><td>Disk cache: included with compute; result cache free</td><td>BI Engine: priced per reserved GiB-hour (see pricing page); cached results free</td></tr>
+<tr><td>Search</td><td>Search optimization: index storage + maintenance through predictive optimization</td><td>Search index storage; index management uses BigQuery resources</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> a 2 TiB fact table with 3 years of daily data; 100 dashboard queries a day, 22 working days; each query filters one day and reads all columns it needs from that table.
+Databricks: serverless SQL warehouse Small at an <i>assumed</i> 12 DBU/hour × <i>assumed</i> $0.70/DBU, billed only while busy.</p>
+<ul><li><b>BigQuery, unpartitioned:</b> 2,200 queries × 2 TiB = 4,400 TiB → about <b>$27,500 a month</b> on-demand.</li>
+<li><b>BigQuery, partitioned by day:</b> 2 TiB ÷ 1,095 days ≈ 1.9 GiB per query → about 4 TiB a month → about <b>$25</b> (less with clustering, minus the free TiB).</li>
+<li><b>Databricks, no clustering:</b> assume 20 s per query → 12.2 busy hours → about <b>$103</b>.</li>
+<li><b>Databricks, liquid clustering:</b> assume 2 s per query → 1.2 hours → about <b>$10</b>, plus a few dollars of predictive optimization.</li></ul>
+<p>Layout matters on both platforms, but on BigQuery on-demand it changes the bill by orders of magnitude because you pay per byte.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Technique</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Physical layout</td><td>Liquid clustering (up to 4 keys)</td><td>Partition (1 column) + cluster (up to 4 columns)</td><td>BigQuery partitions have a 10,000 limit and cost guarantees; liquid clustering has no partitions. Don't copy Hive partitioning across blindly.</td></tr>
+<tr><td>Legacy layout</td><td>PARTITIONED BY + ZORDER</td><td>Date-sharded tables (<code>events_YYYYMMDD</code>)</td><td>Convert sharded tables to partitioned tables; convert ZORDER tables to liquid clustering.</td></tr>
+<tr><td>Guard against full scans</td><td>No direct equivalent; use query limits and warehouse policies</td><td><code>require_partition_filter</code>, maximum bytes billed</td><td>Databricks users moving to BigQuery must add guards; on-demand scans cost money per byte.</td></tr>
+<tr><td>Auto maintenance</td><td>Predictive optimization, CLUSTER BY AUTO</td><td>Automatic reclustering, recommender</td><td>BigQuery recommends but doesn't change partitioning for you.</td></tr>
+<tr><td>Reuse results</td><td>Result cache, materialized views</td><td>Cached results, MV smart tuning, BI Engine</td><td>Databricks queries must name the materialized view; BigQuery can rewrite to it automatically.</td></tr>
+<tr><td>Text search</td><td>Search optimization (GA Dec 2026)</td><td>Search indexes + SEARCH()</td><td>Function names and supported operators differ; old Databricks CREATE SEARCH INDEX is deprecated.</td></tr>
+<tr><td>Join hints and skew</td><td>AQE, broadcast hints</td><td>Automatic; partition skew insight</td><td>Spark join hints have no BigQuery equivalent; restructure SQL instead.</td></tr>
+<tr><td>Denormalized design</td><td>Structs and arrays in Delta work too</td><td>Nested and repeated fields recommended</td><td>Star schemas from Databricks may run better nested in BigQuery; test both.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is data skipping, and what makes it work?</summary><p>The engine skips files or blocks whose min/max statistics show no matching rows. It works when filter columns have statistics and similar values are stored together (clustering or partitioning).</p></details><details class="qa"><summary>2. (Basic) Partitioning vs clustering in BigQuery?</summary><p>Partitioning splits a table by one column into segments with predictable pruning (dry run shows it) and supports partition-level management. Clustering sorts blocks by up to 4 columns, re-clusters automatically, and saves bytes the dry run can't estimate. Usually use both: partition by date, cluster by common filters.</p></details><details class="qa"><summary>3. (Intermediate) Why does Databricks now advise against partitioning most tables?</summary><p>Partitions fix the layout to one column, create small files with high-cardinality keys, and can't change without a rewrite. Liquid clustering adapts keys, handles skew, and is maintained by OPTIMIZE and predictive optimization. Tables under 1 TB shouldn't be partitioned.</p></details><details class="qa"><summary>4. (Intermediate) A query got faster on its second run. Was your tuning good?</summary><p>Maybe not: caches (result cache, disk cache, BigQuery cached results) or history-based optimizations may explain it. Disable result caches and compare bytes read, files pruned and slot time, not only wall-clock time.</p></details><details class="qa"><summary>5. (Senior) A join stage runs for an hour while other tasks finish in a minute. Walk through diagnosis on both platforms.</summary><p>Databricks: query profile shows task-time spread on the join; confirm AQE skew handling is on; check for null or hot keys; filter nulls, salt hot keys or pre-aggregate; broadcast the small side. BigQuery: execution graph flags partition skew on the JOIN stage; filter or separately process hot keys, pre-aggregate, or reduce input. Both: check stats are fresh (ANALYZE) so the optimizer picks the right join.</p></details><details class="qa"><summary>6. (Senior) Design a tuning program for 2,000 tables with no manual DBA team.</summary><p>Databricks: Unity Catalog managed tables, predictive optimization on, CLUSTER BY AUTO by default, remove Bloom filters and legacy ZORDER jobs, monitor <code>system.storage.predictive_optimization_operations_history</code> and query history for top-cost queries. BigQuery: partition and cluster by default in templates, require partition filters on big tables, review the recommender monthly, add MVs for top repeated aggregations, BI Engine for dashboards, and reservations to stop contention. Both: a weekly top-20 expensive queries review.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>How many clustering keys can a liquid clustered table have, and how many clustering columns can a BigQuery table have?</li>
+<li>Which Databricks feature is deprecated: Bloom filter indexes or search optimization?</li>
+<li>Why can a BigQuery dry run overstate the bytes of a query on a clustered table?</li>
+<li>What does BigQuery smart tuning do?</li>
+<li>Which Databricks system table shows what predictive optimization did?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Up to 4 on both.</li><li>Bloom filter indexes. Search optimization went GA on Dec 17, 2026.</li><li>The dry run doesn't account for block pruning from clustering; actual bytes billed are lower.</li><li>Automatically rewrites queries on base tables to use a matching materialized view.</li><li><code>system.storage.predictive_optimization_operations_history</code>.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Delta and Iceberg table formats, managed storage</td><td>Both</td><td>Topic 3</td></tr>
+<tr><td>SQL warehouse sizing, serverless, BigQuery editions and reservations, autoscaling</td><td>Both</td><td>Topic 4</td></tr>
+<tr><td>Materialized views and streaming tables as modeling tools</td><td>Both</td><td>Topics 9 and 10</td></tr>
+<tr><td>BI Engine with dashboards, AI/BI dashboard caching</td><td>Both</td><td>Topic 17</td></tr>
+<tr><td>Query history system tables, INFORMATION_SCHEMA.JOBS monitoring</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Cost controls: maximum bytes billed, custom quotas, warehouse limits</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td>Vector indexes and AI search performance</td><td>Both</td><td>Topics 19 and 21</td></tr>
+<tr><td>Spark tuning on Managed Service for Apache Spark (Lightning Engine), Dataflow tuning</td><td>Google Cloud</td><td><b>Gap.</b> Proposed: Topic 8 or a follow-up here.</td></tr>
+<tr><td>Liquid clustering conversion DRY RUN details, OPTIMIZE EXTENDED</td><td>Databricks</td><td>Mentioned only; new in Dec 2026. Re-check in Topic 8.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2><h3>Official docs (checked 2026-12-23)</h3><ol><li id="t13-1"><a href="https://docs.databricks.com/aws/en/tables/clustering">Databricks: Use liquid clustering for tables</a> (Dec 17, 2026)</li><li id="t13-2"><a href="https://docs.databricks.com/aws/en/tables/automatic-liquid-clustering">Databricks: Automatic liquid clustering</a> (Dec 15, 2026)</li><li id="t13-3"><a href="https://docs.databricks.com/aws/en/optimizations/predictive-optimization">Databricks: Predictive optimization for Unity Catalog managed tables</a> (Dec 23, 2026)</li><li id="t13-4"><a href="https://docs.databricks.com/aws/en/optimizations/search-optimization">Databricks: Search optimization</a> (Dec 16, 2026)</li><li id="t13-5"><a href="https://docs.databricks.com/aws/en/optimizations/bloom-filters">Databricks: Bloom filter indexes</a> (Oct 28, 2026)</li><li id="t13-6"><a href="https://docs.databricks.com/aws/en/optimizations/disk-cache">Databricks: Optimize performance with caching (disk cache)</a> (Oct 22, 2026)</li><li id="t13-7"><a href="https://docs.databricks.com/aws/en/tables/partitions">Databricks: When to partition tables</a> (Dec 15, 2026)</li><li id="t13-8"><a href="https://docs.databricks.com/aws/en/delta/deletion-vectors">Databricks: Deletion vectors</a> (Dec 15, 2026)</li><li id="t13-9"><a href="https://docs.databricks.com/aws/en/optimizations/aqe">Databricks: Adaptive query execution</a> (Oct 12, 2026)</li><li id="t13-10"><a href="https://docs.databricks.com/aws/en/sql/user/queries/query-caching">Databricks: Query caching</a> (Dec 15, 2026)</li><li id="t13-11"><a href="https://docs.databricks.com/aws/en/tables/data-skipping">Databricks: Data skipping</a> (Dec 16, 2026)</li><li id="t13-12"><a href="https://docs.databricks.com/aws/en/compute/photon">Databricks: Photon</a> (Sep 11, 2026)</li><li id="t13-13"><a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile">Databricks: Query profile</a> (Nov 19, 2026)</li><li id="t13-14"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li><li id="t13-15"><a href="https://docs.cloud.google.com/bigquery/docs/partitioned-tables">Google Cloud: Introduction to partitioned tables</a> (2026-12-10)</li><li id="t13-16"><a href="https://docs.cloud.google.com/bigquery/docs/clustered-tables">Google Cloud: Introduction to clustered tables</a> (2026-12-10)</li><li id="t13-17"><a href="https://docs.cloud.google.com/bigquery/docs/history-based-optimizations">Google Cloud: Use history-based optimizations</a> (2026-12-10)</li><li id="t13-18"><a href="https://docs.cloud.google.com/bigquery/docs/materialized-views-use">Google Cloud: Use materialized views (smart tuning)</a> (2026-12-10)</li><li id="t13-19"><a href="https://docs.cloud.google.com/bigquery/docs/bi-engine-intro">Google Cloud: Introduction to BI Engine</a> (2026-12-10)</li><li id="t13-20"><a href="https://docs.cloud.google.com/bigquery/docs/search-intro">Google Cloud: Introduction to search in BigQuery</a> (2026-12-10)</li><li id="t13-21"><a href="https://docs.cloud.google.com/bigquery/docs/query-plan-explanation">Google Cloud: Query plan and timeline</a> (2026-12-10)</li><li id="t13-22"><a href="https://docs.cloud.google.com/bigquery/docs/query-insights">Google Cloud: Get query performance insights (execution graph)</a> (2026-12-10)</li><li id="t13-23"><a href="https://docs.cloud.google.com/bigquery/docs/running-queries">Google Cloud: Run a query (advanced runtime, short query optimizations, optional job creation)</a> (2026-12-10)</li><li id="t13-24"><a href="https://docs.cloud.google.com/bigquery/docs/manage-partition-cluster-recommendations">Google Cloud: Manage partition and cluster recommendations</a> (2026-12-17)</li><li id="t13-25"><a href="https://docs.cloud.google.com/bigquery/docs/best-practices-performance-nested">Google Cloud: Use nested and repeated fields</a> (2026-12-10)</li><li id="t13-26"><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">Google Cloud: BigQuery release notes</a> (checked 2026-12-23)</li><li id="t13-27"><a href="https://cloud.google.com/bigquery/pricing">Google Cloud: BigQuery pricing</a> (no date shown)</li></ol><h3>O&#39;Reilly</h3><p>Not read.</p><h3>Blogs and talks</h3><p>None used.</p><h3>Customer stories</h3><p>None used. Scenarios are made up for illustration.</p><p><b>Confidence:</b> High for Databricks clustering, predictive optimization, search optimization and deprecations, and for BigQuery partitioning, clustering, smart tuning and recommender behavior (all read on 2026-12-23). Medium for the release status of BigQuery short query optimizations (last labeled Preview in an Aug 2025 release note) and for lab timings, which vary by data size and warehouse load.</p><div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Tuning advice changed recently (liquid clustering by default, Bloom filters deprecated, search optimization GA), so older books may give outdated advice.</p></div></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Read less data: layout (liquid clustering; partition + cluster) beats every other tuning knob.</li>
+<li>Let automation maintain it: predictive optimization and CLUSTER BY AUTO on Databricks; automatic reclustering and the recommender on BigQuery.</li>
+<li>Reuse work: result caches, materialized views (BigQuery rewrites automatically), BI Engine.</li>
+<li>Remove legacy tuning: Bloom filter indexes, ZORDER jobs, CACHE SELECT, date-sharded tables.</li>
+<li>Always measure before and after with bytes and files read, with caches off.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/tables/clustering">Liquid clustering</a> · <a href="https://docs.databricks.com/aws/en/optimizations/predictive-optimization">Predictive optimization</a> · <a href="https://docs.databricks.com/aws/en/optimizations/search-optimization">Search optimization</a> · <a href="https://docs.databricks.com/aws/en/sql/user/queries/query-profile">Query profile</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/partitioned-tables">Partitioned tables</a> · <a href="https://docs.cloud.google.com/bigquery/docs/clustered-tables">Clustered tables</a> · <a href="https://docs.cloud.google.com/bigquery/docs/materialized-views-use">Materialized views</a> · <a href="https://docs.cloud.google.com/bigquery/docs/query-insights">Query performance insights</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
