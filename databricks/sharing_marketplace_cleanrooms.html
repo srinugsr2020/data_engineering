@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 16 — Data sharing, marketplace, and clean rooms</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 16</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 16 of 27 — Data sharing, marketplace, and clean rooms</h1>
+<p>Sharing live data with other teams and companies without copying it: OpenSharing (formerly Delta Sharing), Databricks Marketplace and Clean Rooms vs BigQuery sharing (formerly Analytics Hub), Google Cloud Marketplace, BigQuery data clean rooms, Iceberg REST catalogs and cross-platform interop.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for concepts and Databricks labels, <b>medium</b> for some Google Cloud labels (pages show no banner) and for cross-platform interop · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Companies used to share data by exporting files to SFTP or a bucket. Copies go stale, nobody knows who has them, and revoking access is impossible.
+Modern platforms share <b>live tables in place</b>: the provider grants access, the consumer queries the current data, and the provider can revoke it at any time.
+Three levels exist: <b>private sharing</b> (to a named partner), <b>marketplaces</b> (discover and request or buy data), and <b>clean rooms</b>
+(two or more parties join sensitive data without seeing each other's rows).</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: everything is built on <b>OpenSharing</b>, an open protocol. A <b>share</b> (a Unity Catalog object holding tables, views, volumes, models, notebooks) is granted to a <b>recipient</b>.
+Marketplace adds a storefront on top of shares; Clean Rooms adds a neutral, Databricks-managed workspace where only approved notebooks run.</li>
+<li><b>Google Cloud</b>: everything is built on <b>BigQuery sharing</b> (formerly Analytics Hub), a publish/subscribe model. A <b>listing</b> (pointing to a dataset or Pub/Sub topic) lives in a <b>data exchange</b>;
+subscribing creates a read-only <b>linked dataset</b> in the consumer project. Cloud Marketplace adds billing; data clean rooms add <b>analysis rules</b> that limit which queries can run.</li></ul>
+<p>Key difference: OpenSharing works across clouds and with non-Databricks readers (pandas, Spark, Power BI). BigQuery sharing is zero-copy inside BigQuery; outside engines use the Iceberg REST catalog instead.</p></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: shares, providers, recipients <a class="cite" href="sources.html#t16-1">[1]</a></h3>
+<ul>
+<li><b>OpenSharing</b> (formerly Delta Sharing <a class="cite" href="sources.html#t16-3">[3]</a>) <span class="badge b-lvl">no release label</span>: an open REST protocol created by Databricks. The provider's server hands out short-lived, pre-signed URLs to the underlying files,
+so the reader downloads Parquet/Delta data directly from cloud storage. No copy is made by the provider.</li>
+<li><b>Share</b>: a read-only Unity Catalog securable that bundles tables, partitions, streaming tables, managed Iceberg tables, views (including dynamic views that filter rows/columns),
+materialized views, metric views, volumes, models, agent skills and notebook files. You can add or remove assets at any time.</li>
+<li><b>Recipient</b>: a Unity Catalog securable that represents an outside organization. You <code>GRANT SELECT ON SHARE … TO RECIPIENT …</code>. Deleting the recipient revokes everything.</li>
+<li><b>Provider</b>: on the consumer side, the organization sharing with you. A consumer mounts a share as a <b>catalog</b> and grants its own users access with normal Unity Catalog privileges.</li>
+</ul>
+<h3>Intermediate: two protocols and how auth works <a class="cite" href="sources.html#t16-1">[1]</a></h3>
+<table class="vs"><thead><tr><th>Aspect</th><th class="db">Databricks-to-Databricks</th><th class="db">Databricks-to-Open ("open sharing")</th></tr></thead><tbody>
+<tr><td>Recipient needs</td><td>A Unity Catalog-enabled workspace (any cloud, any account)</td><td>Any client: Spark, pandas, Power BI, Databricks, other OpenSharing connectors</td></tr>
+<tr><td>How you identify them</td><td>Their metastore <b>sharing identifier</b> <code>&lt;cloud&gt;:&lt;region&gt;:&lt;uuid&gt;</code></td><td>Bearer token in a credential (profile) file, or <b>OIDC federation</b> with their identity provider (short-lived tokens)</td></tr>
+<tr><td>Assets</td><td>Tables, views, volumes, models, notebooks, agent skills</td><td>Tabular data only</td></tr>
+<tr><td>Governance</td><td>Audit and usage tracking on both sides; no tokens to manage</td><td>Provider audits; token rotation and expiry are your job</td></tr></tbody></table>
+<ul>
+<li>Sharing between metastores in the <b>same account</b> is on by default; sharing to other accounts or open recipients needs <b>OpenSharing enabled on the metastore</b> (account or metastore admin).</li>
+<li>Inside one metastore you don't need OpenSharing at all: plain Unity Catalog grants work across workspaces.</li>
+<li><b>OpenSharing by email</b> <span class="badge b-beta">Beta</span>: the provider types the recipient's email instead of collecting a sharing identifier or mailing a credential file. Granting access emails an activation link. It is a delivery method, not a new protocol, and doesn't support OIDC federation. An account admin turns it on from the account console <b>Previews</b> page.</li>
+<li>Provider data changes appear to recipients in near real time. Tables shared with history allow time travel, change data feed and streaming reads by the recipient.</li>
+</ul>
+<h3>Advanced: global distribution, external engines, marketplace, clean rooms</h3>
+<ul>
+<li><b>OpenSharing Global Distribution</b> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t16-2">[2]</a>: when recipients sit in another region or cloud, Databricks replicates the share's tables into Databricks-managed storage in each recipient region
+(one replica per region), refreshed incrementally every 1 hour to 1 day (default 1 hour). Recipients read locally, so the provider avoids repeated cross-region egress.
+Limits: you must enable it when creating the share and can't turn it off later; classic-compute and open recipients aren't served from replicas; not in GovCloud, Azure Government or Azure China.</li>
+<li><b>External access via Unity Catalog</b> <a class="cite" href="sources.html#t16-4">[4]</a><a class="cite" href="sources.html#t16-5">[5]</a>: this is for <i>your own</i> trusted engines, not partners. Unity Catalog exposes an <b>Iceberg REST catalog</b> at
+<code>/api/2.1/unity-catalog/iceberg-rest</code> (read/write managed Iceberg; read Delta tables that have <b>Iceberg reads</b>, formerly UniForm, enabled) and the <b>Unity REST API</b> for Delta clients.
+<b>Credential vending</b> gives the external engine short-lived storage credentials scoped to what the principal may read, so you don't hand out bucket keys.
+Requirements: enable <i>External data access</i> on the metastore and grant <code>EXTERNAL USE SCHEMA</code>. Reading <b>views</b> through the Iceberg REST catalog is <span class="badge b-beta">Beta</span>; sharing Delta tables with Iceberg reads enabled is <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t16-18">[18]</a>.</li>
+<li><b>Databricks Marketplace</b> <a class="cite" href="sources.html#t16-6">[6]</a>: an open exchange of listings (datasets, notebooks, models, Databricks Apps, agent skills, MCP servers, Genie for Industries context engines). Delivery uses OpenSharing.
+Listings can be free/instant or require provider approval. A public storefront exists at marketplace.databricks.com.</li>
+<li><b>Private exchanges</b> <a class="cite" href="sources.html#t16-7">[7]</a>: a provider with the Marketplace admin role creates an exchange, adds members by their sharing identifier, and adds <b>private listings</b> that only members can see and request.</li>
+<li><b>Databricks Clean Rooms</b> <a class="cite" href="sources.html#t16-8">[8]</a><a class="cite" href="sources.html#t16-9">[9]</a>: each collaborator (up to ten, all on Databricks, serverless and Unity Catalog required) shares tables, views, volumes and notebooks into a <b>central clean room</b>, an isolated Databricks-managed environment.
+Collaborators see only column names and types. A notebook must be <b>approved by the other collaborators</b> before it runs ("no-trust" model). Runs can write <b>output tables</b> into the runner's metastore:
+read-only, stored centrally, expire after <b>30 days</b>, one new schema per run. A <i>shared output schema</i> (set at creation) lets all collaborators read results.
+Packaged clean rooms and Genie Clean Rooms <span class="badge b-beta">Beta</span> use a provider-consumer model instead.</li>
+</ul>
+<div class="callout tip"><b class="t">Pick the lightest tool</b><p>Same metastore → Unity Catalog grants. Another Databricks account → Databricks-to-Databricks share. Non-Databricks partner → open sharing with OIDC federation (avoid long-lived tokens). Many unknown consumers → Marketplace. Neither party may see the other&#39;s rows → Clean Rooms.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: BigQuery sharing <a class="cite" href="sources.html#t16-11">[11]</a></h3>
+<ul>
+<li><b>BigQuery sharing</b> (formerly Analytics Hub; API, IAM roles and CLI still say <code>analyticshub</code>) <span class="badge b-lvl">no release label</span>: a publish/subscribe layer over BigQuery storage. Because storage and compute are separate, a dataset can be shared with many subscribers <b>without copying</b>.</li>
+<li><b>Shared dataset</b>: the unit of sharing. It can contain tables, views, authorized views, materialized views, external tables, table snapshots, BigQuery ML models and routines (UDFs, table functions, procedures). Row- and column-level security still apply.</li>
+<li><b>Data exchange</b>: a container of listings. Private by default; can be made <b>public</b> to all authenticated Google users.</li>
+<li><b>Listing</b>: a reference to one shared dataset or topic, with description, sample queries and contacts. Private or public.</li>
+<li><b>Subscription and linked dataset</b>: subscribing creates a read-only <b>linked dataset</b> (a symbolic link) in the subscriber's project. The subscriber pays for queries; the publisher pays for storage.</li>
+<li>IAM roles: Analytics Hub Admin, Publisher, Listing Admin, Subscriber, Subscription Owner, Viewer.</li>
+</ul>
+<h3>Intermediate: egress controls, streams, marketplace <a class="cite" href="sources.html#t16-11">[11]</a><a class="cite" href="sources.html#t16-12">[12]</a><a class="cite" href="sources.html#t16-17">[17]</a></h3>
+<ul>
+<li><b>Data egress options</b>: the publisher can block copy, clone, export, snapshot, Data Transfer Service, <code>CREATE TABLE AS SELECT</code> and writing results to tables on the listing, on query results, or both. This is the main guard against subscribers taking a full copy.</li>
+<li><b>Stream sharing with Pub/Sub</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t16-12">[12]</a>: share a Pub/Sub topic as a listing; subscribing creates a <b>linked Pub/Sub subscription</b> in the subscriber project. Up to 10,000 subscriptions per shared topic. Usage shows in Cloud Monitoring, not in <code>INFORMATION_SCHEMA.SHARED_DATASET_USAGE</code>.</li>
+<li><b>Google Cloud Marketplace</b> integration <a class="cite" href="sources.html#t16-17">[17]</a>: commercial listings can be bought through Cloud Marketplace (billing through the Google Cloud bill) or arranged directly with the provider.</li>
+<li><b>Usage metrics</b>: publishers see subscriber query activity through <code>INFORMATION_SCHEMA.SHARED_DATASET_USAGE</code> and the listing dashboard.</li>
+</ul>
+<h3>Advanced: clean rooms, Iceberg REST, Delta, cross-cloud</h3>
+<ul>
+<li><b>BigQuery data clean rooms</b> <a class="cite" href="sources.html#t16-13">[13]</a><a class="cite" href="sources.html#t16-19">[19]</a>: a special exchange for sensitive data. Roles: <b>clean room owner</b>, <b>data contributor</b>, <b>subscriber</b>. Shared resources are tables, views or table-valued functions.
+Announced GA in 2024 <span class="badge b-ok">GA</span>. With default <b>query restrictions</b> (rolling out), table listings are hidden in the subscriber's linked dataset and subscribers can only run approved <b>query templates</b>; this choice is fixed at creation.
+Egress is blocked automatically.</li>
+<li><b>Analysis rules</b> <a class="cite" href="sources.html#t16-14">[14]</a> are privacy policies on a view (in a clean room or directly via <code>CREATE VIEW … OPTIONS(privacy_policy=…)</code>):
+<b>aggregation threshold</b> (each output row needs at least N distinct privacy units), <b>differential privacy</b> (noise plus a privacy budget that blocks further queries when spent; parameter-driven budgeting is <span class="badge b-beta">Preview</span>),
+and <b>list overlap</b> (only rows that match across joined views). A <b>join restriction policy</b> can require or block joins on specific columns.
+Google warns that rules don't stop every clever extraction query; query templates are the stronger control.</li>
+<li><b>Lakehouse Iceberg REST catalog</b> <a class="cite" href="sources.html#t16-16">[16]</a> (part of the Lakehouse runtime catalog, formerly BigLake metastore) <span class="badge b-lvl">no release label</span>: open-source and third-party engines (Spark, Trino, Flink) discover, read and write Iceberg tables in Cloud Storage
+through the standard Iceberg REST API, with <b>credential vending</b> for delegated storage access. Iceberg V2 is GA, V3 is <span class="badge b-beta">Preview</span>; BigQuery DDL/DML on these tables is <span class="badge b-beta">Preview</span>.</li>
+<li><b>BigQuery reading Delta Lake</b> <a class="cite" href="sources.html#t16-15">[15]</a><a class="cite" href="sources.html#t16-20">[20]</a> <span class="badge b-lvl">no release label</span>: <code>CREATE EXTERNAL TABLE … OPTIONS(format="DELTA_LAKE", uris=[…])</code> with a Cloud resource connection makes a Delta table queryable as a <b>read-only</b> BigLake table, with row/column security and schema auto-detection.
+Status check for the Topic 3 gap: the docs page (updated 2026-12-16) shows <b>no release label</b>; it was announced at Next 2024. It reads the files directly; it is not an OpenSharing recipient.</li>
+<li><b>Cross-cloud</b>: BigQuery Omni and cross-cloud joins query data in AWS S3 and Azure storage without moving it first (Topic 3); BigQuery sharing listings are regional, so subscribers must be in the same location.</li>
+</ul>
+<h3>Interop: OpenSharing ↔ BigQuery</h3>
+<table class="vs"><thead><tr><th>Direction</th><th>Options found in official docs</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Databricks data → BigQuery users</td><td>(a) Iceberg reads on Delta tables + Unity Catalog Iceberg REST catalog for engines that speak it; (b) BigQuery Delta Lake external table on the same GCS files (Databricks on Google Cloud); (c) open sharing to a Spark or pandas job that lands data in BigQuery.</td><td>No native "BigQuery as OpenSharing recipient" found <span class="badge b-unk">unknown — not verified</span>. Option (b) bypasses Unity Catalog permissions; secure the bucket.</td></tr>
+<tr><td>BigQuery data → Databricks users</td><td>Lakehouse Federation to BigQuery <a class="cite" href="sources.html#t16-10">[10]</a>: a connection plus a <b>foreign catalog</b> in Unity Catalog; reads go through the BigQuery Storage API.</td><td>Needs a Google service account key and egress to Google endpoints; BigQuery compute and storage-read charges apply.</td></tr>
+</tbody></table>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Clean Rooms</b> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t16-8">[8]</a>: a Genie Agent inside a clean room lets a consumer ask questions in natural language over the provider's data, under a provider-consumer model.</li>
+<li><b>Marketplace</b> lists <b>MCP servers</b> and <b>agent skills</b>, and shares can include agent skills, so agents and their tools are distributed like data <a class="cite" href="sources.html#t16-6">[6]</a>.</li>
+<li><b>Genie Code</b> helps write share/recipient SQL and clean room notebooks; it can't approve a clean room notebook for you.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Query templates</b> in data clean rooms are the main way to let subscribers (and their agents) run only pre-approved logic <a class="cite" href="sources.html#t16-13">[13]</a>.</li>
+<li><b>Gemini in BigQuery</b> can write SQL against linked datasets; analysis rules still apply to generated SQL.</li>
+<li><b>Usage views</b> (<code>INFORMATION_SCHEMA.SHARED_DATASET_USAGE</code>) let a monitoring agent or script flag unusual subscriber activity <a class="cite" href="sources.html#t16-11">[11]</a>.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail here</b><p>An agent with a recipient&#39;s permissions can still read everything in a share. Privacy comes from what you put in the share (views, filters) or from clean room rules, not from the agent. On BigQuery, analysis rules may reject agent-written queries that don&#39;t aggregate correctly; that is the rule working, not a bug.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one share, many delivery paths</div><pre class="mermaid">flowchart LR
+  subgraph PROV[&quot;Provider metastore&quot;]
+    T[&quot;Tables, views, volumes,&lt;br/&gt;models, notebooks&quot;] --&gt; SH[&quot;Share&quot;]
+    SH --&gt; R1[&quot;Recipient: Databricks&lt;br/&gt;sharing identifier&quot;]
+    SH --&gt; R2[&quot;Recipient: open&lt;br/&gt;token or OIDC&quot;]
+  end
+  R1 -- &quot;Databricks-to-Databricks&quot; --&gt; C1[&quot;Consumer catalog&lt;br/&gt;in their Unity Catalog&quot;]
+  R2 -- &quot;OpenSharing REST +&lt;br/&gt;pre-signed URLs&quot; --&gt; C2[&quot;Spark, pandas,&lt;br/&gt;Power BI&quot;]
+  SH --&gt; GD[&quot;Global Distribution replica&lt;br/&gt;in recipient region&quot;]
+  GD --&gt; C1
+  SH --&gt; MK[&quot;Marketplace listing&lt;br/&gt;public or private exchange&quot;]
+  subgraph CR[&quot;Central clean room - Databricks managed&quot;]
+    NB[&quot;Approved notebook&quot;] --&gt; OT[&quot;Output tables&lt;br/&gt;30-day expiry&quot;]
+  end
+  SH --&gt; CR</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph PROV[&quot;Provider metastore&quot;]
+    T[&quot;Tables, views, volumes,&lt;br/&gt;models, notebooks&quot;] --&gt; SH[&quot;Share&quot;]
+    SH --&gt; R1[&quot;Recipient: Databricks&lt;br/&gt;sharing identifier&quot;]
+    SH --&gt; R2[&quot;Recipient: open&lt;br/&gt;token or OIDC&quot;]
+  end
+  R1 -- &quot;Databricks-to-Databricks&quot; --&gt; C1[&quot;Consumer catalog&lt;br/&gt;in their Unity Catalog&quot;]
+  R2 -- &quot;OpenSharing REST +&lt;br/&gt;pre-signed URLs&quot; --&gt; C2[&quot;Spark, pandas,&lt;br/&gt;Power BI&quot;]
+  SH --&gt; GD[&quot;Global Distribution replica&lt;br/&gt;in recipient region&quot;]
+  GD --&gt; C1
+  SH --&gt; MK[&quot;Marketplace listing&lt;br/&gt;public or private exchange&quot;]
+  subgraph CR[&quot;Central clean room - Databricks managed&quot;]
+    NB[&quot;Approved notebook&quot;] --&gt; OT[&quot;Output tables&lt;br/&gt;30-day expiry&quot;]
+  end
+  SH --&gt; CR</pre></details></div><div class="diagram"><div class="cap">Google Cloud: exchanges and listings, clean rooms, Iceberg REST for external engines</div><pre class="mermaid">flowchart LR
+  subgraph PUB[&quot;Publisher project&quot;]
+    DS[&quot;Shared dataset&quot;] --&gt; L1[&quot;Listing&quot;]
+    TP[&quot;Pub/Sub topic&quot;] --&gt; L2[&quot;Listing&quot;]
+    L1 --&gt; EX[&quot;Data exchange&lt;br/&gt;private or public&quot;]
+    L2 --&gt; EX
+  end
+  EX -- &quot;subscribe&quot; --&gt; LD[&quot;Linked dataset&lt;br/&gt;read-only, zero copy&quot;]
+  EX -- &quot;subscribe&quot; --&gt; LS[&quot;Linked Pub/Sub&lt;br/&gt;subscription&quot;]
+  EX --&gt; CM[&quot;Cloud Marketplace&lt;br/&gt;commercial listing&quot;]
+  subgraph DCR[&quot;Data clean room&quot;]
+    V[&quot;Views with analysis rules&quot;] --&gt; QT[&quot;Query templates&quot;]
+  end
+  QT --&gt; SUB[&quot;Subscriber queries&lt;br/&gt;aggregated results only&quot;]
+  ICE[&quot;Iceberg tables in GCS&quot;] --&gt; IRC[&quot;Lakehouse Iceberg REST catalog&quot;] --&gt; ENG[&quot;Spark, Trino, Flink&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph PUB[&quot;Publisher project&quot;]
+    DS[&quot;Shared dataset&quot;] --&gt; L1[&quot;Listing&quot;]
+    TP[&quot;Pub/Sub topic&quot;] --&gt; L2[&quot;Listing&quot;]
+    L1 --&gt; EX[&quot;Data exchange&lt;br/&gt;private or public&quot;]
+    L2 --&gt; EX
+  end
+  EX -- &quot;subscribe&quot; --&gt; LD[&quot;Linked dataset&lt;br/&gt;read-only, zero copy&quot;]
+  EX -- &quot;subscribe&quot; --&gt; LS[&quot;Linked Pub/Sub&lt;br/&gt;subscription&quot;]
+  EX --&gt; CM[&quot;Cloud Marketplace&lt;br/&gt;commercial listing&quot;]
+  subgraph DCR[&quot;Data clean room&quot;]
+    V[&quot;Views with analysis rules&quot;] --&gt; QT[&quot;Query templates&quot;]
+  end
+  QT --&gt; SUB[&quot;Subscriber queries&lt;br/&gt;aggregated results only&quot;]
+  ICE[&quot;Iceberg tables in GCS&quot;] --&gt; IRC[&quot;Lakehouse Iceberg REST catalog&quot;] --&gt; ENG[&quot;Spark, Trino, Flink&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: matching patterns on each platform</div><pre class="mermaid">flowchart TB
+  N[&quot;Need&quot;] --&gt; A[&quot;Partner on same platform&quot;]
+  N --&gt; B[&quot;Partner on another platform&quot;]
+  N --&gt; C[&quot;Joint analysis, no raw access&quot;]
+  A --&gt; A1[&quot;Databricks-to-Databricks share&quot;]
+  A --&gt; A2[&quot;BigQuery sharing listing&quot;]
+  B --&gt; B1[&quot;Open sharing or Iceberg REST&quot;]
+  B --&gt; B2[&quot;Iceberg REST catalog or export&quot;]
+  C --&gt; C1[&quot;Databricks Clean Rooms&lt;br/&gt;notebook approval&quot;]
+  C --&gt; C2[&quot;BigQuery data clean room&lt;br/&gt;analysis rules + templates&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  N[&quot;Need&quot;] --&gt; A[&quot;Partner on same platform&quot;]
+  N --&gt; B[&quot;Partner on another platform&quot;]
+  N --&gt; C[&quot;Joint analysis, no raw access&quot;]
+  A --&gt; A1[&quot;Databricks-to-Databricks share&quot;]
+  A --&gt; A2[&quot;BigQuery sharing listing&quot;]
+  B --&gt; B1[&quot;Open sharing or Iceberg REST&quot;]
+  B --&gt; B2[&quot;Iceberg REST catalog or export&quot;]
+  C --&gt; C1[&quot;Databricks Clean Rooms&lt;br/&gt;notebook approval&quot;]
+  C --&gt; C2[&quot;BigQuery data clean room&lt;br/&gt;analysis rules + templates&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: retailer shares sales with 40 suppliers <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>One dynamic view filters rows by <code>current_recipient('supplier_id')</code> recipient property (verify the function name against the current doc); one share; 40 recipients, each with a property.</li>
+<li>Suppliers on Databricks use sharing identifiers; others get open sharing with OIDC federation. Global Distribution for suppliers in other regions.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>One private exchange; one listing per supplier pointing to a dataset of authorized views, or row-level security on a shared dataset.</li>
+<li>Egress restrictions on so suppliers can't copy the full table; usage tracked in <code>SHARED_DATASET_USAGE</code>.</li></ul></div></div>
+<h3>Scenario B: advertiser and publisher measure campaign overlap <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t16-13">[13]</a><a class="cite" href="sources.html#t16-14">[14]</a></h3>
+<p>Google's clean room and analysis-rule docs use this pattern (joining two parties' customer lists, list overlap, minimum audience sizes). The Databricks column below shows the equivalent design; it is our mapping, not a Databricks case study.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Both parties add their profile tables to a clean room; the publisher uploads an overlap notebook; the advertiser approves it; output goes to a shared output schema.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Both contribute views with an aggregation threshold (for example 50 users) and a join restriction on the hashed email; the advertiser runs a query template that returns counts per segment.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Long-lived open-sharing bearer tokens</b> leaked or never rotated.</td><td>Recipient token age in Catalog Explorer; audit logs show access from unknown IPs.</td><td>Use OIDC federation or Databricks-to-Databricks; set token lifetime; IP access lists on recipients; rotate.</td></tr>
+<tr><td>2</td><td><b>Cross-region egress bills</b> when recipients read from far away.</td><td>Cloud egress line items grow with recipient count.</td><td>Global Distribution (Beta) on Databricks; on Google Cloud keep exchanges in the subscribers' location or replicate datasets.</td></tr>
+<tr><td>3</td><td><b>Subscribers copy everything</b> out of a shared dataset.</td><td>Large exports or CTAS from linked datasets in audit logs.</td><td>BigQuery egress restrictions; on Databricks share views with filters, or use a clean room.</td></tr>
+<tr><td>4</td><td><b>Over-sharing</b>: whole schema added when one table was meant.</td><td>Review share contents (<code>SHOW ALL IN SHARE</code>) and listing datasets.</td><td>Share curated views; peer review shares like code; tag sensitive columns.</td></tr>
+<tr><td>5</td><td><b>Clean room queries leak individuals</b> through small groups or repeated queries.</td><td>Results with tiny counts; many near-identical runs.</td><td>Aggregation thresholds or differential privacy budgets (BigQuery); notebook review and approval with minimum-count logic (Databricks).</td></tr>
+<tr><td>6</td><td><b>Output tables vanish</b> after 30 days in Databricks Clean Rooms.</td><td>Downstream jobs fail on missing tables.</td><td>Copy outputs to your own tables in a job right after each run.</td></tr>
+<tr><td>7</td><td><b>External engine can't read a Delta table</b> through Iceberg REST.</td><td>Table missing from the Iceberg catalog listing.</td><td>Enable Iceberg reads on the table, enable external data access, grant <code>EXTERNAL USE SCHEMA</code>.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Share one table with a partner on each platform, read it as the consumer, then add a privacy rule. Use a sandbox; shares and listings are free, queries are billed.</p>
+<h3>Databricks (provider side, SQL warehouse or notebook)</h3>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Setup: a small table to share</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t16;
+<span class="k">CREATE</span> <span class="k">TABLE</span> main.t16.trips <span class="k">AS</span> <span class="k">SELECT</span> * <span class="k">FROM</span> samples.nyctaxi.trips <span class="k">LIMIT</span> 1000;
+
+<span class="c">-- 1. Create a share and add the table (optionally with history for CDF/streaming reads)</span>
+<span class="k">CREATE</span> SHARE <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t16_share <span class="k">COMMENT</span> <span class="s">&#x27;Topic 16 lab&#x27;</span>;
+ALTER SHARE t16_share ADD <span class="k">TABLE</span> main.t16.trips WITH HISTORY;
+<span class="k">SHOW</span> <span class="k">ALL</span> <span class="k">IN</span> SHARE t16_share;
+
+<span class="c">-- 2a. Databricks-to-Databricks recipient (ask the partner to run: SELECT CURRENT_METASTORE();)</span>
+<span class="k">CREATE</span> RECIPIENT <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t16_partner USING ID <span class="s">&#x27;aws:us-west-2:&lt;partner-metastore-uuid&gt;&#x27;</span>;
+<span class="c">-- 2b. Open recipient (token-based): DESCRIBE shows the one-time activation link</span>
+<span class="k">CREATE</span> RECIPIENT <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t16_open <span class="k">COMMENT</span> <span class="s">&#x27;pandas reader&#x27;</span>;
+DESCRIBE RECIPIENT t16_open;
+
+<span class="c">-- 3. Grant and verify</span>
+<span class="k">GRANT</span> <span class="k">SELECT</span> <span class="k">ON</span> SHARE t16_share <span class="k">TO</span> RECIPIENT t16_partner;
+<span class="k">GRANT</span> <span class="k">SELECT</span> <span class="k">ON</span> SHARE t16_share <span class="k">TO</span> RECIPIENT t16_open;
+<span class="k">SHOW</span> GRANTS <span class="k">ON</span> SHARE t16_share;</code></pre></div>
+<p><b>Consumer side.</b> In the partner workspace (Databricks-to-Databricks):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">SHOW</span> PROVIDERS;
+<span class="k">CREATE</span> <span class="k">CATALOG</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t16_shared USING SHARE &lt;provider_name&gt;.t16_share;
+<span class="k">SELECT</span> COUNT(*) <span class="k">FROM</span> t16_shared.t16.trips;   <span class="c">-- 1000</span></code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Open recipient: download the credential file from the activation link, then</span>
+<span class="c"># pip install delta-sharing</span>
+<span class="k">import</span> delta_sharing
+profile = <span class="s">&quot;config.share&quot;</span>
+<span class="k">print</span>(delta_sharing.SharingClient(profile).list_all_tables())
+df = delta_sharing.load_as_pandas(profile + &quot;<span class="c">#t16_share.t16.trips&quot;)</span>
+<span class="k">print</span>(len(df))   <span class="c"># 1000</span></code></pre></div>
+<p><b>Expected:</b> both consumers see 1,000 rows. Insert a row on the provider and re-query: the change appears without any copy.
+<b>Cleanup:</b></p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">DROP</span> RECIPIENT <span class="k">IF</span> <span class="k">EXISTS</span> t16_partner;
+<span class="k">DROP</span> RECIPIENT <span class="k">IF</span> <span class="k">EXISTS</span> t16_open;
+<span class="k">DROP</span> SHARE <span class="k">IF</span> <span class="k">EXISTS</span> t16_share;
+<span class="k">DROP</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">EXISTS</span> main.t16 <span class="k">CASCADE</span>;</code></pre></div>
+<h3>Google Cloud (publisher and subscriber projects)</h3>
+<p>The REST calls below follow the Analytics Hub v1 API; field names are from the API reference as best understood, so <b>verify against the current doc</b> (you can do the same steps in the console under BigQuery → Sharing).</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Setup</span>
+<span class="k">export</span> PUB=&lt;publisher-project&gt; SUB=&lt;subscriber-project&gt; LOC=us
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> analyticshub.googleapis.com <span class="n">--project</span>=$PUB
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> $PUB:t16_src
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--project_id</span>=$PUB \
+  <span class="s">&quot;CREATE TABLE t16_src.trips AS SELECT * FROM \`bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022\` LIMIT 1000&quot;</span>
+
+TOKEN=$(<span class="k">gcloud</span> <span class="k">auth</span> print-access-token)
+API=https://analyticshub.googleapis.com/v1/<span class="k">projects</span>/$PUB/locations/$LOC
+
+<span class="c"># 1. Private data exchange</span>
+curl <span class="n">-s</span> -X POST -H <span class="s">&quot;Authorization: Bearer $TOKEN&quot;</span> -H <span class="s">&quot;Content-Type: application/json&quot;</span> \
+  <span class="s">&quot;$API/dataExchanges?dataExchangeId=t16_exchange&quot;</span> <span class="n">-d</span> <span class="s">&#x27;{&quot;displayName&quot;:&quot;t16 exchange&quot;}&#x27;</span>
+
+<span class="c"># 2. Listing that points to the dataset, with egress restricted</span>
+curl <span class="n">-s</span> -X POST -H <span class="s">&quot;Authorization: Bearer $TOKEN&quot;</span> -H <span class="s">&quot;Content-Type: application/json&quot;</span> \
+  <span class="s">&quot;$API/dataExchanges/t16_exchange/listings?listingId=t16_trips&quot;</span> \
+  <span class="n">-d</span> <span class="s">&#x27;{&quot;displayName&quot;:&quot;t16 trips&quot;,&quot;bigqueryDataset&quot;:{&quot;dataset&quot;:&quot;projects/&#x27;</span>$PUB&#x27;/datasets/t16_src&quot;},
+       <span class="s">&quot;restrictedExportConfig&quot;</span>:{<span class="s">&quot;enabled&quot;</span>:true,<span class="s">&quot;restrictQueryResult&quot;</span>:true}}&#x27;
+
+<span class="c"># 3. Subscribe from the subscriber project: creates linked dataset t16_linked</span>
+curl <span class="n">-s</span> -X POST -H <span class="s">&quot;Authorization: Bearer $TOKEN&quot;</span> -H <span class="s">&quot;Content-Type: application/json&quot;</span> \
+  <span class="s">&quot;$API/dataExchanges/t16_exchange/listings/t16_trips:subscribe&quot;</span> \
+  <span class="n">-d</span> <span class="s">&#x27;{&quot;destinationDataset&quot;:{&quot;datasetReference&quot;:{&quot;projectId&quot;:&quot;&#x27;</span>$SUB<span class="s">&#x27;&quot;,&quot;datasetId&quot;:&quot;t16_linked&quot;},&quot;location&quot;:&quot;US&quot;}}&#x27;</span>
+
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--project_id</span>=$SUB <span class="s">&quot;SELECT COUNT(*) FROM t16_linked.trips&quot;</span></code></pre></div>
+<p><b>Expected:</b> <code>1000</code>. Trying <code>bq cp</code> or <code>CREATE TABLE … AS SELECT</code> from <code>t16_linked</code> fails because egress is restricted.</p>
+<p><b>Privacy rule</b> (works on a plain view, no clean room needed):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW t16_src.trips_agg
+OPTIONS (privacy_policy = <span class="s">&#x27;{&quot;aggregation_threshold_policy&quot;: {&quot;threshold&quot;: 50, &quot;privacy_unit_column&quot;: &quot;vendor_id&quot;}}&#x27;</span>)
+<span class="k">AS</span> <span class="k">SELECT</span> vendor_id, payment_type, total_amount <span class="k">FROM</span> t16_src.trips;
+
+<span class="c">-- Queries must aggregate; groups with fewer than 50 distinct vendor_ids are dropped</span>
+<span class="k">SELECT</span> WITH AGGREGATION_THRESHOLD payment_type, COUNT(*) <span class="k">AS</span> trips, SUM(total_amount) <span class="k">AS</span> revenue
+<span class="k">FROM</span> t16_src.trips_agg <span class="k">GROUP</span> <span class="k">BY</span> payment_type;</code></pre></div>
+<p><b>Expected:</b> few or no rows, because the sample has only a handful of vendors: the threshold removes them. Lower the threshold to 1 to see results. A plain <code>SELECT *</code> on the view errors.</p>
+<p><b>Optional, Delta interop (billed):</b> point a BigQuery external table at a Delta table written by Databricks on Google Cloud:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> EXTERNAL <span class="k">TABLE</span> `PROJECT.t16_src.delta_trips`
+WITH CONNECTION `PROJECT.us.my_gcs_connection`
+OPTIONS (format = <span class="s">&quot;DELTA_LAKE&quot;</span>, uris = [<span class="s">&#x27;gs://my-bucket/path/to/delta_table&#x27;</span>]);</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> $SUB:t16_linked
+curl <span class="n">-s</span> -X DELETE -H <span class="s">&quot;Authorization: Bearer $TOKEN&quot;</span> <span class="s">&quot;$API/dataExchanges/t16_exchange/listings/t16_trips&quot;</span>
+curl <span class="n">-s</span> -X DELETE -H <span class="s">&quot;Authorization: Bearer $TOKEN&quot;</span> <span class="s">&quot;$API/dataExchanges/t16_exchange&quot;</span>
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> $PUB:t16_src</code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Creating shares / listings</td><td>No separate sharing fee found in docs</td><td>No separate sharing fee found in docs</td></tr>
+<tr><td>Who pays for queries</td><td>Recipient pays its own compute (DBUs or their engine)</td><td>Subscriber pays query compute (on-demand bytes or slots)</td></tr>
+<tr><td>Who pays for storage</td><td>Provider</td><td>Publisher</td></tr>
+<tr><td>Network</td><td>Provider pays cloud egress when recipients read cross-region/cross-cloud; Global Distribution replaces it with replica storage + serverless refresh compute (rates: unknown — not verified)</td><td>Linked datasets must be in the same location; cross-region means copying data (replication or transfer charges)</td></tr>
+<tr><td>Clean rooms</td><td>Serverless compute for notebook runs (DBUs)</td><td>Subscriber query compute; no separate clean room fee found</td></tr>
+<tr><td>Marketplace</td><td>Provider sets terms; paid listings handled with the provider</td><td>Cloud Marketplace commercial listings billed via the Google Cloud bill</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: sharing 5 TB with 3 partners in other regions (estimate, not a quote)</b><p><b>Assumptions:</b> each partner scans the full 5 TB once a month; cross-region transfer at an assumed $0.02/GB; object storage at an assumed $0.023/GB-month; no compression.</p>
+<ul><li><b>Direct cross-region reads:</b> 3 × 5,000 GB × $0.02 ≈ <b>$300/month</b> egress, growing with every extra scan.</li>
+<li><b>Databricks Global Distribution:</b> one replica per region ≈ 3 × 5,000 GB × $0.023 ≈ <b>$345/month</b> storage plus refresh compute; worth it when partners scan many times a month.</li>
+<li><b>BigQuery:</b> partners subscribe in the same location: no transfer cost; each pays ≈ 5 TiB × $6.25 on-demand ≈ <b>$31</b> per full scan. Different region: replicate the dataset first (storage in both regions).</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Unit of sharing</td><td>Share (many objects, many schemas)</td><td>Listing → one dataset or topic</td><td>One share may become several listings.</td></tr>
+<tr><td>Consumer identity</td><td>Recipient (sharing identifier, token, OIDC, email)</td><td>IAM principals on exchange/listing</td><td>Google needs Google identities; open recipients without Google accounts can't subscribe.</td></tr>
+<tr><td>Consumer object</td><td>Catalog created from share</td><td>Linked dataset</td><td>Linked datasets are per location.</td></tr>
+<tr><td>Row filtering per consumer</td><td>Dynamic views with recipient properties</td><td>Authorized views, row-level security</td><td>Rewrite filter logic.</td></tr>
+<tr><td>Block copying</td><td>Not a share setting; use views or clean rooms</td><td>Egress restriction on listing/results</td><td>Databricks recipients can copy what they can read.</td></tr>
+<tr><td>Streaming share</td><td>Share tables with history; recipients stream</td><td>Pub/Sub topic listing</td><td>Different semantics: table changes vs messages.</td></tr>
+<tr><td>Clean room control</td><td>Notebook approval by all parties</td><td>Analysis rules + query templates</td><td>Approval model vs policy model; port logic, not just data.</td></tr>
+<tr><td>Marketplace</td><td>Databricks Marketplace, private exchanges</td><td>Public exchanges, Cloud Marketplace</td><td>Commercial terms differ; relist products.</td></tr>
+<tr><td>External engines</td><td>Unity Catalog Iceberg REST + credential vending</td><td>Lakehouse Iceberg REST + credential vending</td><td>Both use the open Iceberg REST spec; client configs differ.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> rebuild shares as datasets of authorized views, recreate recipients as IAM groups, and translate clean room notebooks into views with analysis rules plus query templates.
+<b>Google Cloud → Databricks:</b> listings become shares, egress restrictions become "share only aggregated views" or clean rooms, Pub/Sub listings become shared streaming tables or a separate streaming integration.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What are a share and a recipient in OpenSharing?</summary><p>A share is a read-only Unity Catalog object grouping tables, views, volumes, models and notebooks. A recipient represents an outside organization; you grant SELECT on the share to the recipient, and can revoke at any time.</p></details><details class="qa"><summary>2. (Basic) What happens when someone subscribes to a BigQuery sharing listing?</summary><p>A read-only linked dataset appears in their project. It points to the publisher's data with no copy; they pay for their queries, the publisher pays storage.</p></details><details class="qa"><summary>3. (Intermediate) When would you choose open sharing over Databricks-to-Databricks, and how do you secure it?</summary><p>When the partner doesn't have a Unity Catalog workspace. Prefer OIDC federation (short-lived tokens from their IdP) over bearer tokens; if tokens are used, set lifetimes, IP access lists, and rotate. Only tables can be shared this way.</p></details><details class="qa"><summary>4. (Intermediate) Compare how Databricks Clean Rooms and BigQuery data clean rooms stop raw data leaving.</summary><p>Databricks: collaborators see only schema; code runs only after all other collaborators approve the notebook, in a Databricks-managed central environment; outputs are read-only and expire. BigQuery: analysis rules (aggregation threshold, differential privacy, list overlap, join restrictions) on views, automatic egress blocks, and optionally only approved query templates.</p></details><details class="qa"><summary>5. (Senior) A provider in AWS us-east-1 shares with 200 Databricks customers worldwide. What do you design?</summary><p>Databricks-to-Databricks shares (no tokens), a private exchange or public Marketplace listing for discovery, curated views per tier, Global Distribution (Beta, evaluate) to avoid egress, monitoring via audit logs and system tables, and a contract/process for revocation. Consider separate shares per product so revocation is precise.</p></details><details class="qa"><summary>6. (Senior / system design) Your company runs both Databricks and BigQuery. How do you make one gold table available to both without two copies?</summary><p>Write the table once in open format on object storage. On Databricks, a Delta table with Iceberg reads, governed by Unity Catalog, exposed via the Iceberg REST catalog with credential vending; on Google Cloud, a BigQuery Delta Lake (read-only) or Iceberg external table over the same files, or Lakehouse Federation from Databricks to BigQuery the other way. Pick one system as the writer and owner, keep permissions in sync, and accept that each engine enforces its own policies.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which OpenSharing protocol supports sharing notebooks and volumes?</li>
+<li>Name the three BigQuery analysis rules.</li>
+<li>How long do Databricks clean room output tables last?</li>
+<li>What object appears in a subscriber's project after subscribing to a BigQuery listing?</li>
+<li>What is the release status of OpenSharing Global Distribution?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Databricks-to-Databricks.</li><li>Aggregation threshold, differential privacy, list overlap (plus join restriction policies).</li><li>30 days after the run completes.</li><li>A read-only linked dataset (or a linked Pub/Sub subscription for topics).</li><li>Beta.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Delta, Iceberg reads, BigLake/Lakehouse tables, BigQuery Omni</td><td>Both</td><td>Topic 3</td></tr>
+<tr><td>Unity Catalog, Knowledge Catalog, row filters, authorized views</td><td>Both</td><td>Topics 14 and 15</td></tr>
+<tr><td>Lakehouse Federation, BigQuery federated queries</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Metric views shared to BI tools</td><td>Databricks</td><td>Topic 17</td></tr>
+<tr><td>Genie Agents and Conversational Analytics on shared data</td><td>Both</td><td>Topic 18</td></tr>
+<tr><td>SAP BDC Connector (OpenSharing-based)</td><td>Databricks</td><td><b>Not covered.</b> Proposed: Topic 7 (ingestion and federation).</td></tr>
+<tr><td>Packaged clean rooms, Genie Clean Rooms</td><td>Databricks</td><td>Mentioned here only; proposed depth in Topic 18.</td></tr>
+<tr><td>Native OpenSharing reader in BigQuery</td><td>Google Cloud</td><td>Not found in docs; flagged as gap.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t16-1"><a href="https://docs.databricks.com/aws/en/opensharing/">Databricks: What is OpenSharing?</a> (Dec 18, 2026)</li>
+<li id="t16-2"><a href="https://docs.databricks.com/aws/en/opensharing/global-distribution">Databricks: Replicate shared data with Global Distribution</a> (Dec 14, 2026)</li>
+<li id="t16-3"><a href="https://docs.databricks.com/aws/en/resources/product-name-changes">Databricks: Renamed and deprecated product names</a> (Dec 15, 2026)</li>
+<li id="t16-4"><a href="https://docs.databricks.com/aws/en/external-access/">Databricks: Access Databricks data using external systems</a> (Nov 13, 2026)</li>
+<li id="t16-5"><a href="https://docs.databricks.com/aws/en/external-access/iceberg">Databricks: Access Databricks tables from Apache Iceberg clients</a> (Dec 15, 2026)</li>
+<li id="t16-6"><a href="https://docs.databricks.com/aws/en/marketplace/">Databricks: What is Databricks Marketplace?</a> (Dec 10, 2026)</li>
+<li id="t16-7"><a href="https://docs.databricks.com/aws/en/marketplace/private-exchange">Databricks: Private exchanges in Marketplace</a> (Oct 6, 2026)</li>
+<li id="t16-8"><a href="https://docs.databricks.com/aws/en/clean-rooms/">Databricks: What is Databricks Clean Rooms?</a> (Nov 23, 2026)</li>
+<li id="t16-9"><a href="https://docs.databricks.com/aws/en/clean-rooms/output-tables">Databricks: Output tables in Clean Rooms</a> (Dec 1, 2026)</li>
+<li id="t16-10"><a href="https://docs.databricks.com/aws/en/query-federation/bigquery">Databricks: Run federated queries on Google BigQuery</a> (Dec 10, 2026)</li>
+<li id="t16-11"><a href="https://docs.cloud.google.com/bigquery/docs/analytics-hub-introduction">Google Cloud: Introduction to BigQuery sharing</a> (2026-12-10)</li>
+<li id="t16-12"><a href="https://docs.cloud.google.com/bigquery/docs/analytics-hub-stream-sharing">Google Cloud: Stream sharing with Pub/Sub</a> (2026-12-10)</li>
+<li id="t16-13"><a href="https://docs.cloud.google.com/bigquery/docs/data-clean-rooms">Google Cloud: Share sensitive data with data clean rooms</a> (2026-12-17)</li>
+<li id="t16-14"><a href="https://docs.cloud.google.com/bigquery/docs/analysis-rules">Google Cloud: Restrict data access using analysis rules</a> (2026-12-10)</li>
+<li id="t16-15"><a href="https://docs.cloud.google.com/bigquery/docs/create-delta-lake-table">Google Cloud: Create BigLake external tables for Delta Lake</a> (2026-12-16)</li>
+<li id="t16-16"><a href="https://docs.cloud.google.com/lakehouse/docs/set-up-lakehouse-iceberg-rest-catalog">Google Cloud: Lakehouse Iceberg REST catalog endpoint</a> (2026-12-19)</li>
+<li id="t16-17"><a href="https://docs.cloud.google.com/bigquery/docs/analytics-hub-cloud-marketplace">Google Cloud: Commercial listings with Cloud Marketplace</a> (2026-12-10)</li>
+<li id="t16-18"><a href="https://docs.databricks.com/aws/en/release-notes/product/">Databricks: Platform release notes</a></li>
+<li id="t16-19"><a href="https://cloud.google.com/blog/products/data-analytics/bigquery-data-clean-rooms-now-generally-available">Google Cloud blog: BigQuery data clean rooms now generally available</a> (2024)</li>
+<li id="t16-20"><a href="https://cloud.google.com/blog/products/data-analytics/biglake-now-offers-native-support-for-delta-lake">Google Cloud blog: BigLake now offers native support for Delta Lake</a> (2024)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles (not opened, none of their content used): <i>Delta Lake: The Definitive Guide</i>; <i>Google BigQuery: The Definitive Guide</i>.</p></div>
+<p><b>Blogs, talks, customer stories:</b> two Google Cloud blog posts (2024) for launch context. Scenario B uses the vendors' own documented use case; Scenario A is <i>made up for illustration</i>.
+<b>Confidence: high</b> for Databricks (labels on pages and release notes); <b>medium</b> for Google Cloud labels (most pages show no banner) and for the Analytics Hub REST field names in the lab.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Both platforms share live data in place; the consumer pays compute, the provider pays storage.</li>
+<li>OpenSharing reaches any platform and cloud; BigQuery sharing is zero-copy inside BigQuery and adds egress controls.</li>
+<li>Clean rooms: Databricks controls <i>code</i> (approved notebooks); BigQuery controls <i>queries</i> (analysis rules, templates).</li>
+<li>For your own external engines, use Iceberg REST catalogs with credential vending on both sides, not bucket keys.</li>
+<li>There is no native BigQuery OpenSharing reader in the docs; interop goes through open table formats or federation.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/opensharing/create-share">Create shares</a> · <a href="https://docs.databricks.com/aws/en/opensharing/create-recipient">Create recipients</a> · <a href="https://docs.databricks.com/aws/en/external-access/credential-vending">Credential vending</a> · <a href="https://docs.databricks.com/aws/en/clean-rooms/">Clean Rooms</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/analytics-hub-manage-listings">Manage listings</a> · <a href="https://docs.cloud.google.com/bigquery/docs/query-templates">Query templates</a> · <a href="https://docs.cloud.google.com/bigquery/docs/analysis-rules">Analysis rules</a> · <a href="https://docs.cloud.google.com/lakehouse/docs/credential-vending">Lakehouse credential vending</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
