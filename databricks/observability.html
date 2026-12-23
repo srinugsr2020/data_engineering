@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 24 — Platform observability, reliability, and disaster recovery</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 24</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 24 of 27 — Platform observability, reliability, and disaster recovery</h1>
+<p>How you see what the platform is doing, catch failures, detect threats and survive a region loss: Databricks system tables, Lakeflow monitoring, SQL alerts, Spark UI, Lakewatch, deep clone, managed disaster recovery and UNDROP vs Cloud Logging, Cloud Monitoring, BigQuery INFORMATION_SCHEMA, admin resource charts, Dataflow and Managed Spark monitoring, Error Reporting, Google Security Operations, BigQuery replication, managed disaster recovery, table snapshots and SLAs.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>When a pipeline fails at 3 a.m., a dashboard is wrong, the bill doubles or a region goes down, the first question is always &quot;what happened?&quot;. Teams that cannot answer it with a query spend hours in screenshots and tickets.
+The second question is &quot;how fast can we recover, and how much data do we lose?&quot;. These are the <b>RTO</b> (recovery time objective: how long you can be down) and <b>RPO</b> (recovery point objective: how much recent data you can lose) <a class="cite" href="sources.html#t24-3">[3]</a>.
+Security teams ask a third question: &quot;is someone attacking us?&quot;. That is a SIEM (security information and event management) job: collect logs, run detections, investigate alerts.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Observability</b> answers &quot;what happened, who did it, what did it cost, is it healthy?&quot;. <b>Databricks</b> puts almost all of it in <b>system tables</b>: Delta tables in the <code>system</code> catalog that you query with SQL.
+<b>Google Cloud</b> spreads it across services: <b>Cloud Logging</b> (logs and audit logs), <b>Cloud Monitoring</b> (metrics, dashboards, alerts) and <b>BigQuery INFORMATION_SCHEMA</b> (job and storage metadata as SQL views).</li>
+<li><b>Reliability</b> is two different problems. <b>High availability</b> survives a zone failure and is mostly built in. <b>Disaster recovery (DR)</b> survives a region failure and is something you design and pay for: a copy of data, metadata and code in a second region, plus a tested failover.</li>
+<li><b>DR is not backup.</b> Replication copies a bad delete to the other region too. You still need point-in-time recovery: Delta time travel and UNDROP on Databricks, time travel and table snapshots on BigQuery.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: system tables <a class="cite" href="sources.html#t24-1">[1]</a></h3>
+<p><b>System tables</b> are read-only tables in the <code>system</code> catalog, managed by Databricks and governed by Unity Catalog. An account admin enables schemas and grants access. Main tables for this topic:</p>
+<table><thead><tr><th>Table</th><th>What it holds</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>system.access.audit</code></td><td>Audit events: who did what, when, from where (workspace and account level). Default retention 395 days.</td><td><span class="badge b-beta">Public Preview</span></td></tr>
+<tr><td><code>system.billing.usage</code>, <code>list_prices</code></td><td>Billable usage records with tags; list prices per SKU (Topic 25).</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><code>system.compute.clusters</code>, <code>node_timeline</code>, <code>warehouses</code>, <code>warehouse_events</code></td><td>Cluster configuration history, per-node CPU/memory over time, SQL warehouse scaling events.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><code>system.lakeflow.jobs</code>, <code>job_tasks</code>, <code>job_run_timeline</code>, <code>job_task_run_timeline</code></td><td>Lakeflow Jobs definitions and every run with result state and duration.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><code>system.lakeflow.pipelines</code>, <code>pipeline_update_timeline</code>, <code>pipeline_events</code></td><td>Lakeflow pipelines and their event log (flow progress, expectations, errors). The pipeline events table became <span class="badge b-ok">GA</span> in December 2026 <a class="cite" href="sources.html#t24-6">[6]</a>.</td><td><span class="badge b-ok">GA</span> (events)</td></tr>
+<tr><td><code>system.query.history</code></td><td>Every statement on SQL warehouses and serverless notebooks/jobs: text, user, duration, bytes read, status.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><code>system.storage.table_metrics_history</code></td><td>Daily table size and file metrics for 13 months; <span class="badge b-ok">GA</span> November 2026 <a class="cite" href="sources.html#t24-7">[7]</a>.</td><td><span class="badge b-ok">GA</span></td></tr>
+<tr><td><code>system.alert.alerts</code>, <code>alert_evaluation_history</code></td><td>SQL alert definitions and every evaluation.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+<tr><td><code>system.replication.states</code></td><td>Replication status for managed disaster recovery.</td><td><span class="badge b-lvl">no release label</span></td></tr>
+</tbody></table>
+<p>Statuses above are the labels shown on the system tables reference page on 2026-12-23; tables without a label there are marked &quot;no release label&quot;. Retention can be configured per table between 30 and 3,650 days, and <b>system views</b> (<code>system.&lt;schema&gt;_by_principal.&lt;table&gt;</code>) give row-filtered access to non-admins <a class="cite" href="sources.html#t24-1">[1]</a>.</p>
+
+<h3>Intermediate: monitoring and alerting</h3>
+<ul>
+<li><b>Lakeflow Jobs monitoring</b> <span class="badge b-lvl">no release label</span>: the Jobs UI shows run history, task graph, durations and errors. Each job and task can notify on start, success, failure, duration threshold and streaming backlog, by email or to <b>notification destinations</b> (Slack, Microsoft Teams, PagerDuty, webhooks; ServiceNow and Asana destinations became GA in December 2026 <a class="cite" href="sources.html#t24-6">[6]</a>).</li>
+<li><b>Lakeflow pipelines monitoring</b>: the pipeline UI shows the dataflow graph, data-quality expectation results and the <b>event log</b>, now also queryable as <code>system.lakeflow.pipeline_events</code>.</li>
+<li><b>SQL alerts</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t24-2">[2]</a>: a scheduled query plus a condition (for example &quot;failed runs &gt; 0&quot;). They notify destinations, keep an evaluation history, can run as a task in a job, and can start a <b>Genie Code</b> investigation when they trigger (Beta). Typical uses: cost spikes, failed jobs, freshness, audit anomalies.</li>
+<li><b>Spark UI and query profile</b> <span class="badge b-lvl">no release label</span>: the Spark UI shows jobs, stages, tasks, shuffle and spill for classic compute; the <b>query profile</b> shows the operator tree, rows and time per operator for SQL warehouses and serverless. Use them for &quot;why is it slow?&quot;; use system tables for &quot;which queries are slow?&quot;.</li>
+<li><b>Data profiling</b> (formerly Lakehouse Monitoring) and anomaly detection watch the <i>data</i> rather than the platform (Topic 11).</li>
+</ul>
+
+<h3>Advanced: reliability and disaster recovery <a class="cite" href="sources.html#t24-3">[3]</a> <a class="cite" href="sources.html#t24-4">[4]</a></h3>
+<ul>
+<li><b>Built-in high availability:</b> the control plane is spread across zones; after a zone failure it recovers in about 15 minutes. Serverless compute moves to healthy zones. Cloud object storage is zone-redundant <a class="cite" href="sources.html#t24-3">[3]</a>.</li>
+<li><b>Recovery from mistakes (not DR):</b> Delta <b>time travel</b> and <code>RESTORE TABLE</code>; <code>UNDROP TABLE</code>; and <b>UNDROP CATALOG / UNDROP SCHEMA</b>, <span class="badge b-ok">GA</span> in December 2026 on Databricks SQL and Databricks Runtime 19+. List what can be recovered with <code>SHOW CATALOGS DROPPED</code> and <code>SHOW SCHEMAS DROPPED</code> <a class="cite" href="sources.html#t24-6">[6]</a>.</li>
+<li><b>Do-it-yourself DR patterns</b> <a class="cite" href="sources.html#t24-3">[3]</a>:
+<ul><li><b>Deep clone</b>: <code>CREATE OR REPLACE TABLE … DEEP CLONE …</code> copies data and metadata to a table in another region; re-running it copies only changes. The DR guide recommends deep clone instead of relying on geo-redundant storage for the root bucket.</li>
+<li><b>Infrastructure as code</b>: Terraform and Declarative Automation Bundles recreate workspaces, jobs, warehouses, policies and permissions in the second region (Topic 23).</li>
+<li><b>OpenSharing</b> (formerly Delta Sharing) to a metastore in another region; <b>OpenSharing Global Distribution</b> (<span class="badge b-beta">Beta</span>, December 2026) replicates shared data into the recipient's region <a class="cite" href="sources.html#t24-6">[6]</a>.</li>
+<li>Choose <b>active-passive</b> (secondary idle until failover; cheaper) or <b>active-active</b> (both regions serve work; harder, more expensive).</li></ul></li>
+<li><b>Managed disaster recovery</b> <span class="badge b-lvl">gated · no release label on docs page</span> <a class="cite" href="sources.html#t24-4">[4]</a>: a <b>failover group</b> pairs two workspaces and two Unity Catalog metastores in different regions with a stable workspace URL. Databricks replicates Unity Catalog managed Delta tables (data and metadata), metadata for external tables and volumes, views, functions and grants, plus workspace assets: notebooks, files, queries, jobs (paused in the secondary), SQL warehouses (stopped), cluster definitions, pools, draft dashboards, libraries, notification destinations and Genie Agents.
+The secondary is read-only and runs no compute until failover. <b>Not replicated</b> (rebuild yourself): managed volumes, secrets, ML models, serving endpoints, AI Search indexes, OpenSharing shares, published dashboards, streaming tables, materialized views, Lakeflow pipelines and Structured Streaming state. UNDROP history is not propagated. Status is in <code>system.replication.states</code>. The DR guide recommends it on AWS and Azure; access is through your account team, and the page shows no release label.</li>
+</ul>
+
+<h3>Advanced: Lakewatch, security monitoring in the lakehouse <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t24-5">[5]</a></h3>
+<p><b>Lakewatch</b> is Databricks' SIEM built on the lakehouse, available in <span class="badge b-beta">Beta</span> since November 2026 <a class="cite" href="sources.html#t24-7">[7]</a> (turn it on from the workspace Previews page; setup needs <code>CREATE CATALOG</code>).</p>
+<ul>
+<li><b>Datasources:</b> an ingestion method plus parsers turn raw security logs (CrowdStrike, Okta, AWS CloudTrail, Netskope, SentinelOne, Anthropic audit logs and more; some sources are themselves Beta) into governed Unity Catalog tables with standard columns (<code>lw_id</code>, <code>lw_meta</code>, <code>lw_observables</code>).</li>
+<li><b>Detections:</b> SQL rules that run on a schedule or as streams. Matches create <b>signals</b>; signals are correlated into <b>alerts</b>. A content library ships prebuilt detections with MITRE ATT&amp;CK coverage.</li>
+<li><b>Response:</b> export alerts to Jira, ServiceNow, Tines or a webhook; notify Slack, Microsoft Teams, PagerDuty or email (December 2026) <a class="cite" href="sources.html#t24-6">[6]</a>. Investigate with Genie Code and Genie Agents over the same tables.</li>
+<li><b>Operations:</b> system health pages, automatic pause of failing rules, and an event recovery queue for records that failed parsing.</li>
+<li><b>Why it matters:</b> security data stays in your storage with long, cheap retention and can be joined with business data, instead of being copied into a separate SIEM priced by ingest volume.</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Cloud Logging and Cloud Monitoring <span class="badge b-lvl">no release label</span></h3>
+<ul>
+<li><b>Cloud Logging</b> collects platform and application logs. <b>Cloud Audit Logs</b> are part of it: <i>Admin Activity</i> (always on), <i>Data Access</i> (must be enabled for most services, including BigQuery data reads beyond defaults), <i>System Event</i> and <i>Policy Denied</i>. Logs go to log buckets; <b>log sinks</b> route copies to BigQuery, Cloud Storage or Pub/Sub; <b>Log Analytics</b> lets you query log buckets with SQL.</li>
+<li><b>Cloud Monitoring</b> stores metrics from every service (BigQuery slots, Dataflow backlog, Managed Spark YARN memory, Cloud Storage requests), with dashboards, <b>alerting policies</b> and notification channels (email, SMS, Slack, PagerDuty, webhooks, Pub/Sub). It also hosts <b>uptime checks</b> and <b>SLO monitoring</b>.</li>
+<li><b>Error Reporting</b> <a class="cite" href="sources.html#t24-16">[16]</a> groups exceptions from logs (Cloud Run, Cloud Run functions, GKE, Compute Engine and more) and notifies on new errors.</li>
+</ul>
+<p class="small">Cloud Logging and Monitoring product details on this page are from general product knowledge, not re-fetched on 2026-12-23; verify against the current doc.</p>
+
+<h3>Intermediate: BigQuery observability with SQL <a class="cite" href="sources.html#t24-10">[10]</a> <a class="cite" href="sources.html#t24-14">[14]</a></h3>
+<ul>
+<li><b>INFORMATION_SCHEMA.JOBS</b> (same as <code>JOBS_BY_PROJECT</code>; also <code>JOBS_BY_USER</code>, <code>JOBS_BY_FOLDER</code>, <code>JOBS_BY_ORGANIZATION</code>): one row per job with user, query text, <code>total_bytes_billed</code>, <code>total_slot_ms</code>, <code>cache_hit</code>, <code>error_result</code>, labels, reservation and stages. Query it per region, for example <code>`region-us`.INFORMATION_SCHEMA.JOBS</code>. It is partitioned by <code>creation_time</code>, so always filter on it <a class="cite" href="sources.html#t24-10">[10]</a>.</li>
+<li><b>JOBS_TIMELINE</b>: slot usage per job per second, for &quot;who used the slots at 9 a.m.?&quot;.</li>
+<li><b>TABLE_STORAGE</b>: logical, physical, time-travel and fail-safe bytes per table, for storage growth and billing-model choice.</li>
+<li><b>Admin resource charts</b> <a class="cite" href="sources.html#t24-14">[14]</a>: the BigQuery <b>Monitoring</b> page has an <i>Operational health</i> tab (slot and shuffle usage, concurrency, errors, job duration, bytes processed, storage across the organization; reservations only, with an optional five-minute live mode) and a <i>Resource utilization</i> tab (historical slots, job performance, autoscaling; on-demand and capacity). The <b>jobs explorer</b> drills into single jobs. Needs an organization.</li>
+<li><b>Query execution graph</b> in the console is the BigQuery counterpart of the Databricks query profile: stages, slot time, shuffle, and performance insights.</li>
+</ul>
+
+<h3>Intermediate: pipelines and Spark</h3>
+<ul>
+<li><b>Dataflow</b> <a class="cite" href="sources.html#t24-15">[15]</a>: a monitoring interface with project dashboard, jobs list (last 30 days), job graph, execution details, job metrics, <b>estimated cost</b> per job, recommendations, autoscaling charts, <b>turnkey alerts</b> for streaming backlog and utilization, pipeline logs and data sampling.</li>
+<li><b>Managed Service for Apache Spark</b> (formerly Dataproc; CLI still <code>gcloud dataproc</code>): Spark UI and persistent history server, batch and session logs in Cloud Logging, metrics in Cloud Monitoring. Topic 4 covers the engine.</li>
+<li><b>Managed Service for Apache Airflow</b> (formerly Cloud Composer): DAG run history and task logs, environment health metrics in Cloud Monitoring (Topic 12).</li>
+</ul>
+
+<h3>Advanced: reliability and disaster recovery</h3>
+<ul>
+<li><b>Built-in:</b> a regional BigQuery dataset is stored synchronously in two zones of the region. A multi-region (US, EU) does <b>not</b> by itself give you cross-region failover <a class="cite" href="sources.html#t24-9">[9]</a>.</li>
+<li><b>Recovery from mistakes:</b> time travel (up to 7 days, configurable 2–7), the fail-safe period, <code>UNDROP SCHEMA</code> for datasets, and <b>table snapshots</b> <a class="cite" href="sources.html#t24-11">[11]</a>: read-only, point-in-time copies taken at any moment inside the time-travel window, with an expiration, billed only for bytes that differ from the base table. Restore by cloning the snapshot into a new table. <b>Table clones</b> are the writable variant.</li>
+<li><b>Cross-region dataset replication</b> <a class="cite" href="sources.html#t24-9">[9]</a>: add a <b>secondary replica</b> of a dataset in another region. Replication is asynchronous; the secondary is read-only until you <b>promote</b> it. You pay for secondary storage and data replication, and need slots or on-demand capacity in the secondary region. DML that rewrites files can cause replication cost surges; streaming via the Storage Write API is replicated best-effort.</li>
+<li><b>Managed disaster recovery</b> <a class="cite" href="sources.html#t24-8">[8]</a> (Enterprise Plus edition only, no release label shown): a <b>failover reservation</b> with standby compute in a paired region, plus datasets attached to it (up to 1,000). <b>Soft failover</b> waits for replication when both regions are up; <b>hard failover</b> switches immediately and can lose unreplicated data. Only Enterprise Plus reservations can write to attached datasets; scheduled queries must be recreated after failover; job history is not replicated. Check <code>INFORMATION_SCHEMA.FAILOVER_HISTORY</code> and <code>replication_time</code> in <code>SCHEMATA_REPLICAS</code>.</li>
+<li><b>SLA</b> <a class="cite" href="sources.html#t24-12">[12]</a>: BigQuery commits to a monthly uptime of at least 99.99% (Standard edition: 99.9%), with service credits of 10%, 25% or 50%. The Databricks SLA was not checked for this page.</li>
+</ul>
+
+<h3>Advanced: Google Security Operations (SIEM + SOAR) <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t24-13">[13]</a></h3>
+<ul>
+<li><b>Google Security Operations</b> (Google SecOps, formerly Chronicle) is a cloud SIEM plus SOAR (security orchestration, automation and response). Ingest through direct Google Cloud log ingestion, the Bindplane agent, feeds or the API.</li>
+<li>Logs are normalized into the <b>Unified Data Model (UDM)</b> and an entity graph. Detections are written in <b>YARA-L 2.0</b>; <b>curated detections</b> and <b>Applied Threat Intelligence</b> (Google Threat Intelligence and Mandiant) come from Google; <b>Risk Analytics</b> adds UEBA (user and entity behavior analytics).</li>
+<li>Cases, playbooks and integrations run the response. Gemini in Security Operations helps write searches and rules and summarize cases. Features depend on the package you buy.</li>
+</ul>
+<h3>Lakewatch vs Google Security Operations</h3>
+<table class="vs"><thead><tr><th>Aspect</th><th class="db">Lakewatch</th><th class="gc">Google Security Operations</th></tr></thead><tbody>
+<tr><td>Status</td><td><span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t24-5">[5]</a></td><td>Generally available product; no release label on the overview page <a class="cite" href="sources.html#t24-13">[13]</a></td></tr>
+<tr><td>Where data lives</td><td>Your Unity Catalog tables in your cloud storage</td><td>Google-managed SecOps tenant</td></tr>
+<tr><td>Data model</td><td>Parsed tables with <code>lw_*</code> standard columns</td><td>UDM events plus entity graph</td></tr>
+<tr><td>Detection language</td><td>SQL (scheduled or streaming)</td><td>YARA-L 2.0; curated detections</td></tr>
+<tr><td>Threat intel</td><td>Enrichments you configure</td><td>Built-in Google Threat Intelligence and Mandiant</td></tr>
+<tr><td>Response</td><td>Export to Jira, ServiceNow, Tines, webhook; notifications</td><td>Native SOAR: cases, playbooks, many integrations</td></tr>
+<tr><td>AI help</td><td>Genie Code, Genie Agents</td><td>Gemini in Security Operations</td></tr>
+<tr><td>Best fit</td><td>Data teams that want security data joined with the lakehouse and long cheap retention</td><td>SOC teams that want a mature, packaged SIEM/SOAR with Google threat intel</td></tr>
+</tbody></table>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> (formerly Databricks Assistant) explains failed job runs and suggests fixes, writes system-table queries, and can start an investigation when a SQL alert triggers (<span class="badge b-beta">Beta</span>) <a class="cite" href="sources.html#t24-2">[2]</a>.</li>
+<li>Genie Code activity is itself logged in <code>system.access.assistant_events</code> (<span class="badge b-beta">Public Preview</span>) <a class="cite" href="sources.html#t24-1">[1]</a>.</li>
+<li><b>Lakewatch</b> uses Genie Code and Genie Agents (formerly Genie Spaces) for alert investigation over governed security tables <a class="cite" href="sources.html#t24-5">[5]</a>.</li>
+<li>A Genie Agent over system tables answers &quot;which jobs failed most last week?&quot; for admins.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini Cloud Assist</b> helps investigate incidents, explain logs and metrics and suggest fixes across services (verify against the current doc for features per service).</li>
+<li><b>Gemini in BigQuery</b> explains query plans and writes INFORMATION_SCHEMA queries.</li>
+<li><b>Gemini in Security Operations</b> drafts searches and YARA-L rules and summarizes cases <a class="cite" href="sources.html#t24-13">[13]</a>.</li></ul></div></div>
+<div class="callout warn"><b class="t">Where assistants fail</b><p>They see only what you can see: missing audit logs or system-table grants mean wrong answers. They guess at root cause from symptoms, so treat a suggested fix as a hypothesis. Never let an assistant run a failover or a restore without a human approval step.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: everything lands in system tables; alerts and Lakewatch act on them</div><pre class="mermaid">flowchart LR
+  subgraph SRC[&quot;Workspaces in the account&quot;]
+    J[&quot;Lakeflow Jobs and pipelines&quot;]
+    Q[&quot;SQL warehouses and serverless&quot;]
+    A[&quot;User and API actions&quot;]
+    SEC[&quot;External security logs&quot;]
+  end
+  subgraph SYS[&quot;system catalog&quot;]
+    L[&quot;lakeflow.*&quot;]
+    QH[&quot;query.history&quot;]
+    AU[&quot;access.audit&quot;]
+    B[&quot;billing.usage&quot;]
+  end
+  J --&gt; L
+  Q --&gt; QH
+  A --&gt; AU
+  SRC --&gt; B
+  SEC --&gt; LW[&quot;Lakewatch datasources&lt;br/&gt;UC tables&quot;]
+  LW --&gt; DET[&quot;SQL detections&lt;br/&gt;signals and alerts&quot;]
+  SYS --&gt; AL[&quot;SQL alerts&quot;]
+  SYS --&gt; DASH[&quot;AI/BI dashboards&quot;]
+  AL --&gt; N[&quot;Slack, Teams, PagerDuty,&lt;br/&gt;ServiceNow, email&quot;]
+  DET --&gt; N</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SRC[&quot;Workspaces in the account&quot;]
+    J[&quot;Lakeflow Jobs and pipelines&quot;]
+    Q[&quot;SQL warehouses and serverless&quot;]
+    A[&quot;User and API actions&quot;]
+    SEC[&quot;External security logs&quot;]
+  end
+  subgraph SYS[&quot;system catalog&quot;]
+    L[&quot;lakeflow.*&quot;]
+    QH[&quot;query.history&quot;]
+    AU[&quot;access.audit&quot;]
+    B[&quot;billing.usage&quot;]
+  end
+  J --&gt; L
+  Q --&gt; QH
+  A --&gt; AU
+  SRC --&gt; B
+  SEC --&gt; LW[&quot;Lakewatch datasources&lt;br/&gt;UC tables&quot;]
+  LW --&gt; DET[&quot;SQL detections&lt;br/&gt;signals and alerts&quot;]
+  SYS --&gt; AL[&quot;SQL alerts&quot;]
+  SYS --&gt; DASH[&quot;AI/BI dashboards&quot;]
+  AL --&gt; N[&quot;Slack, Teams, PagerDuty,&lt;br/&gt;ServiceNow, email&quot;]
+  DET --&gt; N</pre></details></div><div class="diagram"><div class="cap">Google Cloud: logs, metrics and INFORMATION_SCHEMA are separate pipes</div><pre class="mermaid">flowchart LR
+  subgraph SVC[&quot;Google Cloud services&quot;]
+    BQ[&quot;BigQuery&quot;]
+    DF[&quot;Dataflow&quot;]
+    MS[&quot;Managed Spark&quot;]
+    APP[&quot;Cloud Run apps&quot;]
+  end
+  BQ --&gt; IS[&quot;INFORMATION_SCHEMA&lt;br/&gt;JOBS, JOBS_TIMELINE,&lt;br/&gt;TABLE_STORAGE&quot;]
+  SVC --&gt; LOG[&quot;Cloud Logging&lt;br/&gt;audit logs&quot;]
+  SVC --&gt; MON[&quot;Cloud Monitoring&lt;br/&gt;metrics and alerts&quot;]
+  APP --&gt; ER[&quot;Error Reporting&quot;]
+  LOG --&gt; SINK[&quot;Log sink to BigQuery&quot;]
+  LOG --&gt; SECOPS[&quot;Google Security Operations&lt;br/&gt;UDM, YARA-L, SOAR&quot;]
+  MON --&gt; CH[&quot;Notification channels&quot;]
+  IS --&gt; DS[&quot;Data Studio dashboards&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SVC[&quot;Google Cloud services&quot;]
+    BQ[&quot;BigQuery&quot;]
+    DF[&quot;Dataflow&quot;]
+    MS[&quot;Managed Spark&quot;]
+    APP[&quot;Cloud Run apps&quot;]
+  end
+  BQ --&gt; IS[&quot;INFORMATION_SCHEMA&lt;br/&gt;JOBS, JOBS_TIMELINE,&lt;br/&gt;TABLE_STORAGE&quot;]
+  SVC --&gt; LOG[&quot;Cloud Logging&lt;br/&gt;audit logs&quot;]
+  SVC --&gt; MON[&quot;Cloud Monitoring&lt;br/&gt;metrics and alerts&quot;]
+  APP --&gt; ER[&quot;Error Reporting&quot;]
+  LOG --&gt; SINK[&quot;Log sink to BigQuery&quot;]
+  LOG --&gt; SECOPS[&quot;Google Security Operations&lt;br/&gt;UDM, YARA-L, SOAR&quot;]
+  MON --&gt; CH[&quot;Notification channels&quot;]
+  IS --&gt; DS[&quot;Data Studio dashboards&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: both use an asynchronous, read-only secondary that you promote</div><pre class="mermaid">flowchart TB
+  subgraph DB[&quot;Databricks DR&quot;]
+    P1[&quot;Primary workspace + metastore&lt;br/&gt;region A&quot;] -- &quot;managed DR or deep clone&lt;br/&gt;+ Terraform&quot; --&gt; S1[&quot;Secondary workspace + metastore&lt;br/&gt;region B, read-only&quot;]
+  end
+  subgraph GC[&quot;BigQuery DR&quot;]
+    P2[&quot;Primary dataset&lt;br/&gt;region A&quot;] -- &quot;async replica&lt;br/&gt;failover reservation&quot; --&gt; S2[&quot;Secondary replica&lt;br/&gt;region B, read-only&quot;]
+  end
+  S1 --&gt; F1[&quot;Failover: promote B,&lt;br/&gt;start jobs and warehouses&quot;]
+  S2 --&gt; F2[&quot;Failover: soft or hard,&lt;br/&gt;recreate scheduled queries&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  subgraph DB[&quot;Databricks DR&quot;]
+    P1[&quot;Primary workspace + metastore&lt;br/&gt;region A&quot;] -- &quot;managed DR or deep clone&lt;br/&gt;+ Terraform&quot; --&gt; S1[&quot;Secondary workspace + metastore&lt;br/&gt;region B, read-only&quot;]
+  end
+  subgraph GC[&quot;BigQuery DR&quot;]
+    P2[&quot;Primary dataset&lt;br/&gt;region A&quot;] -- &quot;async replica&lt;br/&gt;failover reservation&quot; --&gt; S2[&quot;Secondary replica&lt;br/&gt;region B, read-only&quot;]
+  end
+  S1 --&gt; F1[&quot;Failover: promote B,&lt;br/&gt;start jobs and warehouses&quot;]
+  S2 --&gt; F2[&quot;Failover: soft or hard,&lt;br/&gt;recreate scheduled queries&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: region outage drill for a retailer <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a retailer needs RPO 1 hour and RTO 4 hours for 30 TB of sales tables, 200 jobs and 40 dashboards.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>If managed DR is available for the account: one failover group; monitor <code>system.replication.states</code>; rebuild streaming tables, materialized views and pipelines in the runbook because they are not replicated <a class="cite" href="sources.html#t24-4">[4]</a>.</li>
+<li>Otherwise: hourly deep clone jobs for gold tables, Terraform and bundles for workspace objects, secrets re-created from a vault, quarterly failover drill.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Enterprise Plus failover reservation with the sales datasets attached; dashboards point at the dataset name, which follows the primary <a class="cite" href="sources.html#t24-8">[8]</a>.</li>
+<li>Runbook: soft failover in drills, hard failover only in a real outage; recreate scheduled queries; Dataflow and Airflow redeployed by Terraform in region B.</li></ul></div></div>
+
+<h3>Scenario B: suspicious mass download <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a contractor's account exports 50 million rows on a Sunday night.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>A Lakewatch detection (or a SQL alert on <code>system.access.audit</code> and <code>system.query.history</code>) flags large result downloads outside business hours, joined with Okta sign-in logs; alert goes to PagerDuty and a ServiceNow ticket.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>BigQuery Data Access audit logs flow to Google SecOps; a YARA-L rule or UEBA risk score flags the user; a SOAR playbook disables the account and opens a case.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Nobody notices failed jobs</b> until users complain.</td><td>Failed runs in <code>system.lakeflow.job_run_timeline</code> or Airflow/Dataflow job lists with no matching ticket.</td><td>Failure notifications to an on-call destination; a daily SQL alert on failures; turnkey Dataflow alerts.</td></tr>
+<tr><td>2</td><td><b>System tables or audit logs not enabled</b> when an incident happens.</td><td>Empty <code>system.access</code> schema; BigQuery Data Access logs off.</td><td>Enable system schemas and Data Access logs on day one; set retention; sink logs to BigQuery.</td></tr>
+<tr><td>3</td><td><b>Untested DR plan</b>: secrets, service principals or networking missing in region B.</td><td>Failover drill fails or takes days.</td><td>Infrastructure as code for everything; quarterly drills with measured RTO/RPO.</td></tr>
+<tr><td>4</td><td><b>Replication mistaken for backup</b>: a bad <code>DELETE</code> replicates.</td><td>Corrupted data in both regions.</td><td>Time travel, UNDROP, table snapshots, deep clones with retention; restore drills.</td></tr>
+<tr><td>5</td><td><b>Replication cost surprise</b> after large MERGE or DML rewrites.</td><td>Replication line items spike in billing; growing replication lag.</td><td>Batch DML, cluster/partition to limit rewritten files, replicate only critical datasets.</td></tr>
+<tr><td>6</td><td><b>Alert fatigue</b>: hundreds of noisy alerts.</td><td>Alerts acknowledged without action; long ack times.</td><td>Alert on symptoms users feel (freshness, SLA breach), route by owner tag, tune thresholds, auto-pause broken rules.</td></tr>
+<tr><td>7</td><td><b>Slow queries with no root cause</b>.</td><td>Top N by duration in <code>system.query.history</code> or INFORMATION_SCHEMA.JOBS.</td><td>Query profile / execution graph; fix skew, spills, missing clustering, select fewer columns.</td></tr>
+<tr><td>8</td><td><b>SIEM ingest cost forces short retention</b>.</td><td>Security asks for one year, budget covers 30 days.</td><td>Tier the data: hot in the SIEM, raw logs in the lakehouse or BigQuery; evaluate Lakewatch or SecOps pricing models.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build a small health dashboard from metadata, then practice point-in-time recovery and a cross-region copy. Steps marked <b>paid</b> or <b>non-GA</b> need the matching tier or preview.</p>
+<h3>Databricks</h3>
+<p><b>Setup:</b> Unity Catalog workspace; an account admin has enabled the <code>access</code>, <code>lakeflow</code>, <code>query</code> and <code>billing</code> system schemas and granted you <code>SELECT</code>; a serverless SQL warehouse; a catalog <code>t24</code> you own.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Failed job runs in the last 7 days</span>
+<span class="k">SELECT</span> j.name, t.job_id, t.run_id, t.result_state, t.termination_code,
+       t.period_start_time, t.period_end_time
+<span class="k">FROM</span> system.lakeflow.job_run_timeline t
+LEFT JOIN system.lakeflow.jobs j
+  <span class="k">ON</span> t.workspace_id = j.workspace_id <span class="k">AND</span> t.job_id = j.job_id
+<span class="k">WHERE</span> t.period_start_time &gt;= current_date() - INTERVAL 7 DAYS
+  <span class="k">AND</span> t.result_state <span class="k">IN</span> (<span class="s">&#x27;FAILED&#x27;</span>, <span class="s">&#x27;ERROR&#x27;</span>, <span class="s">&#x27;TIMED_OUT&#x27;</span>)
+<span class="k">ORDER</span> <span class="k">BY</span> t.period_start_time <span class="k">DESC</span>;
+
+<span class="c">-- 2. Ten slowest SQL statements yesterday</span>
+<span class="k">SELECT</span> executed_by, compute.warehouse_id, total_duration_ms, read_bytes,
+       execution_status, left(statement_text, 120) <span class="k">AS</span> sql_head
+<span class="k">FROM</span> system.query.history
+<span class="k">WHERE</span> start_time &gt;= current_date() - INTERVAL 1 DAY
+<span class="k">ORDER</span> <span class="k">BY</span> total_duration_ms <span class="k">DESC</span>
+<span class="k">LIMIT</span> 10;
+
+<span class="c">-- 3. Permission changes and failed logins in the audit log (Public Preview table)</span>
+<span class="k">SELECT</span> event_time, user_identity.email, service_name, action_name,
+       response.status_code, source_ip_address
+<span class="k">FROM</span> system.access.audit
+<span class="k">WHERE</span> event_date &gt;= current_date() - INTERVAL 7 DAYS
+  <span class="k">AND</span> (action_name LIKE <span class="s">&#x27;%Permission%&#x27;</span> <span class="k">OR</span> response.status_code = 401)
+<span class="k">ORDER</span> <span class="k">BY</span> event_time <span class="k">DESC</span>
+<span class="k">LIMIT</span> 50;</code></pre></div>
+<p><b>Expected:</b> rows (possibly zero for failures) with job names, slow statements with durations, and recent permission changes. Save query 1 as a <b>SQL alert</b> with condition &quot;row count &gt; 0&quot;, schedule hourly, and send to an email destination.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 4. Point-in-time recovery: UNDROP SCHEMA (GA Dec 2026, DBSQL or DBR 19+)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t24.lab;
+<span class="k">CREATE</span> <span class="k">TABLE</span> t24.lab.orders <span class="k">AS</span> <span class="k">SELECT</span> * <span class="k">FROM</span> samples.tpch.orders <span class="k">LIMIT</span> 1000;
+<span class="k">DROP</span> <span class="k">SCHEMA</span> t24.lab <span class="k">CASCADE</span>;
+<span class="k">SHOW</span> SCHEMAS DROPPED <span class="k">IN</span> t24;      <span class="c">-- verify exact syntax against the current doc</span>
+UNDROP <span class="k">SCHEMA</span> t24.lab;
+<span class="k">SELECT</span> count(*) <span class="k">FROM</span> t24.lab.orders;   <span class="c">-- 1000</span>
+
+<span class="c">-- 5. DR copy with deep clone (run into a catalog backed by another region in real life)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t24.dr;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t24.dr.orders DEEP CLONE t24.lab.orders;
+<span class="k">INSERT</span> <span class="k">INTO</span> t24.lab.orders <span class="k">SELECT</span> * <span class="k">FROM</span> samples.tpch.orders <span class="k">LIMIT</span> 10;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t24.dr.orders DEEP CLONE t24.lab.orders;  <span class="c">-- copies only new files</span>
+DESCRIBE HISTORY t24.dr.orders;   <span class="c">-- operationMetrics shows copied files</span></code></pre></div>
+<p><b>Expected:</b> the count is 1000 after UNDROP; the second deep clone reports a small number of copied files.
+<b>Non-GA / paid:</b> Lakewatch (Beta) and managed DR (gated) are not in this lab; if enabled, open the Lakewatch content library and enable one prebuilt detection on audit data.
+<b>Cleanup:</b> <code>DROP SCHEMA t24.lab CASCADE; DROP SCHEMA t24.dr CASCADE;</code> delete the SQL alert.</p>
+
+<h3>Google Cloud</h3>
+<p><b>Setup:</b> a project with BigQuery; roles BigQuery User and BigQuery Resource Viewer; a dataset <code>t24</code> in <code>US</code>.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Failed and most expensive jobs, last 7 days (on-demand estimate at $6.25/TiB)</span>
+<span class="k">SELECT</span> user_email, job_id, job_type, state, error_result.reason <span class="k">AS</span> error,
+       total_bytes_billed / POW(1024, 4) <span class="k">AS</span> tib_billed,
+       ROUND(total_bytes_billed / POW(1024, 4) * 6.25, 2) <span class="k">AS</span> est_usd,
+       total_slot_ms / 1000 / 3600 <span class="k">AS</span> slot_hours
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS
+<span class="k">WHERE</span> creation_time &gt;= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+<span class="k">ORDER</span> <span class="k">BY</span> error IS NULL, total_bytes_billed <span class="k">DESC</span>
+<span class="k">LIMIT</span> 20;
+
+<span class="c">-- 2. Slot usage per minute over the last day</span>
+<span class="k">SELECT</span> TIMESTAMP_TRUNC(period_start, MINUTE) <span class="k">AS</span> minute,
+       SUM(period_slot_ms) / 1000 / 60 <span class="k">AS</span> avg_slots
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS_TIMELINE
+<span class="k">WHERE</span> job_creation_time &gt;= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY)
+<span class="k">GROUP</span> <span class="k">BY</span> minute <span class="k">ORDER</span> <span class="k">BY</span> minute;
+
+<span class="c">-- 3. Largest tables and their time-travel bytes</span>
+<span class="k">SELECT</span> table_schema, table_name,
+       total_logical_bytes / POW(1024, 3) <span class="k">AS</span> logical_gib,
+       time_travel_physical_bytes / POW(1024, 3) <span class="k">AS</span> time_travel_gib
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.TABLE_STORAGE
+<span class="k">ORDER</span> <span class="k">BY</span> total_logical_bytes <span class="k">DESC</span> <span class="k">LIMIT</span> 10;</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 4. Backup with a table snapshot, then restore</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> t24.orders <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> `bigquery-public-data.thelook_ecommerce.orders` <span class="k">LIMIT</span> 1000;
+
+<span class="k">CREATE</span> SNAPSHOT <span class="k">TABLE</span> t24.orders_snap
+CLONE t24.orders
+OPTIONS (expiration_timestamp = TIMESTAMP_ADD(CURRENT_TIMESTAMP(), INTERVAL 7 DAY));
+
+DELETE <span class="k">FROM</span> t24.orders <span class="k">WHERE</span> TRUE;            <span class="c">-- the &quot;mistake&quot;</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t24.orders CLONE t24.orders_snap;  <span class="c">-- restore</span>
+<span class="k">SELECT</span> COUNT(*) <span class="k">FROM</span> t24.orders;              <span class="c">-- 1000</span>
+
+<span class="c">-- 5. Paid: cross-region replica (dataset must be in a single region, e.g. us-central1)</span>
+<span class="c">-- verify exact syntax against the current doc</span>
+<span class="c">-- ALTER SCHEMA t24_region ADD REPLICA `us-east4` OPTIONS (location = &#x27;us-east4&#x27;);</span>
+<span class="c">-- SELECT * FROM `region-us-central1`.INFORMATION_SCHEMA.SCHEMATA_REPLICAS;</span>
+<span class="c">-- Promote during a drill:</span>
+<span class="c">-- ALTER SCHEMA t24_region SET OPTIONS (primary_replica = &#x27;us-east4&#x27;);</span></code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 6. Alert on BigQuery job errors with a log-based metric (Cloud Logging + Monitoring)</span>
+<span class="k">gcloud</span> logging metrics <span class="k">create</span> bq_job_errors \
+  <span class="n">--description</span>=<span class="s">&quot;BigQuery jobs that ended with an error&quot;</span> \
+  <span class="n">--log-filter</span>=<span class="s">&#x27;resource.type=&quot;bigquery_project&quot; AND severity&gt;=ERROR&#x27;</span>
+<span class="c"># Then create an alerting policy on logging.googleapis.com/user/bq_job_errors in Cloud Monitoring</span>
+<span class="c"># (console or gcloud monitoring policies create; verify flags against the current doc)</span></code></pre></div>
+<p><b>Expected:</b> a ranked job list with estimated cost, a per-minute slot curve, the largest tables, and a count of 1000 after restore.
+<b>Paid:</b> step 5 bills secondary storage and replication; managed DR needs Enterprise Plus.
+<b>Cleanup:</b> <code>DROP SNAPSHOT TABLE t24.orders_snap; DROP SCHEMA t24 CASCADE;</code> remove any replica with <code>ALTER SCHEMA … DROP REPLICA</code>; <code>gcloud logging metrics delete bq_job_errors</code>.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Metadata / telemetry</td><td>System tables: you pay for the compute that queries them</td><td>INFORMATION_SCHEMA queries billed like other queries; Cloud Logging ingestion and retention beyond free allotments; Cloud Monitoring custom metrics (verify current rates)</td></tr>
+<tr><td>Alerts</td><td>SQL alerts run queries on a warehouse (DBUs)</td><td>Cloud Monitoring alerting policies (verify current pricing); budget alerts free</td></tr>
+<tr><td>Point-in-time recovery</td><td>Time travel and UNDROP keep old files: storage cost</td><td>Time travel and fail-safe bytes (physical billing), snapshots billed for changed bytes only <a class="cite" href="sources.html#t24-11">[11]</a></td></tr>
+<tr><td>Cross-region DR</td><td>Second-region storage + transfer + clone compute; managed DR pricing <span class="badge b-unk">unknown — not verified</span></td><td>Replica storage + data replication charge <a class="cite" href="sources.html#t24-9">[9]</a>; managed DR requires Enterprise Plus <a class="cite" href="sources.html#t24-8">[8]</a></td></tr>
+<tr><td>SIEM</td><td>Lakewatch (Beta) pricing <span class="badge b-unk">unknown — not verified</span>; data stored in your storage</td><td>Google SecOps: package-based contracts <span class="badge b-unk">unknown — not verified</span></td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: DR for 50 TB of gold tables (estimate, not a quote)</b><p><b>Assumptions:</b> 50 TB (≈ 46,600 GiB) to protect, 200 GiB of changes a day, active-passive, US regions, list prices, no discounts. Storage ≈ $0.020 per GB-month for Cloud Storage Standard (assumed), ≈ $0.023 per GiB-month for BigQuery active logical storage (derived from the hourly rate on the pricing page <a class="cite" href="sources.html#t24-17">[17]</a>), cross-region transfer assumed $0.02 per GiB, Databricks serverless jobs assumed $0.45 per DBU.</p>
+<ul>
+<li><b>Databricks, deep clone pattern:</b> second copy 50,000 GB × $0.020 ≈ <b>$1,000</b>/month; daily changes 200 GiB × 30 × $0.02 ≈ <b>$120</b>/month transfer; clone job 1 hour a day at an assumed 8 DBU/hour ≈ 240 DBU × $0.45 ≈ <b>$108</b>/month. Total ≈ <b>$1,230 a month</b>, plus a one-time ≈ $1,000 initial copy.</li>
+<li><b>BigQuery, cross-region replica:</b> secondary storage 46,600 GiB × $0.023 ≈ <b>$1,070</b>/month; replication 200 GiB × 30 × an assumed $0.02 ≈ <b>$120</b>/month. Total ≈ <b>$1,190 a month</b>. If you need managed DR, add Enterprise Plus slots for the failover reservation.</li>
+<li><b>The real cost driver</b> is usually not storage but DML that rewrites large files (both platforms) and standby compute.</li></ul></div>
+</section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Audit log</td><td><code>system.access.audit</code></td><td>Cloud Audit Logs (sink to BigQuery)</td><td>Data Access logs are off for many services by default; event names differ completely.</td></tr>
+<tr><td>Query history</td><td><code>system.query.history</code></td><td><code>INFORMATION_SCHEMA.JOBS</code></td><td>JOBS is regional and partitioned; always filter <code>creation_time</code>.</td></tr>
+<tr><td>Job and pipeline runs</td><td><code>system.lakeflow.*</code></td><td>Airflow DAG runs, Dataflow job list, Cloud Logging</td><td>No single SQL table on Google Cloud; sink logs to BigQuery to get one.</td></tr>
+<tr><td>Metric alerts</td><td>SQL alerts, job notifications</td><td>Cloud Monitoring alerting policies</td><td>SQL alerts poll on a schedule; Monitoring evaluates metrics continuously.</td></tr>
+<tr><td>Performance drill-down</td><td>Spark UI, query profile</td><td>Execution graph, Managed Spark history server</td><td>Different operator names; Photon vs Dremel stages.</td></tr>
+<tr><td>Undo a drop</td><td>UNDROP TABLE / SCHEMA / CATALOG</td><td>UNDROP SCHEMA, time travel, snapshots</td><td>Retention windows differ; check both before relying on them.</td></tr>
+<tr><td>Cross-region DR</td><td>Managed DR or deep clone + Terraform</td><td>Dataset replication, managed DR (Enterprise Plus)</td><td>Each side leaves objects unreplicated (pipelines, scheduled queries); write them into the runbook.</td></tr>
+<tr><td>SIEM</td><td>Lakewatch (Beta)</td><td>Google Security Operations</td><td>Rewrite SQL detections as YARA-L or the reverse; map UDM fields to Lakewatch columns.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> rebuild dashboards on log sinks plus INFORMATION_SCHEMA, and replace deep-clone DR with dataset replication. <b>Google Cloud → Databricks:</b> enable system tables first, recreate Cloud Monitoring alerts as SQL alerts or job notifications, and decide between managed DR and deep clone.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What are Databricks system tables, and what is the BigQuery counterpart?</summary><p>Read-only Delta tables in the <code>system</code> catalog with audit, billing, compute, job, pipeline, query and storage metadata, queried with SQL and governed by Unity Catalog. BigQuery&#39;s closest match is INFORMATION_SCHEMA (jobs, storage, reservations); audit and platform logs live in Cloud Logging.</p></details><details class="qa"><summary>2. (Basic) What is the difference between RPO and RTO?</summary><p>RPO is how much recent data you can afford to lose (time since the last good copy). RTO is how long you can be down before service is restored.</p></details><details class="qa"><summary>3. (Intermediate) Why is replication not a backup?</summary><p>Replication faithfully copies deletes, bad merges and corruption to the secondary. Backups need history: Delta time travel, UNDROP and retained deep clones; BigQuery time travel, fail-safe and table snapshots.</p></details><details class="qa"><summary>4. (Intermediate) A dashboard query became slow overnight. How do you investigate on each platform?</summary><p>Find it in <code>system.query.history</code> or INFORMATION_SCHEMA.JOBS and compare duration, bytes read and slot time with earlier runs; open the query profile or execution graph to find spills, skew or full scans; check <code>table_metrics_history</code> / TABLE_STORAGE for data growth and warehouse events or slot charts for queuing.</p></details><details class="qa"><summary>5. (Senior) Design DR for a lakehouse with RPO 1 hour and RTO 4 hours.</summary><p>Active-passive in a paired region. Databricks: managed DR failover group if available, else hourly deep clones plus Terraform/bundles for workspace objects; explicit runbook for unreplicated items (secrets, pipelines, streaming state, serving endpoints). BigQuery: Enterprise Plus failover reservation with attached datasets, Terraform for Dataflow/Airflow, recreated scheduled queries. Monitor replication lag against RPO, drill quarterly, and keep point-in-time recovery separate.</p></details><details class="qa"><summary>6. (Senior) Would you choose Lakewatch or Google Security Operations for a company on Databricks?</summary><p>Lakewatch (Beta) if the security team is SQL-literate, wants long retention in its own storage and joins with lakehouse data, and accepts Beta risk. Google SecOps if it needs a mature SOAR, YARA-L detections, curated Google threat intelligence and UEBA today. A common hybrid: raw logs in the lakehouse, high-value events in the SIEM.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which system table records every statement run on SQL warehouses?</li>
+<li>Which Databricks feature became GA in December 2026 for recovering whole catalogs and schemas?</li>
+<li>Which BigQuery edition is required for managed disaster recovery?</li>
+<li>True or false: a BigQuery US multi-region dataset gives you automatic cross-region failover.</li>
+<li>What detection language does Google Security Operations use, and what does Lakewatch use?</li></ol><details class="qa"><summary>Show answers</summary><ol><li><code>system.query.history</code>.</li><li>UNDROP CATALOG and UNDROP SCHEMA.</li><li>Enterprise Plus.</li><li>False. You need dataset replication or managed DR.</li><li>YARA-L 2.0 for Google SecOps; SQL for Lakewatch.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Billing system tables, Cloud Billing export, budgets</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td>Data profiling, anomaly detection, Knowledge Catalog data quality</td><td>Both</td><td>Topic 11</td></tr>
+<tr><td>Query profile and execution graph tuning in depth</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>Unity Catalog audit and access control, Cloud IAM</td><td>Both</td><td>Topics 14 and 15</td></tr>
+<tr><td>Terraform, Declarative Automation Bundles, CI/CD</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Lakeflow Jobs, Managed Service for Apache Airflow</td><td>Both</td><td>Topic 12</td></tr>
+<tr><td>OpenSharing and BigQuery sharing</td><td>Both</td><td>Topic 16</td></tr>
+<tr><td>Agent and model serving monitoring (MLflow tracing, endpoint usage)</td><td>Both</td><td>Topics 20 and 21</td></tr>
+<tr><td>Lakewatch vs Google Security Operations</td><td>Both</td><td><b>Was a curriculum gap; now covered here.</b> Deeper SOC workflows (SOAR playbooks, threat hunting) are not covered by any topic; propose an appendix to Topic 15.</td></tr>
+<tr><td>Databricks SLA and support tiers</td><td>Databricks</td><td><b>Not covered.</b> Propose adding to Topic 1 with a verified source.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t24-1"><a href="https://docs.databricks.com/aws/en/admin/system-tables/">Databricks: System tables reference</a> (Dec 21, 2026)</li>
+<li id="t24-2"><a href="https://docs.databricks.com/aws/en/sql/user/alerts/">Databricks: Databricks SQL alerts</a> (Nov 18, 2026)</li>
+<li id="t24-3"><a href="https://docs.databricks.com/aws/en/admin/disaster-recovery">Databricks: Disaster recovery</a> (Dec 3, 2026)</li>
+<li id="t24-4"><a href="https://docs.databricks.com/aws/en/admin/managed-disaster-recovery">Databricks: Managed disaster recovery</a> (Dec 18, 2026)</li>
+<li id="t24-5"><a href="https://docs.databricks.com/aws/en/lakewatch/">Databricks: Lakewatch</a> (Dec 21, 2026)</li>
+<li id="t24-6"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: December 2026 release notes</a> (UNDROP CATALOG/SCHEMA GA, pipeline events table GA, OpenSharing Global Distribution Beta, Lakewatch notifications)</li>
+<li id="t24-7"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november">Databricks: November 2026 release notes</a> (table metrics history GA, Lakewatch Beta)</li>
+<li id="t24-8"><a href="https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery">Google Cloud: BigQuery managed disaster recovery</a></li>
+<li id="t24-9"><a href="https://docs.cloud.google.com/bigquery/docs/data-replication">Google Cloud: BigQuery cross-region dataset replication</a></li>
+<li id="t24-10"><a href="https://docs.cloud.google.com/bigquery/docs/information-schema-jobs">Google Cloud: INFORMATION_SCHEMA.JOBS view</a></li>
+<li id="t24-11"><a href="https://docs.cloud.google.com/bigquery/docs/table-snapshots-intro">Google Cloud: Introduction to table snapshots</a></li>
+<li id="t24-12"><a href="https://cloud.google.com/bigquery/sla">Google Cloud: BigQuery Service Level Agreement</a></li>
+<li id="t24-13"><a href="https://docs.cloud.google.com/chronicle/docs/secops/secops-overview">Google Cloud: Google Security Operations overview</a></li>
+<li id="t24-14"><a href="https://docs.cloud.google.com/bigquery/docs/admin-resource-charts">Google Cloud: Monitor health and resource utilization (BigQuery)</a></li>
+<li id="t24-15"><a href="https://docs.cloud.google.com/dataflow/docs/guides/monitoring-overview">Google Cloud: Dataflow monitoring interface</a></li>
+<li id="t24-16"><a href="https://docs.cloud.google.com/error-reporting/docs">Google Cloud: Error Reporting documentation</a></li>
+<li id="t24-17"><a href="https://cloud.google.com/bigquery/pricing">Google Cloud: BigQuery pricing</a> (storage rates used in the estimate)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Candidates: <i>Site Reliability Engineering</i> (Beyer et al.), <i>Delta Lake: The Definitive Guide</i>, <i>Google BigQuery: The Definitive Guide</i>.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>.
+<b>Confidence: medium-high.</b> System tables, DR, Lakewatch and BigQuery DR come from pages fetched on 2026-12-23. Medium for Cloud Logging, Cloud Monitoring and Gemini Cloud Assist details (not re-fetched), the exact <code>SHOW SCHEMAS DROPPED</code> and <code>ADD REPLICA</code> syntax, and all prices in the estimate. Managed DR and Lakewatch pricing were not found.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks observability is mostly SQL on system tables; Google Cloud splits it across Cloud Logging, Cloud Monitoring and INFORMATION_SCHEMA.</li>
+<li>Turn on audit logs and system tables before you need them, and alert on what users feel.</li>
+<li>High availability is built in; cross-region DR is a design choice with a monthly cost and a runbook.</li>
+<li>Both managed DR offerings leave some objects unreplicated; drill failover and list the gaps.</li>
+<li>Replication is not backup: keep time travel, UNDROP, deep clones and snapshots.</li>
+<li>Lakewatch (Beta) brings SIEM into the lakehouse with SQL detections; Google SecOps is the mature packaged SIEM/SOAR.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/admin/system-tables/">System tables</a> · <a href="https://docs.databricks.com/aws/en/admin/disaster-recovery">Databricks disaster recovery</a> · <a href="https://docs.databricks.com/aws/en/lakewatch/">Lakewatch</a> · <a href="https://docs.databricks.com/aws/en/sql/user/alerts/">SQL alerts</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery">BigQuery managed DR</a> · <a href="https://docs.cloud.google.com/bigquery/docs/information-schema-jobs">INFORMATION_SCHEMA.JOBS</a> · <a href="https://docs.cloud.google.com/chronicle/docs/secops/secops-overview">Google Security Operations</a> · <a href="https://docs.cloud.google.com/dataflow/docs/guides/monitoring-overview">Dataflow monitoring</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
