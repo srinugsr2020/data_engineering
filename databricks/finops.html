@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 25 — FinOps</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 25</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 25 of 27 — FinOps</h1>
+<p>See, explain and control cloud data spend: DBUs, billing system tables, cost and attributed cost tables, serverless usage policies, budgets, tags, cluster policies and AI/agent spend controls on Databricks vs Cloud Billing export, budgets and spend caps, labels, BigQuery reservations and quotas, commitments, FinOps hub and Gemini quotas on Google Cloud, with chargeback SQL and a worked monthly bill.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> (features) / <b>low</b> (prices in examples) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Data platforms are usage-billed: one bad query, a forgotten cluster or a runaway agent can cost more than a month of normal work. Finance wants a monthly bill split by team; engineering wants to know which job got expensive and why.
+FinOps gives both: a shared, queryable cost dataset, clear ownership through tags or labels, alerts before money is spent, and hard limits where the platform supports them.
+AI makes this urgent: tokens for agents, Genie and Gemini are billed per request and can grow fast <a class="cite" href="sources.html#t25-6">[6]</a> <a class="cite" href="sources.html#t25-16">[16]</a>.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>FinOps</b> is a loop: <b>inform</b> (who spent what), <b>optimize</b> (spend less for the same work) and <b>operate</b> (budgets, guardrails, ownership). It only works if every cost can be tied to an owner.</li>
+<li><b>Databricks</b> bills in <b>DBUs</b> (Databricks Units: a normalized unit of processing per hour, priced per SKU such as Jobs, SQL, All-purpose, serverless, model serving). Classic compute also bills cloud VMs to your cloud account. Usage lands in <code>system.billing.usage</code>; ownership comes from <b>tags</b>.</li>
+<li><b>Google Cloud</b> bills each service in its own unit (BigQuery TiB scanned or slot-hours, Dataflow vCPU-hours, Gemini tokens). Everything lands on one <b>Cloud Billing account</b>, exported to BigQuery; ownership comes from <b>projects and labels</b>.</li>
+<li>Both platforms report <i>list</i> price quickly and <i>net</i> price (after discounts and credits) later. Use list for trends and alerts, net for finance.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: how Databricks charges</h3>
+<ul>
+<li><b>DBU rate × DBUs</b>. The rate depends on the <b>SKU</b> (for example Jobs Compute, All-Purpose Compute, SQL Pro, Serverless SQL, serverless jobs and notebooks, Lakeflow pipelines editions, model serving, Unity Gateway), the cloud, the region and your contract. Serverless SKUs include the VMs; classic SKUs do not, so the cloud provider also bills VMs and disks.</li>
+<li><b><code>system.billing.usage</code></b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t25-1">[1]</a>: one row per usage record with <code>usage_date</code>, <code>sku_name</code>, <code>usage_quantity</code>, <code>usage_unit</code>, <code>billing_origin_product</code>, <code>custom_tags</code>, <code>usage_metadata</code> (job, warehouse, cluster, endpoint IDs) and <code>identity_metadata</code> (run as, owner). Retained indefinitely, global across regions.</li>
+<li><b><code>system.billing.list_prices</code></b> <span class="badge b-lvl">no release label</span>: list price per SKU over time. Join it to usage to get list cost in USD.</li>
+<li>The <b>account console</b> usage page and the prebuilt usage dashboard give the same data without SQL.</li>
+</ul>
+
+<h3>Intermediate: cost tables, tags and policies</h3>
+<ul>
+<li><b><code>system.billing.cost</code></b> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t25-2">[2]</a>: cost per usage record in USD, both <code>list_cost</code> and <code>effective_cost</code> (after promotional and contractual discounts, listed in <code>applicable_discounts</code>). Join with <code>cost.related_usage_record_id = usage.record_id</code>. <code>charge_type</code> separates USAGE from ADD_ON charges; <code>record_type</code> is ORIGINAL, RETRACTION or RESTATEMENT, so always sum rather than pick one row. Enable the &quot;Cost System Table&quot; account preview.</li>
+<li><b><code>system.billing.attributed_cost</code></b> <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t25-3">[3]</a>: splits a <b>shared SQL warehouse</b> cost across queries. Each row has the active DBUs of one query and who ran it (<code>identity_metadata.executed_by</code>); idle time is shown as unattributed. During Beta it covers SQL warehouse queries only; rows appear within about 24 hours.</li>
+<li><b>Tags</b> <span class="badge b-lvl">no release label</span>: custom tags on clusters, pools, SQL warehouses, jobs and pipelines flow into <code>custom_tags</code>. Workspace and default tags (Vendor, Creator, ClusterName…) are added automatically. Governed tags (<code>system.tags.governed_tags</code>, <span class="badge b-beta">Beta</span>) let admins control allowed keys and values <a class="cite" href="sources.html#t25-1">[1]</a>.</li>
+<li><b>Serverless usage policies</b> (formerly serverless budget policies) <span class="badge b-beta">Public Preview</span> <a class="cite" href="sources.html#t25-4">[4]</a>: serverless compute has no cluster to tag, so a policy attaches tags to serverless notebooks, jobs, pipelines, model serving endpoints, apps and Lakebase. Users get a policy through the <i>User</i> permission; the tags land in <code>custom_tags</code>.</li>
+<li><b>Cluster policies</b> (compute policies) <span class="badge b-lvl">no release label</span>: limit node types, max workers and DBUs per hour, force auto-termination, and require tags on classic compute. They are the main guardrail for classic clusters (Topic 4).</li>
+</ul>
+
+<h3>Advanced: budgets and AI/agent spend</h3>
+<ul>
+<li><b>Budgets</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t25-5">[5]</a>: in the account console (Usage › Budgets), a monthly USD amount at list price, filtered by workspace, tags and resource type, with up to four shared thresholds and email notifications (webhooks <span class="badge b-beta">Beta</span>). A normal budget <b>alerts only</b>. A budget with resource type <b>Unity Gateway</b> can also <b>block usage</b>.</li>
+<li><b>Unity Gateway</b> (formerly AI Gateway) cost management <a class="cite" href="sources.html#t25-6">[6]</a> <a class="cite" href="sources.html#t25-7">[7]</a>: every model call through the gateway is metered. <b>Service tags</b> (on the endpoint) and <b>request tags</b> (header <code>Databricks-Ai-Gateway-Request-Tags</code> with JSON) attribute spend. Budgets can have shared and <b>per-user</b> daily or monthly limits that block further calls. Rate limits on endpoints cap queries or tokens per minute per user, group or endpoint. A usage dashboard (Govern › Usage Dashboard, with a Coding Agents tab) and the <code>ug usage</code> CLI show spend; external model spend in budgets is in preview.</li>
+<li><b>AI system tables:</b> <code>system.ai_gateway.usage</code> (<span class="badge b-beta">Public Preview</span>) records tokens and requests, now including <b>AI Functions</b> such as <code>ai_query</code> and <code>ai_parse_document</code> (December 2026) <a class="cite" href="sources.html#t25-9">[9]</a>; <code>system.ai_gateway.cost</code> (<span class="badge b-beta">Beta</span>) adds <b>request-level cost tracking</b>, the dollar cost per request; <code>system.serving.endpoint_usage</code> (<span class="badge b-beta">Public Preview</span>) covers model serving <a class="cite" href="sources.html#t25-1">[1]</a> <a class="cite" href="sources.html#t25-9">[9]</a>.</li>
+<li><b>Genie costs</b> <a class="cite" href="sources.html#t25-8">[8]</a>: since July 8, 2026, <b>Genie Code</b> (formerly Databricks Assistant) usage beyond a free per-user monthly allowance is billed in DBUs. Control it with a budget of resource type Unity Gateway filtered on tag <code>databricks-product: genie</code>. <b>Genie Agents</b> (formerly Genie Spaces) also run SQL on a warehouse, which is billed as warehouse DBUs.</li>
+</ul>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Cloud Billing and labels</h3>
+<ul>
+<li>A <b>Cloud Billing account</b> pays for many projects. Reports in the console group cost by project, service, SKU, label and location.</li>
+<li><b>Labels</b> <span class="badge b-lvl">no release label</span>: key-value pairs on resources (datasets, tables, reservations, Dataflow jobs, clusters, Gemini requests where supported) and on BigQuery <b>jobs</b>. They appear in billing export and in <code>INFORMATION_SCHEMA.JOBS.labels</code> <a class="cite" href="sources.html#t25-17">[17]</a>. Projects and folders are the strongest ownership boundary; labels refine within a project.</li>
+<li><b>Cloud Billing export to BigQuery</b> <a class="cite" href="sources.html#t25-10">[10]</a>: <i>Standard usage cost</i>, <i>Detailed usage cost</i> (resource-level), <i>Pricing</i>, plus <i>FOCUS usage cost</i> (<span class="badge b-beta">Preview</span>) and <i>CUD metadata</i> (<span class="badge b-beta">Preview</span>). Enable it early: data starts when you enable it. Key fields: <code>service.description</code>, <code>sku.description</code>, <code>project.id</code>, <code>labels</code>, <code>cost</code>, <code>credits</code>, <code>usage_start_time</code>, <code>invoice.month</code>.</li>
+</ul>
+
+<h3>Intermediate: budgets, spend caps and BigQuery controls</h3>
+<ul>
+<li><b>Budgets</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t25-11">[11]</a>: monthly, quarterly, yearly or custom, scoped to a billing account, projects, folders, services or <b>labels</b>; thresholds on actual or forecast spend; email, Cloud Monitoring channels or <b>Pub/Sub</b> for automation (for example disabling billing on a sandbox project). Alerts-only budgets <b>do not cap spend</b>.</li>
+<li><b>Spend cap budgets</b> <a class="cite" href="sources.html#t25-12">[12]</a>: for eligible services only, a project-level cap that <b>pauses new usage</b> of the service when gross estimated cost passes 100%, until you lift it or the next period starts. Persistent resources such as storage keep billing. Check the eligible-services list before relying on it; no release label was shown on the page.</li>
+<li><b>BigQuery pricing models</b> <a class="cite" href="sources.html#t25-15">[15]</a>: <b>on-demand</b> per TiB scanned (first 1 TiB a month free; up to about 2,000 concurrent slots per project) or <b>capacity</b> per slot-hour through <b>reservations</b> in Standard, Enterprise or Enterprise Plus editions, with the autoscaler. <b>Slot commitments</b> for one or three years exist for Enterprise and Enterprise Plus, are regional, can be shared across the organization, and start at 50 slots. BigQuery workload management (formerly capacity management) assigns projects or folders to reservations.</li>
+<li><b>Custom query quotas</b> <a class="cite" href="sources.html#t25-13">[13]</a>: <code>QueryUsagePerDay</code> (per project; default 200 TiB) and <code>QueryUsagePerUserPerDay</code> (default unlimited) cap bytes scanned on <b>on-demand</b> only; they reset at midnight Pacific and are approximate. Per query, set <b>maximum bytes billed</b> so a query fails instead of scanning too much.</li>
+</ul>
+
+<h3>Advanced: optimization and AI spend</h3>
+<ul>
+<li><b>FinOps hub</b> <a class="cite" href="sources.html#t25-14">[14]</a>: savings dashboard, recommendations (idle resources, rightsizing, commitment purchases) and a FinOps score in the Billing console. The recommendations dashboard needs Billing Account Administrator or Viewer.</li>
+<li><b>Committed use discounts (CUDs)</b>: resource-based (for example Compute Engine vCPUs, used by classic Managed Spark VMs) and spend-based for several services; BigQuery uses slot commitments instead (verify the current CUD list against the doc).</li>
+<li><b>Gemini spend controls</b> <a class="cite" href="sources.html#t25-16">[16]</a>: Gemini platform (formerly Vertex AI; API still <code>aiplatform</code>) quotas cap requests and tokens per minute per model and region; lowering a quota is a hard rate limit. Set <code>maxOutputTokens</code> per request, use <b>Provisioned Throughput</b> for a fixed monthly cost at steady load, use context caching and smaller models, and label requests for attribution. Agent runtime quotas cap agent queries per minute.</li>
+<li><b>Dashboards</b>: Data Studio (formerly Looker Studio) on top of the billing export table is the usual free cost dashboard; Google provides a billing report template (verify the current template link).</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> writes billing queries and explains cost spikes from system tables; a <b>Genie Agent</b> over <code>system.billing</code> lets managers ask &quot;what did my team spend last month?&quot;.</li>
+<li>Agent spend itself is governed by <b>Unity Gateway</b>: request tags per agent or user, per-user budgets that block, rate limits, and request-level cost in <code>system.ai_gateway.cost</code> <a class="cite" href="sources.html#t25-6">[6]</a> <a class="cite" href="sources.html#t25-9">[9]</a>.</li>
+<li>Coding agents (Genie Code, external coding agents through the gateway) have their own usage dashboard tab <a class="cite" href="sources.html#t25-7">[7]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini Cloud Assist</b> explains bills and cost anomalies and suggests optimizations (verify the current feature list).</li>
+<li><b>FinOps hub</b> recommendations surface idle and oversized resources <a class="cite" href="sources.html#t25-14">[14]</a>.</li>
+<li>Agent and model spend is controlled with quotas, Provisioned Throughput, budgets on labels and spend caps where eligible <a class="cite" href="sources.html#t25-16">[16]</a> <a class="cite" href="sources.html#t25-12">[12]</a>.</li></ul></div></div>
+<div class="callout warn"><b class="t">Where it goes wrong</b><p>Agents loop: a retry or a tool-calling loop can make thousands of model calls in minutes. Alerts arrive hours later because billing data is delayed. Use hard limits (gateway budgets that block, rate limits, quotas, max output tokens) for agents, not only alerts.</p></div></section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: usage, cost and AI tables feed chargeback; budgets alert or block</div><pre class="mermaid">flowchart LR
+  subgraph SPEND[&quot;Spend sources&quot;]
+    C[&quot;Classic clusters&lt;br/&gt;cluster policy tags&quot;]
+    SV[&quot;Serverless jobs, notebooks,&lt;br/&gt;pipelines, apps&quot;]
+    W[&quot;SQL warehouses&quot;]
+    UG[&quot;Unity Gateway&lt;br/&gt;models, AI Functions, Genie&quot;]
+  end
+  UP[&quot;Serverless usage policies&quot;] --&gt; SV
+  SPEND --&gt; U[&quot;system.billing.usage&lt;br/&gt;custom_tags&quot;]
+  U --&gt; LP[&quot;join list_prices&quot;]
+  U --&gt; CO[&quot;system.billing.cost&lt;br/&gt;list and effective&quot;]
+  W --&gt; AC[&quot;system.billing.attributed_cost&lt;br/&gt;per query&quot;]
+  UG --&gt; AG[&quot;system.ai_gateway.usage and cost&quot;]
+  LP --&gt; R[&quot;Chargeback dashboard&quot;]
+  CO --&gt; R
+  AC --&gt; R
+  AG --&gt; R
+  B[&quot;Account budgets&quot;] --&gt; AL[&quot;Email or webhook alert&quot;]
+  B --&gt; BL[&quot;Block usage&lt;br/&gt;Unity Gateway only&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SPEND[&quot;Spend sources&quot;]
+    C[&quot;Classic clusters&lt;br/&gt;cluster policy tags&quot;]
+    SV[&quot;Serverless jobs, notebooks,&lt;br/&gt;pipelines, apps&quot;]
+    W[&quot;SQL warehouses&quot;]
+    UG[&quot;Unity Gateway&lt;br/&gt;models, AI Functions, Genie&quot;]
+  end
+  UP[&quot;Serverless usage policies&quot;] --&gt; SV
+  SPEND --&gt; U[&quot;system.billing.usage&lt;br/&gt;custom_tags&quot;]
+  U --&gt; LP[&quot;join list_prices&quot;]
+  U --&gt; CO[&quot;system.billing.cost&lt;br/&gt;list and effective&quot;]
+  W --&gt; AC[&quot;system.billing.attributed_cost&lt;br/&gt;per query&quot;]
+  UG --&gt; AG[&quot;system.ai_gateway.usage and cost&quot;]
+  LP --&gt; R[&quot;Chargeback dashboard&quot;]
+  CO --&gt; R
+  AC --&gt; R
+  AG --&gt; R
+  B[&quot;Account budgets&quot;] --&gt; AL[&quot;Email or webhook alert&quot;]
+  B --&gt; BL[&quot;Block usage&lt;br/&gt;Unity Gateway only&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: one billing export plus per-service controls</div><pre class="mermaid">flowchart LR
+  subgraph SVC[&quot;Projects and labels&quot;]
+    BQ[&quot;BigQuery jobs and reservations&quot;]
+    DF[&quot;Dataflow and Managed Spark&quot;]
+    GM[&quot;Gemini and agents&quot;]
+  end
+  SVC --&gt; BA[&quot;Cloud Billing account&quot;]
+  BA --&gt; EX[&quot;Billing export to BigQuery&lt;br/&gt;standard, detailed, FOCUS&quot;]
+  BQ --&gt; IS[&quot;INFORMATION_SCHEMA.JOBS&lt;br/&gt;labels, slot_ms, bytes&quot;]
+  EX --&gt; DSD[&quot;Data Studio cost dashboard&quot;]
+  IS --&gt; DSD
+  BA --&gt; BU[&quot;Budgets&lt;br/&gt;email, Pub/Sub&quot;]
+  BA --&gt; CAP[&quot;Spend caps&lt;br/&gt;eligible services&quot;]
+  BA --&gt; FH[&quot;FinOps hub&lt;br/&gt;recommendations&quot;]
+  Q[&quot;Quotas: query bytes,&lt;br/&gt;Gemini tokens per minute&quot;] --&gt; SVC</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SVC[&quot;Projects and labels&quot;]
+    BQ[&quot;BigQuery jobs and reservations&quot;]
+    DF[&quot;Dataflow and Managed Spark&quot;]
+    GM[&quot;Gemini and agents&quot;]
+  end
+  SVC --&gt; BA[&quot;Cloud Billing account&quot;]
+  BA --&gt; EX[&quot;Billing export to BigQuery&lt;br/&gt;standard, detailed, FOCUS&quot;]
+  BQ --&gt; IS[&quot;INFORMATION_SCHEMA.JOBS&lt;br/&gt;labels, slot_ms, bytes&quot;]
+  EX --&gt; DSD[&quot;Data Studio cost dashboard&quot;]
+  IS --&gt; DSD
+  BA --&gt; BU[&quot;Budgets&lt;br/&gt;email, Pub/Sub&quot;]
+  BA --&gt; CAP[&quot;Spend caps&lt;br/&gt;eligible services&quot;]
+  BA --&gt; FH[&quot;FinOps hub&lt;br/&gt;recommendations&quot;]
+  Q[&quot;Quotas: query bytes,&lt;br/&gt;Gemini tokens per minute&quot;] --&gt; SVC</pre></details></div><div class="diagram"><div class="cap">Comparison: the FinOps loop on each platform</div><pre class="mermaid">flowchart TB
+  I[&quot;Inform&quot;] --&gt; I1[&quot;Databricks: billing.usage + cost tables&quot;]
+  I --&gt; I2[&quot;Google Cloud: billing export + INFORMATION_SCHEMA&quot;]
+  O[&quot;Optimize&quot;] --&gt; O1[&quot;Databricks: serverless, policies, Photon, auto-stop&quot;]
+  O --&gt; O2[&quot;Google Cloud: editions, reservations, CUDs, FinOps hub&quot;]
+  P[&quot;Operate&quot;] --&gt; P1[&quot;Databricks: tags, budgets, gateway limits&quot;]
+  P --&gt; P2[&quot;Google Cloud: labels, budgets, spend caps, quotas&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  I[&quot;Inform&quot;] --&gt; I1[&quot;Databricks: billing.usage + cost tables&quot;]
+  I --&gt; I2[&quot;Google Cloud: billing export + INFORMATION_SCHEMA&quot;]
+  O[&quot;Optimize&quot;] --&gt; O1[&quot;Databricks: serverless, policies, Photon, auto-stop&quot;]
+  O --&gt; O2[&quot;Google Cloud: editions, reservations, CUDs, FinOps hub&quot;]
+  P[&quot;Operate&quot;] --&gt; P1[&quot;Databricks: tags, budgets, gateway limits&quot;]
+  P --&gt; P2[&quot;Google Cloud: labels, budgets, spend caps, quotas&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: monthly chargeback for 12 teams <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Require a <code>cost_center</code> tag through cluster policies and serverless usage policies; share SQL warehouses and split them with <code>attributed_cost</code> <a class="cite" href="sources.html#t25-3">[3]</a>.</li>
+<li>Monthly report from <code>system.billing.cost</code> (effective cost) joined to usage tags; untagged spend shown as its own line and pushed to zero.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>One project per team where possible; labels for shared projects; BigQuery job labels on shared reservations.</li>
+<li>Billing export for direct costs; reservation cost split by each team&#39;s share of <code>total_slot_ms</code> from INFORMATION_SCHEMA.JOBS.</li></ul></div></div>
+<h3>Scenario B: an agent pilot burns its budget in a weekend <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Fix: per-user daily budgets on the Unity Gateway endpoint that block calls, request tags per agent, an endpoint rate limit, and an alert on <code>system.ai_gateway.cost</code> <a class="cite" href="sources.html#t25-6">[6]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Fix: lower the Gemini tokens-per-minute quota for the pilot project, cap <code>maxOutputTokens</code>, a budget with Pub/Sub automation, and a spend cap if the service is eligible <a class="cite" href="sources.html#t25-12">[12]</a> <a class="cite" href="sources.html#t25-16">[16]</a>.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Untagged or unlabeled spend</b> nobody owns.</td><td>Share of cost with empty <code>custom_tags</code> or labels.</td><td>Enforce tags in cluster policies, usage policies and Terraform; org policy or CI checks for labels; report &quot;untagged&quot; as a team.</td></tr>
+<tr><td>2</td><td><b>Budgets that only alert</b>, after the money is spent.</td><td>Overruns despite alerts.</td><td>Blocking budgets for Unity Gateway, spend caps on eligible Google services, quotas, max bytes billed.</td></tr>
+<tr><td>3</td><td><b>Idle compute</b>: all-purpose clusters, warehouses, Managed Spark clusters, oversized reservations.</td><td>Low utilization in <code>node_timeline</code> / warehouse events; FinOps hub idle recommendations; slot charts.</td><td>Auto-termination, auto-stop, serverless, autoscaling reservations with low baseline.</td></tr>
+<tr><td>4</td><td><b>Shared warehouse or reservation</b> cannot be split fairly.</td><td>Teams dispute the bill.</td><td><code>attributed_cost</code> per query; BigQuery job labels and <code>total_slot_ms</code> share.</td></tr>
+<tr><td>5</td><td><b>On-demand scan shocks</b> from <code>SELECT *</code> on big tables.</td><td>Top <code>total_bytes_billed</code> in INFORMATION_SCHEMA.JOBS.</td><td>Partition and cluster, max bytes billed, custom query quotas, or move to editions.</td></tr>
+<tr><td>6</td><td><b>List vs invoice mismatch</b> confuses finance.</td><td>Dashboards don&#39;t match the invoice.</td><td>Use <code>effective_cost</code> / net cost with credits for finance; list for trends; document it.</td></tr>
+<tr><td>7</td><td><b>Runaway AI spend</b> from agents, AI Functions or Genie.</td><td>Spikes in <code>system.ai_gateway.usage</code> or Gemini SKUs.</td><td>Per-user gateway budgets, rate limits, token quotas, smaller models, caching.</td></tr>
+<tr><td>8</td><td><b>Commitments bought too early or too big</b>.</td><td>Unused commitment in billing; low utilization.</td><td>Commit only to the steady baseline after 2–3 months of data; review monthly.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build a chargeback report by cost center on both platforms, then add a guardrail. Steps marked <b>Beta</b>, <b>Preview</b> or <b>paid</b> need the matching enablement.</p>
+<h3>Databricks</h3>
+<p><b>Setup:</b> account admin has enabled <code>system.billing</code> and granted you <code>SELECT</code>; a SQL warehouse; at least one job or warehouse tagged <code>cost_center</code> (add the tag in the compute or job settings, or through a serverless usage policy).</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Chargeback at list price, last full month, by cost center and product</span>
+WITH priced <span class="k">AS</span> (
+  <span class="k">SELECT</span>
+    coalesce(u.custom_tags[<span class="s">&#x27;cost_center&#x27;</span>], <span class="s">&#x27;UNTAGGED&#x27;</span>) <span class="k">AS</span> cost_center,
+    u.billing_origin_product                         <span class="k">AS</span> product,
+    u.usage_quantity * lp.pricing.effective_list.default <span class="k">AS</span> list_usd
+  <span class="k">FROM</span> system.billing.<span class="k">usage</span> u
+  JOIN system.billing.list_prices lp
+    <span class="k">ON</span>  u.cloud = lp.cloud
+    <span class="k">AND</span> u.sku_name = lp.sku_name
+    <span class="k">AND</span> u.usage_unit = lp.usage_unit
+    <span class="k">AND</span> u.usage_end_time &gt;= lp.price_start_time
+    <span class="k">AND</span> (lp.price_end_time IS NULL <span class="k">OR</span> u.usage_end_time &lt; lp.price_end_time)
+  <span class="k">WHERE</span> u.usage_date &gt;= date_trunc(<span class="s">&#x27;MONTH&#x27;</span>, add_months(current_date(), -1))
+    <span class="k">AND</span> u.usage_date &lt;  date_trunc(<span class="s">&#x27;MONTH&#x27;</span>, current_date())
+)
+<span class="k">SELECT</span> cost_center, product, round(sum(list_usd), 2) <span class="k">AS</span> list_usd
+<span class="k">FROM</span> priced
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> list_usd <span class="k">DESC</span>;</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 2. Beta: effective cost (after discounts) by cost center, using the cost table</span>
+<span class="k">SELECT</span> coalesce(u.custom_tags[<span class="s">&#x27;cost_center&#x27;</span>], <span class="s">&#x27;UNTAGGED&#x27;</span>) <span class="k">AS</span> cost_center,
+       round(sum(c.list_cost), 2)      <span class="k">AS</span> list_usd,
+       round(sum(c.effective_cost), 2) <span class="k">AS</span> effective_usd
+<span class="k">FROM</span> system.billing.cost c
+JOIN system.billing.<span class="k">usage</span> u <span class="k">ON</span> c.related_usage_record_id = u.record_id
+<span class="k">WHERE</span> c.usage_start_time &gt;= date_trunc(<span class="s">&#x27;MONTH&#x27;</span>, add_months(current_date(), -1))
+  <span class="k">AND</span> c.usage_start_time &lt;  date_trunc(<span class="s">&#x27;MONTH&#x27;</span>, current_date())
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span> <span class="k">ORDER</span> <span class="k">BY</span> effective_usd <span class="k">DESC</span>;
+
+<span class="c">-- 3. Beta: split a shared SQL warehouse by user (column names: verify against the current doc)</span>
+<span class="k">SELECT</span> identity_metadata.executed_by <span class="k">AS</span> user_name,
+       round(sum(active_usage_quantity), 2) <span class="k">AS</span> active_dbus
+<span class="k">FROM</span> system.billing.attributed_cost
+<span class="k">WHERE</span> usage_date &gt;= current_date() - INTERVAL 30 DAYS
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span> <span class="k">ORDER</span> <span class="k">BY</span> active_dbus <span class="k">DESC</span> <span class="k">LIMIT</span> 20;
+
+<span class="c">-- 4. AI spend by request tag or endpoint over 7 days (Public Preview table)</span>
+<span class="k">SELECT</span> *
+<span class="k">FROM</span> system.ai_gateway.<span class="k">usage</span>
+<span class="k">WHERE</span> event_time &gt;= current_date() - INTERVAL 7 DAYS
+<span class="k">LIMIT</span> 20;   <span class="c">-- inspect columns, then group by endpoint and tags</span></code></pre></div>
+<p><b>Expected:</b> one row per cost center and product with list USD; an <code>UNTAGGED</code> row shows your tagging gap. Query 2 returns list and effective cost (equal when you have no discounts).
+<b>Guardrail:</b> in the account console, Usage › Budgets › Create: monthly amount, filter tag <code>cost_center = finance</code>, thresholds 50/80/100%, your email. For AI, create a second budget with resource type <b>Unity Gateway</b> and a per-user daily limit with <i>Block usage</i>.
+<b>Cleanup:</b> delete the budgets; remove test tags.</p>
+
+<h3>Google Cloud</h3>
+<p><b>Setup:</b> Billing export to a dataset <code>billing_ds</code> enabled at least a day ago (needs Billing Account Administrator to enable); BigQuery User on the project; some jobs run with a label.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 0. Label your own queries so they can be charged back (inside a script or session; verify against the current doc)</span>
+SET @@query_label = <span class="s">&quot;cost_center:finance&quot;</span>;
+<span class="k">SELECT</span> COUNT(*) <span class="k">FROM</span> `bigquery-public-data.samples.shakespeare`;
+
+<span class="c">-- 1. Chargeback by label and service, last full month, net of credits</span>
+<span class="k">SELECT</span>
+  invoice.month,
+  IFNULL((<span class="k">SELECT</span> value <span class="k">FROM</span> UNNEST(labels) <span class="k">WHERE</span> key = <span class="s">&#x27;cost_center&#x27;</span>), <span class="s">&#x27;UNLABELED&#x27;</span>) <span class="k">AS</span> cost_center,
+  service.description <span class="k">AS</span> service,
+  ROUND(SUM(cost), 2) <span class="k">AS</span> gross_cost,
+  ROUND(SUM(cost) + SUM(IFNULL((<span class="k">SELECT</span> SUM(c.amount) <span class="k">FROM</span> UNNEST(credits) c), 0)), 2) <span class="k">AS</span> net_cost
+<span class="k">FROM</span> `billing_ds.gcp_billing_export_v1_XXXXXX_XXXXXX_XXXXXX`
+<span class="k">WHERE</span> invoice.month = FORMAT_DATE(<span class="s">&#x27;%Y%m&#x27;</span>, DATE_SUB(DATE_TRUNC(CURRENT_DATE(), MONTH), INTERVAL 1 MONTH))
+<span class="k">GROUP</span> <span class="k">BY</span> 1, 2, 3
+<span class="k">ORDER</span> <span class="k">BY</span> net_cost <span class="k">DESC</span>;
+
+<span class="c">-- 2. Split a shared reservation by job label using slot time</span>
+WITH j <span class="k">AS</span> (
+  <span class="k">SELECT</span> IFNULL((<span class="k">SELECT</span> value <span class="k">FROM</span> UNNEST(labels) <span class="k">WHERE</span> key = <span class="s">&#x27;cost_center&#x27;</span>), <span class="s">&#x27;UNLABELED&#x27;</span>) <span class="k">AS</span> cost_center,
+         SUM(total_slot_ms) <span class="k">AS</span> slot_ms,
+         SUM(total_bytes_billed) / POW(1024, 4) <span class="k">AS</span> tib_billed
+  <span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS
+  <span class="k">WHERE</span> creation_time &gt;= <span class="k">TIMESTAMP</span>(DATE_TRUNC(CURRENT_DATE(), MONTH))
+    <span class="k">AND</span> job_type = <span class="s">&#x27;QUERY&#x27;</span>
+  <span class="k">GROUP</span> <span class="k">BY</span> 1)
+<span class="k">SELECT</span> cost_center,
+       ROUND(slot_ms / SUM(slot_ms) OVER (), 4) <span class="k">AS</span> share_of_reservation,
+       ROUND(tib_billed * 6.25, 2) <span class="k">AS</span> on_demand_usd_estimate
+<span class="k">FROM</span> j <span class="k">ORDER</span> <span class="k">BY</span> share_of_reservation <span class="k">DESC</span>;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. Guardrails</span>
+<span class="c"># Per-query cap: fail instead of scanning more than 10 GiB</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--maximum_bytes_billed</span>=10737418240 \
+  <span class="s">&#x27;SELECT word FROM `bigquery-public-data.samples.shakespeare` LIMIT 5&#x27;</span>
+
+<span class="c"># Budget on a label with 50/90/100% thresholds (verify flags against the current doc)</span>
+<span class="k">gcloud</span> billing budgets <span class="k">create</span> <span class="n">--billing-account</span>=&lt;BILLING_ACCOUNT_ID&gt; \
+  <span class="n">--display-name</span>=<span class="s">&quot;t25-finance&quot;</span> <span class="n">--budget-amount</span>=500USD \
+  <span class="n">--filter-labels</span>=cost_center=finance \
+  <span class="n">--threshold-rule</span>=percent=0.5 <span class="n">--threshold-rule</span>=percent=0.9 <span class="n">--threshold-rule</span>=percent=1.0
+
+<span class="c"># Custom query quota (QueryUsagePerUserPerDay): set in the console under IAM &amp; Admin &gt; Quotas</span></code></pre></div>
+<p><b>Expected:</b> net cost per label and service (credits are negative, so net ≤ gross); reservation shares summing to 1; the <code>bq</code> query succeeds under the cap, while a larger scan fails with a bytes-billed error.
+<b>Paid / Preview:</b> FOCUS export and CUD metadata export are Preview; spend caps work only for eligible services.
+<b>Cleanup:</b> <code>gcloud billing budgets delete</code> the budget; keep billing export enabled (it is cheap and history cannot be back-filled).</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Dimension</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Billing unit</td><td>DBUs per SKU (+ cloud VMs on classic)</td><td>Per service: TiB scanned, slot-hours, vCPU-hours, tokens, GB-months</td></tr>
+<tr><td>Cost dataset</td><td><code>system.billing.usage</code> + <code>list_prices</code>; <code>cost</code> <span class="badge b-beta">Beta</span></td><td>Billing export to BigQuery (standard, detailed, FOCUS <span class="badge b-beta">Preview</span>)</td></tr>
+<tr><td>Shared-compute split</td><td><code>attributed_cost</code> <span class="badge b-beta">Beta</span> (SQL warehouses)</td><td>INFORMATION_SCHEMA.JOBS slot time by label</td></tr>
+<tr><td>Ownership</td><td>Tags, serverless usage policies <span class="badge b-beta">Public Preview</span>, governed tags <span class="badge b-beta">Beta</span></td><td>Projects, folders, labels</td></tr>
+<tr><td>Alerts</td><td>Account budgets <span class="badge b-lvl">no release label</span></td><td>Budgets with email / Pub/Sub <span class="badge b-lvl">no release label</span></td></tr>
+<tr><td>Hard limits</td><td>Unity Gateway budgets (block) and rate limits; cluster policies</td><td>Spend caps (eligible services), custom query quotas, max bytes billed, Gemini quotas</td></tr>
+<tr><td>Discounts</td><td>Contract commitments (DBCU), shown as effective cost</td><td>Slot commitments, CUDs, FinOps hub recommendations</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked monthly bill comparison (estimate, not a quote)</b><p><b>Workload:</b> nightly ETL 6 hours a day, BI queries 10 hours on 22 working days, 20 TB of tables, an agent pilot using about 50M input and 10M output tokens. <b>Assumptions:</b> US region, list prices, no commitments or discounts; Databricks DBU rates are assumed (check <code>system.billing.list_prices</code> for yours); BigQuery on-demand $6.25/TiB and Enterprise ≈ $0.06/slot-hour as used in Topic 4; storage ≈ $0.020/GB-month (Cloud Storage) and ≈ $0.023/GiB-month (BigQuery active logical, from the pricing page <a class="cite" href="sources.html#t25-15">[15]</a>).</p>
+<table class="vs"><thead><tr><th>Line</th><th class="db">Databricks on Google Cloud</th><th class="gc">Google Cloud native</th></tr></thead><tbody>
+<tr><td>ETL</td><td>Serverless jobs: 180 h × assumed 20 DBU/h × $0.45 ≈ <b>$1,620</b></td><td>BigQuery Enterprise autoscaling: 180 h × 200 slots × $0.06 ≈ <b>$2,160</b></td></tr>
+<tr><td>BI</td><td>Serverless SQL Medium: 220 h × assumed 24 DBU/h × $0.70 ≈ <b>$3,696</b></td><td>On-demand: 150 TiB scanned − 1 free × $6.25 ≈ <b>$931</b></td></tr>
+<tr><td>Storage</td><td>20,000 GB × $0.020 ≈ <b>$400</b> (billed by Google Cloud Storage)</td><td>≈ 18,600 GiB × $0.023 ≈ <b>$428</b></td></tr>
+<tr><td>Agent pilot tokens</td><td>Through Unity Gateway, assumed ≈ <b>$60</b></td><td>Gemini, assumed ≈ <b>$60</b></td></tr>
+<tr><td>Cost tooling</td><td>System tables queries ≈ $20 of warehouse time</td><td>Billing export storage and queries ≈ $5</td></tr>
+<tr><td><b>Total</b></td><td><b>≈ $5,800 / month</b></td><td><b>≈ $3,580 / month</b></td></tr>
+</tbody></table>
+<p><b>How to read it:</b> the gap comes almost entirely from BI. If BI scans 600 TiB instead of 150, on-demand becomes ≈ $3,744 and a reservation is cheaper; if the SQL warehouse auto-stops and runs 100 hours instead of 220, Databricks BI falls to ≈ $1,680. Run both numbers on your own usage before choosing.</p></div>
+</section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Cost data in SQL</td><td><code>system.billing.usage</code>, <code>cost</code></td><td>Billing export dataset</td><td>Billing export has no history before you enable it; system tables are available once enabled.</td></tr>
+<tr><td>Ownership</td><td><code>custom_tags</code></td><td>Labels, projects</td><td>Tag keys and label keys have different character rules; normalize to lowercase.</td></tr>
+<tr><td>Serverless attribution</td><td>Serverless usage policies</td><td>Labels on jobs and resources</td><td>Without a policy, Databricks serverless usage is attributed only to the user or job.</td></tr>
+<tr><td>Shared SQL compute split</td><td><code>attributed_cost</code></td><td><code>total_slot_ms</code> by job label</td><td>Idle time is unattributed on Databricks; on BigQuery idle reserved slots are simply paid.</td></tr>
+<tr><td>Guardrails</td><td>Cluster policies, gateway budgets</td><td>Quotas, spend caps, max bytes billed</td><td>Different scopes: Databricks per compute or endpoint; Google per project and service.</td></tr>
+<tr><td>Discounts</td><td>Commit contract, effective cost</td><td>Slot commitments, CUDs</td><td>Commitments don&#39;t move between platforms; plan migrations around renewal dates.</td></tr>
+<tr><td>AI spend</td><td>Unity Gateway usage and cost tables</td><td>Gemini SKUs in billing export, quotas</td><td>Token prices and units differ per model; compare cost per task, not per token.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> map tag keys to labels, create billing export on day one, and recreate budget filters on labels. <b>Google Cloud → Databricks:</b> turn on system tables and the cost table preview, enforce tags with cluster and usage policies before teams start, and recreate budgets in the account console.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is a DBU, and what else can a Databricks bill include?</summary><p>A Databricks Unit: a normalized unit of processing capability per hour, priced per SKU. Serverless prices include the VMs; on classic compute the cloud provider also bills VMs, disks and networking. Storage is billed by the cloud provider.</p></details><details class="qa"><summary>2. (Basic) Does a Google Cloud budget stop spending?</summary><p>An alerts-only budget does not; it emails or publishes to Pub/Sub, which you can use for automation. Spend cap budgets pause new usage for eligible services at 100%.</p></details><details class="qa"><summary>3. (Intermediate) How do you split the cost of one shared SQL warehouse across teams?</summary><p>Databricks: <code>system.billing.attributed_cost</code> (Beta) gives active DBUs per query and user; map users to teams and report idle time separately. BigQuery: share of <code>total_slot_ms</code> per job label from INFORMATION_SCHEMA.JOBS applied to the reservation cost.</p></details><details class="qa"><summary>4. (Intermediate) When would you move BigQuery from on-demand to editions?</summary><p>When steady scan volume makes slot-hours cheaper than TiB pricing, when you need predictable cost, or when you need edition features. Measure slot usage with JOBS_TIMELINE first, start with a low baseline plus autoscaling, and commit only to the steady part.</p></details><details class="qa"><summary>5. (Senior) Design a chargeback model for 20 teams across both platforms.</summary><p>One FOCUS-like schema in a finance dataset: Databricks <code>system.billing.cost</code> joined to usage tags, and Google billing export with labels. Mandatory owner tags enforced by policies and IaC; shared costs split by attributed cost and slot share; idle and platform overhead allocated by a documented rule; list for trends, effective/net for finance; monthly review and an untagged-spend KPI.</p></details><details class="qa"><summary>6. (Senior) How do you stop an AI agent from overspending?</summary><p>Hard limits first: Unity Gateway per-user and shared budgets that block, endpoint rate limits; Gemini token quotas per project and maxOutputTokens per call. Then attribution (request tags or labels per agent), near-real-time monitoring on <code>system.ai_gateway.cost</code> or Monitoring metrics, loop detection in the agent, smaller models and caching.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which column links <code>system.billing.cost</code> to <code>system.billing.usage</code>?</li>
+<li>What did serverless usage policies used to be called?</li>
+<li>Which Databricks budgets can block usage?</li>
+<li>Which BigQuery quota limits bytes scanned per user per day, and which pricing model does it apply to?</li>
+<li>True or false: Cloud Billing export can back-fill months before you enabled it.</li></ol><details class="qa"><summary>Show answers</summary><ol><li><code>related_usage_record_id</code> joins to <code>usage.record_id</code>.</li><li>Serverless budget policies.</li><li>Budgets with resource type Unity Gateway.</li><li><code>QueryUsagePerUserPerDay</code>; on-demand only.</li><li>False. Enable it early.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Compute pricing models, cluster policies, BigQuery editions in depth</td><td>Both</td><td>Topic 4</td></tr>
+<tr><td>Performance tuning that cuts cost (Photon, clustering, partitioning)</td><td>Both</td><td>Topic 13</td></tr>
+<tr><td>Audit, query history and job monitoring tables</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Genie Agents and Genie Code features</td><td>Databricks</td><td>Topics 6 and 18</td></tr>
+<tr><td>Unity Gateway and Gemini model serving</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Governed tags and labels for governance</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>FOCUS (FinOps Open Cost and Usage Specification) export from Databricks</td><td>Databricks</td><td><b>Not covered; not verified that Databricks offers it.</b> Propose checking for Topic 25 refresh.</td></tr>
+<tr><td>Cloud provider bill for classic Databricks VMs (Compute Engine CUDs for Databricks clusters)</td><td>Both</td><td><b>Only touched here.</b> Propose a short section in Topic 4.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t25-1"><a href="https://docs.databricks.com/aws/en/admin/system-tables/">Databricks: System tables reference</a> (Dec 21, 2026)</li>
+<li id="t25-2"><a href="https://docs.databricks.com/aws/en/admin/system-tables/cost">Databricks: Cost system table reference</a> (Dec 4, 2026)</li>
+<li id="t25-3"><a href="https://docs.databricks.com/aws/en/admin/system-tables/attributed-cost">Databricks: Attributed cost system table reference</a> (Dec 14, 2026)</li>
+<li id="t25-4"><a href="https://docs.databricks.com/aws/en/admin/usage/budget-policies">Databricks: Serverless usage policies</a> (Sep 28, 2026)</li>
+<li id="t25-5"><a href="https://docs.databricks.com/aws/en/admin/account-settings/budgets">Databricks: Budgets</a> (Dec 2, 2026)</li>
+<li id="t25-6"><a href="https://docs.databricks.com/aws/en/ai-gateway/cost-management">Databricks: Unity Gateway cost management</a> (Dec 16, 2026)</li>
+<li id="t25-7"><a href="https://docs.databricks.com/aws/en/ai-gateway/cost-observability">Databricks: Unity Gateway cost observability</a> (Dec 16, 2026)</li>
+<li id="t25-8"><a href="https://docs.databricks.com/aws/en/genie/budgets">Databricks: Genie budgets</a> (Dec 14, 2026)</li>
+<li id="t25-9"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: December 2026 release notes</a> (request-level cost tracking Beta, AI Functions usage tracking, attributed cost Beta)</li>
+<li id="t25-10"><a href="https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery">Google Cloud: Export Cloud Billing data to BigQuery</a></li>
+<li id="t25-11"><a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Google Cloud: Create, edit, or delete budgets and budget alerts</a></li>
+<li id="t25-12"><a href="https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps">Google Cloud: Manage spend cap budgets</a></li>
+<li id="t25-13"><a href="https://docs.cloud.google.com/bigquery/docs/custom-quotas">Google Cloud: Create custom query quotas</a></li>
+<li id="t25-14"><a href="https://docs.cloud.google.com/billing/docs/how-to/finops-hub">Google Cloud: FinOps hub</a> (Dec 10, 2026)</li>
+<li id="t25-15"><a href="https://cloud.google.com/bigquery/pricing">Google Cloud: BigQuery pricing</a></li>
+<li id="t25-16"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas">Google Cloud: Generative AI on Agent Platform quotas and system limits</a> (Nov 20, 2026)</li>
+<li id="t25-17"><a href="https://docs.cloud.google.com/bigquery/docs/information-schema-jobs">Google Cloud: INFORMATION_SCHEMA.JOBS view</a></li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Not opened this turn. Candidates: <i>Cloud FinOps</i> (Storment and Fuller), <i>Google BigQuery: The Definitive Guide</i>.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>.
+<b>Confidence: medium-high</b> for features and statuses (official pages fetched 2026-12-23). <b>Low</b> for all prices in the worked bill: Databricks DBU rates are assumptions, BigQuery edition rates come from Topic 4. Medium for the <code>list_prices.pricing.effective_list.default</code> and <code>attributed_cost</code> column names, the <code>gcloud billing budgets</code> flags, <code>@@query_label</code>, CUD details and the Data Studio billing template (not re-fetched).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Make every cost ownable: tags and serverless usage policies on Databricks, projects and labels on Google Cloud.</li>
+<li>Query cost with SQL: <code>system.billing.usage</code>/<code>cost</code> on Databricks, billing export plus INFORMATION_SCHEMA on Google Cloud.</li>
+<li>Budgets alert; only some controls block: Unity Gateway budgets and rate limits, spend caps, quotas, max bytes billed.</li>
+<li>Split shared compute with attributed cost or slot share, and report idle and untagged spend openly.</li>
+<li>AI spend needs hard limits per user or agent, not just monthly alerts.</li>
+<li>Compare platforms on your own usage profile: BI scan volume and warehouse hours swing the result.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/admin/system-tables/cost">Cost system table</a> · <a href="https://docs.databricks.com/aws/en/admin/usage/budget-policies">Serverless usage policies</a> · <a href="https://docs.databricks.com/aws/en/admin/account-settings/budgets">Budgets</a> · <a href="https://docs.databricks.com/aws/en/ai-gateway/cost-management">Unity Gateway cost management</a></li>
+<li><a href="https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery">Billing export</a> · <a href="https://docs.cloud.google.com/billing/docs/how-to/budgets">Budgets</a> · <a href="https://docs.cloud.google.com/bigquery/docs/custom-quotas">Custom query quotas</a> · <a href="https://docs.cloud.google.com/billing/docs/how-to/finops-hub">FinOps hub</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
