@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 17 — BI and dashboards</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 17</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 17 of 27 — BI and dashboards</h1>
+<p>Dashboards, semantic metrics and BI tool connectivity: AI/BI dashboards, SQL alerts, metric views, Excel and Power BI vs Looker, Data Studio (formerly Looker Studio), Gemini in Looker, BI Engine and Connected Sheets.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for features and Databricks labels, <b>medium</b> for prices (Looker is "call sales"; some rates are assumptions) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Most people in a company never write SQL; they read dashboards and spreadsheets. If every team defines "revenue" differently, numbers disagree and trust disappears.
+BI on a modern platform has three jobs: <b>define metrics once</b> (a semantic layer), <b>show them fast</b> (caching and acceleration), and <b>reach people where they work</b> (dashboards, email, Slack, Excel, Sheets, embedded apps) without losing governance.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: BI is built into the lakehouse. <b>AI/BI dashboards</b> (formerly Lakeview) run on SQL warehouses; metrics live in <b>Unity Catalog metric views</b>; Unity Catalog permissions flow into dashboards, Genie, Excel and Power BI. No per-viewer BI license; you pay for warehouse compute.</li>
+<li><b>Google Cloud</b>: BI is a separate product family on top of BigQuery. <b>Looker</b> is the governed enterprise BI and semantic layer (<b>LookML</b>), licensed per platform and per user; <b>Data Studio</b> is free self-service reporting (Pro is paid); <b>BI Engine</b> speeds up any BI tool on BigQuery; <b>Connected Sheets</b> puts BigQuery behind Google Sheets.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: AI/BI dashboards <a class="cite" href="sources.html#t17-1">[1]</a></h3>
+<ul>
+<li><b>AI/BI dashboards</b> (formerly Lakeview) <span class="badge b-lvl">no release label</span>: a dashboard has a <b>Data</b> tab with <b>datasets</b> (a table, view, metric view or SQL query) and one or more <b>canvas pages</b> with <b>widgets</b> (visualizations, text, filters).
+You can describe a chart in natural language and the AI assistant builds it.</li>
+<li><b>Filters</b>: global, page-level and widget-level; cross-filtering by clicking a chart; drill-through to other pages; <b>parameters</b> inside dataset SQL (value lists for parameters are <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t17-11">[11]</a>).</li>
+<li><b>Custom calculations</b> and level-of-detail expressions add metrics without editing the dataset SQL.</li>
+<li>Every dashboard runs on a <b>SQL warehouse</b> (serverless recommended). Results are cached; dataset materialization is <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t17-11">[11]</a>.</li>
+</ul>
+<h3>Intermediate: publishing, sharing, schedules, alerts</h3>
+<ul>
+<li><b>Draft vs published</b> <a class="cite" href="sources.html#t17-2">[2]</a>: drafts run with each viewer's own permissions. Publishing creates a read-only copy with one of two modes:
+<b>Share data permissions</b> (default, "embedded credentials": every viewer's queries run as the publisher) or <b>Individual data permissions</b> (each viewer's own Unity Catalog permissions, including row filters and masks).</li>
+<li>You can share with <b>account users who have no workspace access</b>; the <b>Consumer access</b> entitlement gives view-only users a simple UI without needing other workspace rights. Viewers can download PDFs.</li>
+<li><b>Schedules and subscriptions</b> <a class="cite" href="sources.html#t17-3">[3]</a>: a dashboard schedule refreshes data and emails a PDF/snapshot to subscribers (users, groups or notification destinations such as Slack or Teams).</li>
+<li><b>Databricks SQL alerts</b> <a class="cite" href="sources.html#t17-4">[4]</a> <span class="badge b-lvl">no release label</span>: a saved query plus a condition (for example <code>value &gt; 100</code>) evaluated on a schedule; notify by email, Slack, webhook. Alerts can query <b>metric views</b> and run as a <b>Lakeflow Jobs</b> task; Genie Code analysis of alerts is <span class="badge b-beta">Beta</span>. Legacy alerts still exist; new work uses the current alerts.</li>
+<li>Dashboards are files: export/import JSON, store in Git folders, deploy with Declarative Automation Bundles, manage through the REST API (Topic 23).</li>
+</ul>
+<h3>Advanced: semantic layer, embedding, external BI, Genie One</h3>
+<ul>
+<li><b>Unity Catalog metric views</b> <a class="cite" href="sources.html#t17-5">[5]</a>: YAML-defined <b>measures</b> and <b>dimensions</b> on a source table; queried with <code>MEASURE(name)</code>; used by dashboards, Genie Agents, alerts and external BI tools. Materialization pre-computes aggregates; relationships and SQL joins of metric views are <span class="badge b-beta">Beta</span>.</li>
+<li><b>Embedding</b> <a class="cite" href="sources.html#t17-6">[6]</a>: <i>basic embedding</i> is an iframe for users who can sign in to Databricks (admins allowlist the host domains; Ask Genie works). <i>Embedding for external users</i> uses a service principal and OAuth tokens minted by your backend; Genie in the iframe isn't supported (use the Genie Conversation API instead). Docs recommend individual data permissions and per-user filtering for external embedding.</li>
+<li><b>Power BI</b> <a class="cite" href="sources.html#t17-7">[7]</a><a class="cite" href="sources.html#t17-8">[8]</a>: connect Power BI Desktop through Partner Connect or manually (Import or DirectQuery; Entra ID SSO or OAuth M2M); a <b>Power BI task</b> in Lakeflow Jobs refreshes published semantic models after data loads; the ADBC driver is <span class="badge b-ok">GA</span>.
+<b>Publishing metric views to Power BI</b> <span class="badge b-ok">GA</span> (Dec 2026, was Beta in Nov) <a class="cite" href="sources.html#t17-8">[8]</a><a class="cite" href="sources.html#t17-11">[11]</a> turns a metric view into a Power BI semantic model with measures translated to DAX, so the metric is defined once in Unity Catalog.</li>
+<li><b>Tableau and others</b> <a class="cite" href="sources.html#t17-9">[9]</a><a class="cite" href="sources.html#t17-12">[12]</a>: Tableau via Partner Connect or the Databricks connector (OAuth); any tool via the <b>Databricks ODBC Driver</b> (formerly Simba Spark ODBC Driver) or JDBC driver pointed at a SQL warehouse.</li>
+<li><b>Excel Add-in</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t17-10">[10]</a><a class="cite" href="sources.html#t17-11">[11]</a>: browse and import Unity Catalog tables or run SQL in Excel (web, Windows, macOS), pivot tables, custom functions, <b>write back</b> to a Unity Catalog table, and Genie inside Excel. <b>Scheduled automatic refresh</b> is <span class="badge b-beta">Public Preview</span>.</li>
+<li><b>Genie One</b> <a class="cite" href="sources.html#t17-13">[13]</a>: the business-user home that finds dashboards, Genie Agents and apps, answers questions and creates artifacts. <b>Dashboards in Genie One</b> are <span class="badge b-beta">Beta</span> <a class="cite" href="sources.html#t17-11">[11]</a>.</li>
+</ul>
+<div class="callout tip"><b class="t">Pick the right publish mode</b><p>Internal broad audience with the same view → share data permissions (simple, cache-friendly). Row-level security or external customers → individual data permissions. Remember: with embedded credentials, anyone who can open the dashboard sees whatever the publisher can see in those datasets.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Looker and Data Studio</h3>
+<ul>
+<li><b>Looker</b> <a class="cite" href="sources.html#t17-14">[14]</a><a class="cite" href="sources.html#t17-15">[15]</a>: enterprise BI with a code-defined semantic layer. Developers write <b>LookML</b>: <b>views</b> (a table plus its dimensions and measures), <b>explores</b> (the joins a user may explore), and <b>models</b> (which explores exist and which database connection to use).
+Looker generates SQL at query time and pushes it down to the database (BigQuery, Databricks, Snowflake and many more). Business users build <b>Looks</b> and <b>dashboards</b> from explores; LookML lives in Git with dev/production modes.</li>
+<li><b>Data Studio</b> (formerly Looker Studio) <a class="cite" href="sources.html#t17-17">[17]</a>: free, self-service report builder with hundreds of connectors (BigQuery native). Reports are owned by individuals unless you use Pro.</li>
+<li><b>Connected Sheets</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t17-20">[20]</a>: analyze BigQuery tables from Google Sheets with pivots, charts and formulas; queries run in BigQuery on your behalf, on demand or on a schedule. Users without BigQuery access can view the sheet but can't refresh it.</li>
+</ul>
+<h3>Intermediate: two Looker flavors, Pro, BI Engine</h3>
+<ul>
+<li><b>Looker (Google Cloud core)</b> <a class="cite" href="sources.html#t17-15">[15]</a> vs <b>Looker (original)</b>: core is provisioned and managed from the Google Cloud console, uses Cloud IAM and simplified BigQuery connectivity, supports VPC-SC and private connections (Enterprise), and is Google-hosted only.
+Original Looker can be Looker-hosted or customer-hosted and may run in other clouds. Core editions: <b>Standard</b> (up to 50 internal users), <b>Enterprise</b> (unlimited users, more security), <b>Embed</b> (adds signed embedding and custom themes). Edition can't be changed after creation.</li>
+<li><b>Data Studio Pro</b> <a class="cite" href="sources.html#t17-18">[18]</a>: organization-owned content linked to a Google Cloud project with IAM, team workspaces, up to 200 delivery schedules per report (email, Google Chat, Slack), chart alerts, CMEK, data residency, Customer Care support, and Gemini in Data Studio.</li>
+<li><b>BI Engine</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t17-19">[19]</a>: an in-memory cache inside BigQuery. You reserve GB of memory per project and region; it accelerates queries from any tool that uses the BigQuery API (Looker, Data Studio, Tableau, Power BI, custom apps). Use <b>preferred tables</b> to focus it. Not used for some features such as wildcard tables or external tables. When it accelerates, the table-read stage costs 0 bytes on-demand or uses no slots.</li>
+</ul>
+<h3>Advanced: embedding, governance, Gemini in Looker</h3>
+<ul>
+<li><b>Signed embedding</b> <a class="cite" href="sources.html#t17-16">[16]</a>: your app creates a signed URL with the user's ID, permissions, models and user attributes; Looker logs that user in to an iframe without a Looker login. Cookieless embedding handles browsers blocking third-party cookies; the Embed SDK adds events. On Looker (Google Cloud core) it requires the <b>Embed edition</b>. Row-level segmentation uses user attributes in LookML <code>access_filter</code>.</li>
+<li><b>Governance</b>: LookML is the single definition of metrics, reviewed in Git and checked with the Content/LookML validators and Continuous Integration. Data Studio calculated fields live per report, so governance relies on certified data sources and Pro team workspaces.</li>
+<li><b>Gemini in Looker</b> <a class="cite" href="sources.html#t17-21">[21]</a>: enabled per feature by an admin. Available: Conversational Analytics (see Topic 18), Visualization Assistant (natural-language chart formatting), Formula Assistant (write Looker expressions for table calculations and custom fields), Explore summaries, starter questions, semantic content search, Advanced Analytics (Python) in data agents.
+In <span class="badge b-beta">Preview</span>: Generate LookML, natural-language query building (Explore Insight Assistant), Admin Assistant. Gemini-assisted GA features (notably Conversational Analytics) are billed by data tokens beyond the included allocation; preview features aren't charged <a class="cite" href="sources.html#t17-21">[21]</a><a class="cite" href="sources.html#t17-22">[22]</a>.</li>
+</ul>
+<div class="callout tip"><b class="t">Which Google tool?</b><p>Governed company-wide metrics, embedding in your product, many databases → Looker. Quick reports on BigQuery for a team → Data Studio (Pro for ownership and scheduling). Analysts who live in spreadsheets → Connected Sheets. Slow dashboards on BigQuery whatever the tool → BI Engine.</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Dashboard authoring assistant: describe a chart, get a widget; Genie Code helps write dataset SQL <a class="cite" href="sources.html#t17-1">[1]</a>.</li>
+<li><b>Ask Genie</b> from a published dashboard opens a Genie Agent scoped to the dashboard's datasets (not in external embedding) <a class="cite" href="sources.html#t17-6">[6]</a>.</li>
+<li><b>Genie in Excel</b> <a class="cite" href="sources.html#t17-10">[10]</a> and Genie One in Excel/Google Sheets; Genie One artifacts and dashboards (<span class="badge b-beta">Beta</span>) <a class="cite" href="sources.html#t17-13">[13]</a>.</li>
+<li>Metric views carry <b>agent metadata</b> (synonyms, display names, formats) so agents pick the right measure <a class="cite" href="sources.html#t17-5">[5]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in Looker</b>: Visualization Assistant, Formula Assistant, Explore summaries, Conversational Analytics and data agents (Topic 18) <a class="cite" href="sources.html#t17-21">[21]</a>.</li>
+<li><b>Gemini in Data Studio</b> (Pro): ask questions, natural-language calculated fields, export to Slides <a class="cite" href="sources.html#t17-18">[18]</a>.</li>
+<li>Looker-managed <b>MCP server</b> and MCP Toolbox expose LookML-governed queries to external agents (see Topic 6).</li></ul></div></div>
+<div class="callout pain"><b class="t">Where AI in BI fails</b><p>Assistants are only as good as the semantic layer. Without metric views or LookML, they guess joins and definitions and produce confident wrong numbers. Both platforms keep AI inside existing permissions (Unity Catalog; Looker roles with <code>gemini_in_looker</code> and <code>access_data</code>), so the risk is wrong answers more than data leaks. Check generated formulas before saving them to a shared dashboard.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one warehouse and one catalog behind every BI surface</div><pre class="mermaid">flowchart LR
+  subgraph UC[&quot;Unity Catalog&quot;]
+    T[&quot;Gold tables&quot;] --&gt; MV[&quot;Metric views&lt;br/&gt;measures + dimensions&quot;]
+  end
+  MV --&gt; DS[&quot;AI/BI dashboard datasets&quot;]
+  T --&gt; DS
+  DS --&gt; WH[&quot;SQL warehouse&lt;br/&gt;serverless + cache&quot;]
+  WH --&gt; PUB[&quot;Published dashboard&lt;br/&gt;shared or individual permissions&quot;]
+  PUB --&gt; SUBS[&quot;Schedules: email, Slack&quot;]
+  PUB --&gt; EMB[&quot;Embedded iframe&lt;br/&gt;internal or external users&quot;]
+  MV --&gt; PBI[&quot;Power BI semantic model&lt;br/&gt;publish metric views&quot;]
+  WH --&gt; XL[&quot;Excel Add-in, Tableau,&lt;br/&gt;ODBC/JDBC tools&quot;]
+  WH --&gt; AL[&quot;SQL alerts&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph UC[&quot;Unity Catalog&quot;]
+    T[&quot;Gold tables&quot;] --&gt; MV[&quot;Metric views&lt;br/&gt;measures + dimensions&quot;]
+  end
+  MV --&gt; DS[&quot;AI/BI dashboard datasets&quot;]
+  T --&gt; DS
+  DS --&gt; WH[&quot;SQL warehouse&lt;br/&gt;serverless + cache&quot;]
+  WH --&gt; PUB[&quot;Published dashboard&lt;br/&gt;shared or individual permissions&quot;]
+  PUB --&gt; SUBS[&quot;Schedules: email, Slack&quot;]
+  PUB --&gt; EMB[&quot;Embedded iframe&lt;br/&gt;internal or external users&quot;]
+  MV --&gt; PBI[&quot;Power BI semantic model&lt;br/&gt;publish metric views&quot;]
+  WH --&gt; XL[&quot;Excel Add-in, Tableau,&lt;br/&gt;ODBC/JDBC tools&quot;]
+  WH --&gt; AL[&quot;SQL alerts&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: semantic layer in Looker, acceleration in BigQuery</div><pre class="mermaid">flowchart LR
+  BQ[&quot;BigQuery tables&quot;] --&gt; BIE[&quot;BI Engine&lt;br/&gt;in-memory reservation&quot;]
+  BQ --&gt; LKML[&quot;LookML model&lt;br/&gt;views, explores&quot;]
+  LKML --&gt; LK[&quot;Looker dashboards&lt;br/&gt;and Looks&quot;]
+  LK --&gt; SE[&quot;Signed embedding&lt;br/&gt;Embed edition&quot;]
+  LK --&gt; GIL[&quot;Gemini in Looker&lt;br/&gt;assistants, agents&quot;]
+  BQ --&gt; DST[&quot;Data Studio reports&lt;br/&gt;free or Pro&quot;]
+  LKML --&gt; DST
+  BQ --&gt; CS[&quot;Connected Sheets&quot;]
+  BIE --&gt; LK
+  BIE --&gt; DST
+  BIE --&gt; EXT[&quot;Tableau, Power BI&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  BQ[&quot;BigQuery tables&quot;] --&gt; BIE[&quot;BI Engine&lt;br/&gt;in-memory reservation&quot;]
+  BQ --&gt; LKML[&quot;LookML model&lt;br/&gt;views, explores&quot;]
+  LKML --&gt; LK[&quot;Looker dashboards&lt;br/&gt;and Looks&quot;]
+  LK --&gt; SE[&quot;Signed embedding&lt;br/&gt;Embed edition&quot;]
+  LK --&gt; GIL[&quot;Gemini in Looker&lt;br/&gt;assistants, agents&quot;]
+  BQ --&gt; DST[&quot;Data Studio reports&lt;br/&gt;free or Pro&quot;]
+  LKML --&gt; DST
+  BQ --&gt; CS[&quot;Connected Sheets&quot;]
+  BIE --&gt; LK
+  BIE --&gt; DST
+  BIE --&gt; EXT[&quot;Tableau, Power BI&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: semantic layer and cost model</div><pre class="mermaid">flowchart TB
+  Q[&quot;Where is the metric defined?&quot;] --&gt; D1[&quot;Databricks: Unity Catalog metric view&quot;]
+  Q --&gt; G1[&quot;Google Cloud: LookML measure&quot;]
+  D1 --&gt; D2[&quot;Dashboards, Genie, alerts,&lt;br/&gt;Excel, Power BI publish&quot;]
+  G1 --&gt; G2[&quot;Looker, Data Studio via&lt;br/&gt;Looker connector, Gemini&quot;]
+  D2 --&gt; P[&quot;Pay: warehouse compute,&lt;br/&gt;no viewer license&quot;]
+  G2 --&gt; P2[&quot;Pay: Looker platform + per user,&lt;br/&gt;plus BigQuery compute&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  Q[&quot;Where is the metric defined?&quot;] --&gt; D1[&quot;Databricks: Unity Catalog metric view&quot;]
+  Q --&gt; G1[&quot;Google Cloud: LookML measure&quot;]
+  D1 --&gt; D2[&quot;Dashboards, Genie, alerts,&lt;br/&gt;Excel, Power BI publish&quot;]
+  G1 --&gt; G2[&quot;Looker, Data Studio via&lt;br/&gt;Looker connector, Gemini&quot;]
+  D2 --&gt; P[&quot;Pay: warehouse compute,&lt;br/&gt;no viewer license&quot;]
+  G2 --&gt; P2[&quot;Pay: Looker platform + per user,&lt;br/&gt;plus BigQuery compute&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: one revenue metric for Power BI and dashboards <span class="badge b-ok">from a published source</span> <a class="cite" href="sources.html#t17-8">[8]</a></h3>
+<p>The Databricks doc describes publishing a Unity Catalog metric view to Power BI as a semantic model so the same measure definitions serve both tools.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Finance defines <code>net_revenue</code> once in a metric view; AI/BI dashboards and Genie query it; the metric view is published to Power BI where measures become DAX.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Equivalent: <code>measure: net_revenue</code> in LookML; Looker dashboards and Conversational Analytics use it; Data Studio reaches it through the Looker connector. Power BI users would query BigQuery directly, outside LookML.</li></ul></div></div>
+<h3>Scenario B: SaaS company embeds analytics for 2,000 customers <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>External embedding with a service principal; backend mints OAuth tokens per session; individual data permissions plus row filters on <code>tenant_id</code>. No per-viewer licenses; cost is warehouse uptime.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Looker (Google Cloud core) Embed edition; signed embed URLs pass <code>tenant_id</code> as a user attribute; <code>access_filter</code> in the explore; custom themes. Embed users are licensed; BI Engine reservation keeps tiles fast.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Over-exposure through embedded credentials</b>: viewers see all rows the publisher can see.</td><td>Published with "Share data permissions" on sensitive data; audit who viewed.</td><td>Use individual data permissions, row filters, or a narrower dataset.</td></tr>
+<tr><td>2</td><td><b>Metric drift</b>: the same KPI differs across dashboards, Excel and Power BI.</td><td>Same metric name, different SQL in datasets or reports.</td><td>Metric views (publish to Power BI) or LookML measures; ban ad-hoc copies of certified metrics.</td></tr>
+<tr><td>3</td><td><b>Slow dashboards</b> on large tables.</td><td>Query history / Looker query tracker shows long queries; BI Engine statistics show "not accelerated".</td><td>Serverless warehouse with caching, materialization of metric views; BI Engine preferred tables, Looker aggregate awareness, partitioning.</td></tr>
+<tr><td>4</td><td><b>Warehouse never stops</b> because schedules and viewers keep it warm.</td><td>Warehouse uptime vs query time in system tables.</td><td>Short auto-stop, fewer refresh schedules, shared cache; align schedules.</td></tr>
+<tr><td>5</td><td><b>License sprawl</b>: paying Looker or Pro seats for occasional viewers.</td><td>User activity in System Activity / Pro admin vs license count.</td><td>Downgrade to Viewer users, scheduled delivery instead of seats, Data Studio free tier for non-sensitive reports.</td></tr>
+<tr><td>6</td><td><b>Orphaned reports</b> when the creator leaves.</td><td>Data Studio reports owned by deactivated users; Databricks dashboards owned by removed users.</td><td>Data Studio Pro project ownership; on Databricks transfer ownership and keep dashboards in Git/bundles.</td></tr>
+<tr><td>7</td><td><b>Connected Sheets refreshes fail</b> under VPC Service Controls.</td><td>Scheduled refresh errors.</td><td>Configure ingress and the documented egress rule for the Sheets project; avoid end-user-context access levels for scheduled refresh.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build one governed metric and a dashboard on each platform. Databricks uses the <code>samples</code> catalog; Google Cloud uses a public dataset. BI Engine and Looker are paid.</p>
+<h3>Databricks</h3>
+<p>1. Create a metric view (YAML spec version may differ in your workspace; verify against the current doc):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> main.t17;
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW main.t17.trip_metrics
+WITH METRICS LANGUAGE YAML <span class="k">AS</span> $$
+version: 1.1
+source: samples.nyctaxi.trips
+dimensions:
+  - name: pickup_zip
+    expr: pickup_zip
+  - name: pickup_day
+    expr: DATE_TRUNC(<span class="s">&#x27;DAY&#x27;</span>, tpep_pickup_datetime)
+measures:
+  - name: trips
+    expr: COUNT(1)
+  - name: avg_fare
+    expr: AVG(fare_amount)
+$$;
+
+<span class="k">SELECT</span> pickup_zip, MEASURE(trips) <span class="k">AS</span> trips, MEASURE(avg_fare) <span class="k">AS</span> avg_fare
+<span class="k">FROM</span> main.t17.trip_metrics <span class="k">GROUP</span> <span class="k">BY</span> pickup_zip <span class="k">ORDER</span> <span class="k">BY</span> trips <span class="k">DESC</span> <span class="k">LIMIT</span> 5;</code></pre></div>
+<p><b>Expected:</b> 5 rows of zip codes with trip counts and average fares.</p>
+<p>2. Dashboard: <b>New → Dashboard</b>; Data tab → add <code>main.t17.trip_metrics</code> as a dataset; Canvas → add a bar chart (pickup_day × trips) and a filter on pickup_zip; <b>Publish</b> with "Individual data permissions"; add a schedule that emails you daily.</p>
+<p>3. Alert: <b>New → Alert</b>, query <code>SELECT MEASURE(trips) AS t FROM main.t17.trip_metrics</code>, condition <code>t &gt; 0</code>, schedule hourly, notify yourself. Expected: one triggered email.</p>
+<p>4. Optional, automate with the CLI (command group <code>lakeview</code>; flags can change, so check <code>databricks lakeview publish --help</code>):</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">databricks</span> lakeview list
+<span class="k">databricks</span> lakeview get &lt;dashboard-id&gt; &gt; t17_dashboard.json
+<span class="k">databricks</span> lakeview publish &lt;dashboard-id&gt; <span class="n">--warehouse-id</span> &lt;wh-id&gt; <span class="n">--embed-credentials</span>=false</code></pre></div>
+<p><b>Cleanup:</b> delete the alert and dashboard in the UI (or <code>databricks lakeview trash &lt;id&gt;</code>), then:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">DROP</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">EXISTS</span> main.t17 <span class="k">CASCADE</span>;</code></pre></div>
+<h3>Google Cloud</h3>
+<p>1. BI Engine reservation (paid, billed per GB-hour) and a preferred table:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> t17 OPTIONS (location = <span class="s">&#x27;US&#x27;</span>);
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> t17.trips <span class="k">AS</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> `bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022` <span class="k">LIMIT</span> 1000000;
+
+ALTER BI_CAPACITY `PROJECT_ID.region-us.default`
+SET OPTIONS (size_gb = 1, preferred_tables = [<span class="s">&#x27;PROJECT_ID.t17.trips&#x27;</span>]);
+
+<span class="k">SELECT</span> <span class="k">DATE</span>(pickup_datetime) <span class="k">AS</span> d, COUNT(*) <span class="k">AS</span> trips, AVG(fare_amount) <span class="k">AS</span> avg_fare
+<span class="k">FROM</span> t17.trips <span class="k">GROUP</span> <span class="k">BY</span> d <span class="k">ORDER</span> <span class="k">BY</span> d;
+
+<span class="c">-- Check acceleration of the last query</span>
+<span class="k">SELECT</span> job_id, bi_engine_statistics.bi_engine_mode
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS_BY_USER
+<span class="k">WHERE</span> creation_time &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 10 MINUTE)
+<span class="k">ORDER</span> <span class="k">BY</span> creation_time <span class="k">DESC</span> <span class="k">LIMIT</span> 1;</code></pre></div>
+<p><b>Expected:</b> <code>bi_engine_mode</code> = <code>FULL</code> (or <code>PARTIAL</code>) after the cache warms; re-run if it shows <code>DISABLED</code> the first time.</p>
+<p>2. Data Studio (free): <b>Create → Report → BigQuery</b>, pick <code>t17.trips</code>, add a time series of trips; the same BI Engine reservation accelerates it.</p>
+<p>3. Looker (needs an instance, paid): in Development Mode add a view and explore, then commit and deploy.</p>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># views/trips.view.lkml</span>
+view: trips {
+  sql_table_name: `PROJECT_ID.t17.trips` ;;
+  dimension_group: pickup { type: time  timeframes: [date, week, month]  sql: ${TABLE}.pickup_datetime ;; }
+  measure: trips    { type: count }
+  measure: avg_fare { type: average  sql: ${TABLE}.fare_amount ;;  value_format_name: usd }
+}
+<span class="c"># models/t17.model.lkml</span>
+connection: <span class="s">&quot;bigquery_conn&quot;</span>
+include: <span class="s">&quot;/views/*.view.lkml&quot;</span>
+explore: trips {}</code></pre></div>
+<p><b>Expected:</b> the <i>trips</i> explore shows Pickup Date and the two measures; save a dashboard tile. Try the Visualization Assistant ("make bars green, show data labels").</p>
+<p>4. Connected Sheets: in Google Sheets, <b>Data → Data connectors → Connect to BigQuery</b>, choose <code>t17.trips</code>, build a pivot table.</p>
+<p><b>Cleanup:</b></p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code>ALTER BI_CAPACITY `PROJECT_ID.region-us.default` SET OPTIONS (size_gb = 0);
+<span class="k">DROP</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">EXISTS</span> t17 <span class="k">CASCADE</span>;</code></pre></div></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Dashboard tool license</td><td>None for AI/BI dashboards; viewers can be account users with the Consumer access entitlement <a class="cite" href="sources.html#t17-2">[2]</a></td><td>Looker: platform edition (annual, "call sales") + Developer/Standard/Viewer user licenses <a class="cite" href="sources.html#t17-22">[22]</a>. Data Studio: free; Pro: per-user subscription</td></tr>
+<tr><td>Query compute</td><td>SQL warehouse DBUs (serverless per second while running)</td><td>BigQuery on-demand bytes or edition slots</td></tr>
+<tr><td>Acceleration</td><td>Warehouse result cache, metric view materialization (compute + storage)</td><td>BI Engine per GB-hour of reserved memory <a class="cite" href="sources.html#t17-19">[19]</a>; Looker caching/PDTs</td></tr>
+<tr><td>AI features</td><td>Genie and assistant usage on serverless compute</td><td>Conversational Analytics billed by data tokens above the per-user monthly allocation; preview features free <a class="cite" href="sources.html#t17-21">[21]</a><a class="cite" href="sources.html#t17-22">[22]</a></td></tr>
+<tr><td>Excel/Sheets</td><td>Excel Add-in has no separate fee found; uses warehouse compute</td><td>Connected Sheets runs BigQuery queries billed to the chosen project</td></tr>
+<tr><td>Third-party BI</td><td>Power BI/Tableau licenses separate</td><td>Same</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: 20 authors, 500 viewers (estimate, not a quote)</b><p><b>Assumptions (not vendor quotes):</b> Databricks serverless SQL at $0.70/DBU and a Medium warehouse at 24 DBU/hour running 10 h/day, 22 days/month; Data Studio Pro at $9 per user per month; BI Engine at about $0.04 per GB-hour; Looker list prices are not public, so only the formula is shown.</p>
+<ul><li><b>Databricks:</b> 24 × 10 × 22 × $0.70 ≈ <b>$3,700/month</b>, no per-viewer cost. Auto-stop and fewer refreshes lower it.</li>
+<li><b>Data Studio Pro + BigQuery:</b> 520 × $9 ≈ <b>$4,700/month</b> licenses + 10 GB BI Engine × 730 h × $0.04 ≈ <b>$290</b> + BigQuery query cost.</li>
+<li><b>Looker (Google Cloud core):</b> platform fee + 20 Developer/Standard + 500 Viewer licenses (contract) + BigQuery compute. Usually the highest fixed cost, but with the strongest semantic layer and embedding.</li>
+<li>Free Data Studio (no Pro) costs only BigQuery queries, but reports belong to individuals.</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Semantic layer</td><td>Unity Catalog metric views (YAML)</td><td>LookML views/explores/models</td><td>LookML joins and derived tables need manual redesign; no automatic converter found.</td></tr>
+<tr><td>Dashboard</td><td>AI/BI dashboard</td><td>Looker dashboard / Data Studio report</td><td>Rebuild visuals; no import path between them.</td></tr>
+<tr><td>Data source</td><td>Dataset (SQL or table)</td><td>Explore / Data Studio data source</td><td>Data Studio calculated fields must move into the metric layer.</td></tr>
+<tr><td>Row security</td><td>Unity Catalog row filters + individual permissions</td><td>LookML <code>access_filter</code> + user attributes; BigQuery row policies</td><td>Looker queries often run as a service account, so BigQuery row policies don't see the end user.</td></tr>
+<tr><td>Delivery</td><td>Schedules and subscriptions</td><td>Looker schedules, Pro delivery schedules</td><td>Recreate recipients and formats.</td></tr>
+<tr><td>Alerts</td><td>Databricks SQL alerts</td><td>Looker alerts, Data Studio Pro chart alerts</td><td>Thresholds and schedules differ.</td></tr>
+<tr><td>Embedding</td><td>External embedding with service principal + OAuth</td><td>Signed embedding (Embed edition)</td><td>Different token flows; rewrite the backend.</td></tr>
+<tr><td>Acceleration</td><td>Warehouse cache, materialization</td><td>BI Engine, aggregate awareness</td><td>Re-tune; don't assume the same caching behavior.</td></tr>
+<tr><td>Spreadsheet</td><td>Excel Add-in</td><td>Connected Sheets</td><td>Excel vs Google Sheets users.</td></tr>
+</tbody></table>
+<p><b>Looker → Databricks:</b> keep Looker if users like it (Looker has a Databricks dialect) and point it at a SQL warehouse; or move measures into metric views and rebuild dashboards in AI/BI. <b>Databricks → Google Cloud:</b> translate metric views into LookML measures, recreate dashboards in Looker or Data Studio, and add BI Engine for interactive speed.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What are the parts of an AI/BI dashboard?</summary><p>Datasets (tables, views, metric views or SQL) on the Data tab, and canvas pages with widgets (visualizations, text, filters). It runs on a SQL warehouse and can be published, scheduled and embedded.</p></details><details class="qa"><summary>2. (Basic) What is LookML?</summary><p>Looker's modeling language: views define dimensions and measures over a table; explores define allowed joins; models bind explores to a connection. Looker generates SQL from it, so metrics are defined once and version-controlled in Git.</p></details><details class="qa"><summary>3. (Intermediate) Explain the two publish modes for Databricks dashboards and when to use each.</summary><p>Share data permissions: queries run as the publisher; simple, cache-friendly, good for broad internal audiences with the same view. Individual data permissions: each viewer's Unity Catalog permissions apply; needed for row-level security and external users.</p></details><details class="qa"><summary>4. (Intermediate) What does BI Engine do and how is it billed?</summary><p>An in-memory cache for BigQuery that accelerates queries from any BigQuery API client. You reserve memory per project and region and pay per GB-hour; accelerated table-read stages scan 0 bytes on-demand or use no slots.</p></details><details class="qa"><summary>5. (Senior) Your CFO wants the same revenue number in Power BI, Excel and internal dashboards on Databricks. Design it.</summary><p>Gold table → Unity Catalog metric view with certified measures and agent metadata; AI/BI dashboards and Genie query it; publish the metric view to Power BI (GA) so DAX measures come from it; Excel Add-in reads the metric view; permissions and lineage in Unity Catalog; materialization for speed; CI on the YAML.</p></details><details class="qa"><summary>6. (Senior / system design) Choose between Looker and Data Studio for an embedded, multi-tenant product on BigQuery.</summary><p>Looker (Google Cloud core) Embed edition: signed embedding with user attributes and access filters per tenant, custom themes, governed LookML, Embed SDK, API quotas sized for embed traffic, BI Engine for latency. Data Studio has no comparable signed multi-tenant embedding, so it fits internal or public reports, not per-tenant product analytics.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What was Data Studio called before?</li>
+<li>Which Looker (Google Cloud core) edition is required for signed embedding?</li>
+<li>What is the release status of publishing metric views to Power BI?</li>
+<li>Name two Gemini in Looker features that are still Preview.</li>
+<li>Which Databricks feature lets Excel users write data back to Unity Catalog?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Looker Studio.</li><li>Embed edition.</li><li>GA (Dec 2026).</li><li>Any two of: Generate LookML, natural-language query creation (Explore Insight Assistant), Admin Assistant.</li><li>The Databricks Excel Add-in (write-back).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Genie Agents, Conversational Analytics, data agents</td><td>Both</td><td>Topic 18</td></tr>
+<tr><td>SQL warehouses, BigQuery editions and slots</td><td>Both</td><td>Topics 8 and 9</td></tr>
+<tr><td>Row filters, column masks, BigQuery row policies</td><td>Both</td><td>Topics 14 and 15</td></tr>
+<tr><td>Dashboards in Git and bundles, LookML CI</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>Databricks Apps / custom data apps, Looker extensions</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Looker MCP server, MCP Toolbox</td><td>Google Cloud</td><td>Topic 6</td></tr>
+<tr><td>Sharing metric views through OpenSharing</td><td>Databricks</td><td>Topic 16</td></tr>
+<tr><td>Looker Marketplace, Looker Blocks, extension framework</td><td>Google Cloud</td><td><b>Not covered.</b> Proposed: Topic 21.</td></tr>
+<tr><td>Third-party BI (Sigma, ThoughtSpot) partner details</td><td>Both</td><td><b>Not covered.</b> Out of scope; listed in Partner Connect.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t17-1"><a href="https://docs.databricks.com/aws/en/dashboards/">Databricks: Dashboards</a> (Nov 5, 2026)</li>
+<li id="t17-2"><a href="https://docs.databricks.com/aws/en/dashboards/share/share">Databricks: Share a dashboard</a> (Nov 5, 2026)</li>
+<li id="t17-3"><a href="https://docs.databricks.com/aws/en/dashboards/schedule-subscribe">Databricks: Manage scheduled dashboard updates and subscriptions</a> (Dec 6, 2026)</li>
+<li id="t17-4"><a href="https://docs.databricks.com/aws/en/sql/user/alerts/">Databricks: Databricks SQL alerts</a> (Nov 18, 2026)</li>
+<li id="t17-5"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Databricks: Unity Catalog metric views</a> (Nov 24, 2026)</li>
+<li id="t17-6"><a href="https://docs.databricks.com/aws/en/dashboards/share/embedding/">Databricks: Embed a dashboard</a> (Oct 9, 2026)</li>
+<li id="t17-7"><a href="https://docs.databricks.com/aws/en/partners/bi/power-bi">Databricks: Connect Power BI to Databricks</a> (Dec 15, 2026)</li>
+<li id="t17-8"><a href="https://docs.databricks.com/aws/en/partners/bi/power-bi/publish-metric-views">Databricks: Publish metric views to Power BI</a> (Dec 17, 2026)</li>
+<li id="t17-9"><a href="https://docs.databricks.com/aws/en/partners/bi/tableau">Databricks: Connect Tableau and Databricks</a> (Dec 15, 2026)</li>
+<li id="t17-10"><a href="https://docs.databricks.com/aws/en/integrations/excel">Databricks: Connect to Databricks from Microsoft Excel</a> (Dec 15, 2026)</li>
+<li id="t17-11"><a href="https://docs.databricks.com/aws/en/release-notes/product/">Databricks: Platform release notes</a></li>
+<li id="t17-12"><a href="https://docs.databricks.com/aws/en/integrations/jdbc-odbc-bi">Databricks: Databricks ODBC and JDBC drivers</a> (Sep 11, 2026)</li>
+<li id="t17-13"><a href="https://docs.databricks.com/aws/en/genie-one/">Databricks: Genie One</a> (Dec 15, 2026)</li>
+<li id="t17-14"><a href="https://docs.cloud.google.com/looker/docs/what-is-lookml">Google Cloud: Introduction to LookML</a> (2026-12-10)</li>
+<li id="t17-15"><a href="https://docs.cloud.google.com/looker/docs/looker-core-overview">Google Cloud: Looker (Google Cloud core) overview</a> (2026-12-10)</li>
+<li id="t17-16"><a href="https://docs.cloud.google.com/looker/docs/signed-embedding">Google Cloud: Signed embedding</a></li>
+<li id="t17-17"><a href="https://docs.cloud.google.com/data-studio">Google Cloud: Data Studio documentation</a> (2026-12-23)</li>
+<li id="t17-18"><a href="https://docs.cloud.google.com/data-studio/about-pro">Google Cloud: About Data Studio Pro</a> (2026-12-10)</li>
+<li id="t17-19"><a href="https://docs.cloud.google.com/bigquery/docs/bi-engine-intro">Google Cloud: Introduction to BI Engine</a> (2026-12-10)</li>
+<li id="t17-20"><a href="https://docs.cloud.google.com/bigquery/docs/connected-sheets">Google Cloud: Use Connected Sheets</a> (2026-12-10)</li>
+<li id="t17-21"><a href="https://docs.cloud.google.com/looker/docs/gemini-overview-looker">Google Cloud: Gemini in Looker overview</a> (2026-12-11)</li>
+<li id="t17-22"><a href="https://cloud.google.com/looker/pricing">Google Cloud: Looker pricing</a></li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles (not opened, none of their content used): <i>Google BigQuery: The Definitive Guide</i>; <i>Storytelling with Data</i>.</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenario A follows the Databricks publish-metric-views doc; Scenario B is <i>made up for illustration</i>.
+<b>Confidence: high</b> for features and Databricks labels (docs and release notes); <b>medium</b> for costs (Looker prices are "call sales"; Databricks DBU rate, Data Studio Pro seat price and BI Engine GB-hour rate in the example are assumptions) and for the CLI flags in the Databricks lab.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks puts BI inside the lakehouse: no viewer licenses, metrics in Unity Catalog metric views, cost = warehouse compute.</li>
+<li>Google Cloud splits BI into Looker (governed, licensed), Data Studio (free/Pro), Connected Sheets and BI Engine (acceleration for any tool).</li>
+<li>Define metrics once: metric views (and publish to Power BI) or LookML; AI assistants depend on it.</li>
+<li>Choose publish/embedding mode by audience: embedded credentials are convenient but expose the publisher's view.</li>
+<li>Gemini in Looker features are mixed GA/Preview; Conversational Analytics is billed by data tokens.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/dashboards/">AI/BI dashboards</a> · <a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views">Metric views</a> · <a href="https://docs.databricks.com/aws/en/dashboards/share/embedding/">Embedding</a> · <a href="https://docs.databricks.com/aws/en/integrations/excel">Excel Add-in</a></li>
+<li><a href="https://docs.cloud.google.com/looker/docs/what-is-lookml">LookML</a> · <a href="https://docs.cloud.google.com/looker/docs/signed-embedding">Signed embedding</a> · <a href="https://docs.cloud.google.com/bigquery/docs/bi-engine-intro">BI Engine</a> · <a href="https://docs.cloud.google.com/data-studio/about-pro">Data Studio Pro</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
