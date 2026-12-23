@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 26 — Capstone A: real-time lakehouse plus ML and agent platform on Databricks</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 26</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters: business case and requirements</a></li><li><a href="#databricks">2. Databricks design: MVP → full platform → production hardening</a></li><li><a href="#gcp">3. Google Cloud design: MVP → full platform → production hardening</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Customer variants</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab: minimal end-to-end skeleton</a></li><li><a href="#cost">9. Cost: monthly estimate for the reference system</a></li><li><a href="#migration">10. Migration: phased plan</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span><span class="badge b-lvl">Capstone</span>
+<h1>Topic 26 of 27 — Capstone A: real-time lakehouse plus ML and agent platform on Databricks</h1>
+<p>A design exercise: build one omnichannel-retail data, ML and agent platform end to end on Databricks, layer by layer from MVP to production, with the matching Google Cloud design at the same depth.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium</b> (design is our own; product facts are from current docs) · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters: business case and requirements</h2>
+<p>Up to now each topic taught one capability. Real projects need all of them at once, and the hard part is the <b>seams</b>: who owns the table between ingestion and BI,
+where PII gets masked, which identity an agent uses, what happens when a region fails, and who pays. This capstone puts topics 1–25 together into one reference system.
+Everything about the company below is <b>made up for illustration</b>; the product facts are from current official docs.</p>
+<h3>The business case</h3>
+<p><b>"Northwind Omni"</b>, an omnichannel retailer (stores, web, app), wants to: cut stock-outs with better demand forecasts, give 200 analysts one governed set of numbers,
+let store and category managers ask questions in plain language, and deflect customer-service contacts with an AI agent that can answer order and policy questions.
+Today it has nightly batch extracts, three copies of "revenue", and no ML in production.</p>
+<h3>Requirements</h3>
+<table><thead><tr><th>#</th><th>Requirement</th><th>Target (assumed for the exercise)</th><th>Main topics</th></tr></thead><tbody>
+<tr><td>a</td><td>Real-time clickstream and order events</td><td>~5 TB/day, peaks 3× average; event to bronze &lt; 1 minute</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a></td></tr>
+<tr><td>b</td><td>CDC from operational Postgres (orders) and Oracle (ERP, inventory)</td><td>Change to silver &lt; 5 minutes; deletes propagated</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="22-operational-data.html">Topic 22</a></td></tr>
+<tr><td>c</td><td>Medallion lakehouse with quality checks</td><td>Bronze/silver/gold; failed rows quarantined, not lost</td><td><a href="03-storage-foundations.html">Topic 3</a>, <a href="08-batch-etl-medallion.html">Topic 8</a>, <a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a></td></tr>
+<tr><td>d</td><td>BI dashboards and governed metrics</td><td>One definition of revenue, margin, conversion; 200 analysts, ~40 concurrent</td><td><a href="14-catalog-lineage-semantic.html">Topic 14</a>, <a href="17-bi-dashboards.html">Topic 17</a></td></tr>
+<tr><td>e</td><td>Demand forecasting with feature store, serving, monitoring</td><td>Daily forecast per store × SKU; online lookups &lt; 100 ms</td><td><a href="20-classic-ml-mlops.html">Topic 20</a></td></tr>
+<tr><td>f</td><td>RAG customer-service agent + business-user analytics agent</td><td>Grounded answers with citations; no PII leaks; p95 &lt; 5 s</td><td><a href="18-conversational-analytics.html">Topic 18</a>, <a href="19-unstructured-multimodal.html">Topic 19</a>, <a href="21-genai-agents.html">Topic 21</a></td></tr>
+<tr><td>g</td><td>Governance with PII masking</td><td>Email, phone, address masked for analysts; audit everything</td><td><a href="15-governance-security.html">Topic 15</a>, <a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a></td></tr>
+<tr><td>h</td><td>CI/CD, observability, DR, FinOps guardrails</td><td>Everything as code; RPO 15 min / RTO 4 h for tier-1 data; budget alerts per team</td><td><a href="12-orchestration.html">Topic 12</a>, <a href="23-devops-cicd.html">Topic 23</a>, <a href="24-observability-dr.html">Topic 24</a>, <a href="25-finops.html">Topic 25</a></td></tr>
+</tbody></table>
+<p>Team: 50 data engineers, 200 analysts, a small ML team, one platform team.</p>
+<div class="callout info"><b class="t">Mental model</b><p>Use the Databricks reference architecture swim lanes <a class="cite" href="sources.html#t26-1">[1]</a> as a checklist: <b>Source → Ingest → Transform → Query/Process → Serve → Analysis</b>, on one <b>Storage</b> layer,
+with <b>Unity Catalog</b> (the governance layer) across all of them. Build it in three passes: an <b>MVP</b> that proves one data path end to end, an <b>intermediate</b> platform that adds every requirement,
+and <b>production hardening</b> (security, DR, cost, operations) guided by the well-architected framework <a class="cite" href="sources.html#t26-2">[2]</a> and the production planning guide <a class="cite" href="sources.html#t26-3">[3]</a>.
+Google Cloud uses the same passes with different services (section 3 and <a href="27-capstone-gcp.html">Topic 27</a>).</p></div></section><section class="card" id="databricks"><h2>2. Databricks design: MVP → full platform → production hardening</h2>
+<p>Each layer below says <i>what</i>, <i>why</i>, and which topic teaches the details. Status badges are from the course status data (checked 2026-12-23).</p>
+<h3>Basic: the MVP (weeks 1–6) — one path from event to dashboard</h3>
+<ul>
+<li><b>Account and workspaces</b> (<a href="01-platform-overview.html">Topic 1</a>, <a href="04-compute.html">Topic 4</a>): one Unity Catalog metastore per region, three workspaces (dev, staging, prod) bound to it. Serverless compute everywhere you can
+(no cluster sizing to learn on day one). Catalogs per environment: <code>retail_dev</code>, <code>retail_prod</code>.</li>
+<li><b>(a) Events</b> (<a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a>): web and app backends push clickstream and order events with <b>Zerobus Ingest</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t26-4">[4]</a>, a push API that writes records straight into a Unity Catalog
+Delta table with no message bus to run. Records usually land within seconds. If the company already runs Kafka, read it with a streaming table instead (Zerobus also has managed streaming connectors <a class="cite" href="sources.html#t26-4">[4]</a>).</li>
+<li><b>(c) Medallion</b> (<a href="03-storage-foundations.html">Topic 3</a>, <a href="08-batch-etl-medallion.html">Topic 8</a>, <a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a>): one <b>Lakeflow pipeline</b> (formerly Delta Live Tables) <span class="badge b-lvl">no release label</span>: bronze = the Zerobus tables; silver = streaming tables with
+<b>expectations</b> (row-level quality rules: warn, drop, or fail); gold = materialized views for daily sales. Delta tables with liquid clustering on <code>event_date, store_id</code> (<a href="13-performance-tuning.html">Topic 13</a>).</li>
+<li><b>(d) BI</b> (<a href="17-bi-dashboards.html">Topic 17</a>): one <b>AI/BI dashboard</b> (formerly Lakeview) on a serverless SQL warehouse.</li>
+<li><b>(g) Governance baseline</b> (<a href="15-governance-security.html">Topic 15</a>): groups from your identity provider, grants on catalogs/schemas, a <b>column mask</b> on <code>email</code>.</li>
+<li><b>(h) Code</b> (<a href="05-developer-workspace.html">Topic 5</a>, <a href="23-devops-cicd.html">Topic 23</a>): everything in Git, deployed with <b>Declarative Automation Bundles</b> (formerly Databricks Asset Bundles) <span class="badge b-lvl">no release label</span>. The lab in section 8 is this MVP.</li>
+</ul>
+<h3>Intermediate: the full platform (months 2–4) — every requirement</h3>
+<ul>
+<li><b>(b) CDC</b> (<a href="07-data-ingestion.html">Topic 7</a>, <a href="22-operational-data.html">Topic 22</a>): <b>Lakeflow Connect</b> <span class="badge b-lvl">no release label</span> database connectors for PostgreSQL and Oracle <a class="cite" href="sources.html#t26-5">[5]</a>. A database connector runs an <b>ingestion gateway</b> (classic compute near the
+source that reads the change log into staging storage) plus a serverless pipeline that applies changes to UC tables. Connector maturity differs by source; Oracle integrated CDC
+became GA in December 2026 (course status data). Downstream, <b>AUTO CDC</b> (formerly APPLY CHANGES) builds SCD type 1/2 silver tables from change feeds.</li>
+<li><b>(c) Quality</b> (<a href="11-data-quality.html">Topic 11</a>): expectations in pipelines for known rules; <b>data quality monitoring</b> with anomaly detection <span class="badge b-ok">GA</span> for freshness and volume on gold tables;
+<b>data profiling</b> (formerly Lakehouse Monitoring) for drift in key columns.</li>
+<li><b>(d) Semantic layer</b> (<a href="14-catalog-lineage-semantic.html">Topic 14</a>, <a href="17-bi-dashboards.html">Topic 17</a>): <b>metric views</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t26-6">[6]</a> define revenue, margin and conversion once (YAML: source, dimensions, measures; joins are <span class="badge b-beta">Beta</span>).
+Dashboards, Genie and external BI tools (Power BI, Tableau, Sigma) query the same definitions. <b>Unity Ontology</b> <span class="badge b-ok">GA</span> (formerly Genie Ontology) maps business concepts
+(customer, store, product) to tables so agents understand the domain.</li>
+<li><b>(f) Business-user agent</b> (<a href="18-conversational-analytics.html">Topic 18</a>): <b>Genie Agents</b> (formerly Genie Spaces) <span class="badge b-lvl">no release label</span> over the metric views, with sample questions and verified SQL; business users reach them in
+<b>Genie One</b> (formerly Databricks One) <span class="badge b-lvl">no release label</span>.</li>
+<li><b>(e) ML</b> (<a href="20-classic-ml-mlops.html">Topic 20</a>): features as UC tables in the <b>feature store</b> (time-series feature tables keyed by store, SKU, date); training tracked in <b>MLflow</b>; models in UC model registry
+with aliases (<code>@champion</code>); daily batch scoring job writing <code>gold.demand_forecast</code>; a <b>Model Serving</b> endpoint <span class="badge b-lvl">no release label</span> for what-if forecasts called by planning apps,
+with the online feature store for sub-100 ms lookups (last announced Public Preview).</li>
+<li><b>(f) Customer-service RAG agent</b> (<a href="19-unstructured-multimodal.html">Topic 19</a>, <a href="21-genai-agents.html">Topic 21</a>): policy PDFs and help articles parsed into a UC table, chunked and indexed in <b>Databricks AI Search</b> (formerly Mosaic AI Vector Search) <span class="badge b-lvl">no release label</span>;
+an agent built with <b>Agent Bricks</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t26-7">[7]</a> that retrieves policies and calls a UC function to look up order status. Conversation memory and order lookups use <b>Lakebase Postgres</b> <span class="badge b-lvl">no release label</span>
+(managed Postgres, <a href="22-operational-data.html">Topic 22</a>). All model, MCP and tool calls go through <b>Unity Gateway</b> <span class="badge b-ok">GA</span> (formerly AI Gateway) for permissions, rate limits, guardrails and logging.
+Use Genie Agents instead of the legacy Supervisor Agent / Knowledge Assistant.</li>
+<li><b>(h) Orchestration</b> (<a href="12-orchestration.html">Topic 12</a>): Lakeflow Jobs (formerly Workflows) chain CDC → gold → feature refresh → batch scoring → dashboard refresh, with table-update triggers.</li>
+</ul>
+<h3>Advanced: production hardening (months 4–6)</h3>
+<ul>
+<li><b>Security</b> (<a href="15-governance-security.html">Topic 15</a>): <b>ABAC</b> <span class="badge b-ok">GA</span> policies driven by tags, with <b>data classification</b> <span class="badge b-ok">GA</span> auto-tagging PII columns so new columns get masked without a ticket. Private connectivity,
+IP access lists, service principals for every job, no personal tokens in production.</li>
+<li><b>Agent safety</b> (<a href="21-genai-agents.html">Topic 21</a>): MLflow evaluation sets before each release; MLflow Tracing with traces stored in UC; <b>production monitoring</b> <span class="badge b-beta">Beta</span> (formerly Lakehouse Monitoring for GenAI)
+scoring live traffic; Unity Gateway guardrails for PII and prompt injection.</li>
+<li><b>Reliability and DR</b> (<a href="24-observability-dr.html">Topic 24</a>) <a class="cite" href="sources.html#t26-8">[8]</a><a class="cite" href="sources.html#t26-9">[9]</a>: separate <b>high availability</b> (zone failures inside a region, largely handled by the platform) from <b>disaster recovery</b> (region loss).
+On AWS and Azure, <b>managed disaster recovery</b> <span class="badge b-unk">unknown — not verified</span> (gated: apply through your account team) pairs primary and secondary workspaces and metastores in a <i>failover group</i>,
+replicating UC metadata, managed tables and/or workspace assets, with an optional stable URL. It does not create storage in the secondary region, and external tables replicate
+metadata only, so put tier-1 data in managed tables. Rehearse failover each quarter.</li>
+<li><b>Observability</b> (<a href="24-observability-dr.html">Topic 24</a>): system tables (billing, audit, lineage, job runs, query history) into an ops dashboard; alerts on pipeline failures, freshness and endpoint latency.</li>
+<li><b>FinOps</b> (<a href="25-finops.html">Topic 25</a>): <b>serverless usage policies</b> <span class="badge b-beta">Public Preview</span> (formerly serverless budget policies) tag serverless spend by team; <b>budgets</b> <span class="badge b-ok">GA</span> alert by tag; warehouse auto-stop;
+Unity Gateway rate limits on tokens; a monthly cost review from <code>system.billing.usage</code>.</li>
+<li><b>Release discipline</b> (<a href="23-devops-cicd.html">Topic 23</a>): bundles deployed by CI as a service principal to staging then prod; schema changes reviewed; immutable deployments are Public Preview.</li>
+</ul>
+<table class="vs"><thead><tr><th>Layer</th><th class="db">Databricks choice</th><th>Why this and not the alternative</th></tr></thead><tbody>
+<tr><td>Event ingest</td><td>Zerobus Ingest (or Kafka + streaming table)</td><td>No bus to operate when you only need events in tables; keep Kafka if many other consumers read the stream.</td></tr>
+<tr><td>CDC</td><td>Lakeflow Connect + AUTO CDC</td><td>Managed log-based CDC; partner tools only for sources it doesn't cover.</td></tr>
+<tr><td>Transform</td><td>Lakeflow pipelines (SQL first)</td><td>Declarative dependencies, expectations and incremental refresh; Jobs + notebooks for custom logic.</td></tr>
+<tr><td>Metrics</td><td>Metric views + Unity Ontology</td><td>One definition for dashboards, Genie and external BI.</td></tr>
+<tr><td>Operational data</td><td>Lakebase Postgres</td><td>Low-latency reads/writes for apps and agent memory without a separate database vendor.</td></tr>
+<tr><td>Agents</td><td>Agent Bricks + AI Search + Unity Gateway</td><td>Governed by UC; traces and evaluation in MLflow.</td></tr>
+</tbody></table>
+</section><section class="card" id="gcp"><h2>3. Google Cloud design: MVP → full platform → production hardening</h2>
+<p>The same system on Google Cloud, at the same depth. <a href="27-capstone-gcp.html">Topic 27</a> expands it with Terraform, hybrid and migration plans.</p>
+<h3>Basic: the MVP</h3>
+<ul>
+<li><b>Projects</b>: one per environment (dev, staging, prod) under a folder, with a shared VPC and VPC Service Controls perimeter planned from day one (<a href="15-governance-security.html">Topic 15</a>).</li>
+<li><b>(a) Events</b>: apps publish to <b>Pub/Sub</b> <span class="badge b-lvl">no release label</span>; a <b>BigQuery subscription</b> writes messages straight into a bronze BigQuery table with no pipeline code <a class="cite" href="sources.html#t26-13">[13]</a>.</li>
+<li><b>(c) Medallion</b>: <b>Dataform</b> <span class="badge b-lvl">no release label</span> SQLX models (incremental tables) for silver and gold, with <b>assertions</b> as quality checks (<a href="10-modeling-sql.html">Topic 10</a>, <a href="11-data-quality.html">Topic 11</a>). Partition by date, cluster by store and SKU (<a href="13-performance-tuning.html">Topic 13</a>).</li>
+<li><b>(d) BI</b>: a <b>Looker</b> <span class="badge b-lvl">no release label</span> dashboard or Data Studio (formerly Looker Studio) report.</li>
+<li><b>(g/h)</b>: IAM groups, a policy tag on <code>email</code> with a masking rule; Terraform and Cloud Build for everything.</li>
+</ul>
+<h3>Intermediate: the full platform</h3>
+<ul>
+<li><b>(a) Stream processing</b>: <b>Dataflow</b> <span class="badge b-lvl">no release label</span> for sessionization, dedup and enrichment when the BigQuery subscription is not enough; <b>Managed Service for Apache Kafka</b> <span class="badge b-lvl">no release label</span> if Kafka is the company standard.</li>
+<li><b>(b) CDC</b>: <b>Datastream</b> <span class="badge b-lvl">no release label</span>, serverless log-based CDC from PostgreSQL and Oracle into BigQuery (or Cloud Storage) <a class="cite" href="sources.html#t26-14">[14]</a>.</li>
+<li><b>Open storage</b>: large bronze/silver tables as <b>Iceberg managed tables</b> <span class="badge b-ok">GA</span> in Cloud Storage, registered in the <b>Lakehouse runtime catalog</b> <span class="badge b-ok">GA</span> (formerly BigLake metastore), so Spark and other engines can read the same copy (<a href="03-storage-foundations.html">Topic 3</a>).</li>
+<li><b>(c) Quality</b>: Knowledge Catalog (formerly Dataplex Universal Catalog) <b>data quality scans and profiling</b> <span class="badge b-ok">GA</span>.</li>
+<li><b>(d) Semantic layer</b>: <b>LookML</b> models define metrics once; <b>Conversational Analytics</b> <span class="badge b-ok">GA</span> data agents in BigQuery and Looker answer business questions (<a href="18-conversational-analytics.html">Topic 18</a>).</li>
+<li><b>(e) ML</b>: Gemini platform (formerly Vertex AI) <b>Pipelines</b>, <b>Feature store</b> (BigQuery as offline store, online serving), <b>Model registry</b>, batch prediction or online inference, following the MLOps CI/CD/CT levels <a class="cite" href="sources.html#t26-12">[12]</a> (<a href="20-classic-ml-mlops.html">Topic 20</a>).</li>
+<li><b>(f) RAG agent</b>: an <b>ADK</b> agent on <b>Agent runtime</b> (formerly Vertex AI Agent Engine) using <b>RAG Engine</b> or Agent retrieval (formerly Vector Search 2.0) over policy documents,
+the pattern in the Google Cloud RAG reference architecture <a class="cite" href="sources.html#t26-11">[11]</a>; order lookups from AlloyDB or Cloud SQL (<a href="21-genai-agents.html">Topic 21</a>, <a href="22-operational-data.html">Topic 22</a>).</li>
+</ul>
+<h3>Advanced: production hardening</h3>
+<ul>
+<li><b>Security</b>: Sensitive Data Protection discovery to tag PII; column-level security and dynamic data masking; VPC Service Controls; <b>Model Armor</b> <span class="badge b-ok">GA</span> screening prompts and responses (<a href="15-governance-security.html">Topic 15</a>, <a href="21-genai-agents.html">Topic 21</a>).</li>
+<li><b>Reliability and DR</b>: BigQuery <b>managed disaster recovery</b> (needs Enterprise Plus edition) for tier-1 datasets; dual- or multi-region buckets for Iceberg data (<a href="24-observability-dr.html">Topic 24</a>).</li>
+<li><b>Observability and FinOps</b>: Cloud Monitoring and Logging, <code>INFORMATION_SCHEMA.JOBS</code>, billing export to BigQuery, budgets and cost anomaly detection <span class="badge b-ok">GA</span> (<a href="25-finops.html">Topic 25</a>).</li>
+<li><b>Well-architected review</b> against the Google Cloud Well-Architected Framework <a class="cite" href="sources.html#t26-10">[10]</a>: six pillars plus AI/ML and agentic AI perspectives.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<p>AI shows up in this system in two ways: <b>agents you ship</b> (requirement f) and <b>assistants that help you build</b> (<a href="06-agentic-dev-tools.html">Topic 6</a>).</p>
+<table class="vs"><thead><tr><th>Job</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Build pipelines and SQL faster</td><td>Genie Code (formerly Databricks Assistant) agent mode in notebooks and the pipeline editor</td><td>Data Engineering Agent and Gemini in BigQuery; Data Agent Kit in the IDE</td></tr>
+<tr><td>Business questions in plain language</td><td>Genie Agents on metric views and Unity Ontology, reached from Genie One</td><td>Conversational Analytics data agents in BigQuery and Looker, grounded in LookML</td></tr>
+<tr><td>Customer-service RAG</td><td>Agent Bricks + Databricks AI Search + Lakebase memory, served on Model Serving <a class="cite" href="sources.html#t26-7">[7]</a></td><td>ADK + Agent runtime + RAG Engine / Agent retrieval, Memory Bank, Sessions <a class="cite" href="sources.html#t26-11">[11]</a></td></tr>
+<tr><td>Guardrails and access</td><td>Unity Gateway: model, MCP and tool permissions; rate limits; PII and safety guardrails; usage logs</td><td>Model Armor templates; IAM and Agent Identity (Preview); VPC Service Controls</td></tr>
+<tr><td>Evaluation and monitoring</td><td>MLflow evaluation, MLflow Tracing (traces in UC), production monitoring <span class="badge b-beta">Beta</span></td><td>Evals (formerly Gen AI evaluation service), Cloud Trace, Model monitoring (Preview)</td></tr>
+</tbody></table>
+<div class="callout pain"><b class="t">Where the agents fail in this design</b><ul>
+<li><b>Metric drift:</b> a Genie or data agent that queries raw tables invents its own revenue formula. Point it only at metric views / LookML and verified queries.</li>
+<li><b>Stale or wrong documents:</b> the RAG agent quotes last year&#39;s return policy. Version documents, re-index on change, and keep a freshness check.</li>
+<li><b>Over-broad tools:</b> an order-lookup tool that can read any customer. Pass the signed-in customer identity and filter in the tool, not in the prompt.</li>
+<li><b>Cost runaway:</b> a loop that calls a large model 30 times per question. Gateway rate limits, token budgets per endpoint, and tracing to find loops.</li></ul></div></section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Capstone A on Databricks: one governed copy in Unity Catalog feeds BI, Genie, ML and the RAG agent</div><pre class="mermaid">flowchart LR
+  subgraph SRC[&quot;Sources&quot;]
+    APP[&quot;Web and app&lt;br/&gt;events&quot;]
+    PG[&quot;Orders DB&lt;br/&gt;Postgres&quot;]
+    ORA[&quot;ERP&lt;br/&gt;Oracle&quot;]
+    DOCS[&quot;Policy PDFs&lt;br/&gt;help articles&quot;]
+  end
+  subgraph ING[&quot;Ingest&quot;]
+    ZB[&quot;Zerobus Ingest&lt;br/&gt;or Kafka&quot;]
+    LC[&quot;Lakeflow Connect&lt;br/&gt;gateway + CDC&quot;]
+  end
+  subgraph LAKE[&quot;Lakeflow pipelines on Delta - Unity Catalog&quot;]
+    BR[&quot;Bronze&quot;]
+    SI[&quot;Silver&lt;br/&gt;expectations, AUTO CDC&quot;]
+    GO[&quot;Gold&lt;br/&gt;materialized views&quot;]
+  end
+  subgraph SERVE[&quot;Serve and analyze&quot;]
+    MV[&quot;Metric views&lt;br/&gt;Unity Ontology&quot;]
+    DASH[&quot;AI/BI dashboards&quot;]
+    GEN[&quot;Genie Agents&lt;br/&gt;in Genie One&quot;]
+    FS[&quot;Feature store&lt;br/&gt;MLflow&quot;]
+    MS[&quot;Model Serving&lt;br/&gt;forecast&quot;]
+    AS[&quot;AI Search&quot;]
+    AG[&quot;Agent Bricks&lt;br/&gt;CS agent&quot;]
+    LB[&quot;Lakebase&lt;br/&gt;memory, lookups&quot;]
+  end
+  UG[&quot;Unity Gateway&quot;]
+  OPS[&quot;Bundles, system tables,&lt;br/&gt;usage policies, managed DR&quot;]
+  APP --&gt; ZB --&gt; BR
+  PG --&gt; LC
+  ORA --&gt; LC
+  LC --&gt; BR
+  BR --&gt; SI --&gt; GO
+  GO --&gt; MV --&gt; DASH
+  MV --&gt; GEN
+  GO --&gt; FS --&gt; MS
+  DOCS --&gt; AS --&gt; AG
+  LB --&gt; AG
+  AG --&gt; UG
+  GEN --&gt; UG
+  OPS -.-&gt; LAKE</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph SRC[&quot;Sources&quot;]
+    APP[&quot;Web and app&lt;br/&gt;events&quot;]
+    PG[&quot;Orders DB&lt;br/&gt;Postgres&quot;]
+    ORA[&quot;ERP&lt;br/&gt;Oracle&quot;]
+    DOCS[&quot;Policy PDFs&lt;br/&gt;help articles&quot;]
+  end
+  subgraph ING[&quot;Ingest&quot;]
+    ZB[&quot;Zerobus Ingest&lt;br/&gt;or Kafka&quot;]
+    LC[&quot;Lakeflow Connect&lt;br/&gt;gateway + CDC&quot;]
+  end
+  subgraph LAKE[&quot;Lakeflow pipelines on Delta - Unity Catalog&quot;]
+    BR[&quot;Bronze&quot;]
+    SI[&quot;Silver&lt;br/&gt;expectations, AUTO CDC&quot;]
+    GO[&quot;Gold&lt;br/&gt;materialized views&quot;]
+  end
+  subgraph SERVE[&quot;Serve and analyze&quot;]
+    MV[&quot;Metric views&lt;br/&gt;Unity Ontology&quot;]
+    DASH[&quot;AI/BI dashboards&quot;]
+    GEN[&quot;Genie Agents&lt;br/&gt;in Genie One&quot;]
+    FS[&quot;Feature store&lt;br/&gt;MLflow&quot;]
+    MS[&quot;Model Serving&lt;br/&gt;forecast&quot;]
+    AS[&quot;AI Search&quot;]
+    AG[&quot;Agent Bricks&lt;br/&gt;CS agent&quot;]
+    LB[&quot;Lakebase&lt;br/&gt;memory, lookups&quot;]
+  end
+  UG[&quot;Unity Gateway&quot;]
+  OPS[&quot;Bundles, system tables,&lt;br/&gt;usage policies, managed DR&quot;]
+  APP --&gt; ZB --&gt; BR
+  PG --&gt; LC
+  ORA --&gt; LC
+  LC --&gt; BR
+  BR --&gt; SI --&gt; GO
+  GO --&gt; MV --&gt; DASH
+  MV --&gt; GEN
+  GO --&gt; FS --&gt; MS
+  DOCS --&gt; AS --&gt; AG
+  LB --&gt; AG
+  AG --&gt; UG
+  GEN --&gt; UG
+  OPS -.-&gt; LAKE</pre></details></div><div class="diagram"><div class="cap">The same system on Google Cloud (detailed in Topic 27)</div><pre class="mermaid">flowchart LR
+  APP[&quot;Web and app events&quot;] --&gt; PS[&quot;Pub/Sub&lt;br/&gt;or Managed Kafka&quot;]
+  PS --&gt; DF[&quot;Dataflow&lt;br/&gt;optional&quot;]
+  PS --&gt; BQS[&quot;BigQuery subscription&quot;]
+  PG[&quot;Postgres&quot;] --&gt; DS[&quot;Datastream&quot;]
+  ORA[&quot;Oracle&quot;] --&gt; DS
+  DS --&gt; BQ[&quot;BigQuery + Iceberg managed tables&lt;br/&gt;Lakehouse runtime catalog&quot;]
+  BQS --&gt; BQ
+  DF --&gt; BQ
+  BQ --&gt; DFM[&quot;Dataform&lt;br/&gt;silver, gold, assertions&quot;]
+  DFM --&gt; LK[&quot;Looker + LookML&quot;]
+  LK --&gt; CA[&quot;Conversational Analytics&lt;br/&gt;data agents&quot;]
+  DFM --&gt; FSG[&quot;Feature store&lt;br/&gt;Pipelines&quot;]
+  FSG --&gt; INF[&quot;Inference endpoint&quot;]
+  DOCS[&quot;Policy PDFs&quot;] --&gt; RAG[&quot;RAG Engine&lt;br/&gt;Agent retrieval&quot;]
+  RAG --&gt; ADK[&quot;ADK agent&lt;br/&gt;on Agent runtime&quot;]
+  ADK --&gt; MA[&quot;Model Armor&quot;]
+  KC[&quot;Knowledge Catalog&lt;br/&gt;DQ, lineage, policy tags&quot;] -.-&gt; BQ</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  APP[&quot;Web and app events&quot;] --&gt; PS[&quot;Pub/Sub&lt;br/&gt;or Managed Kafka&quot;]
+  PS --&gt; DF[&quot;Dataflow&lt;br/&gt;optional&quot;]
+  PS --&gt; BQS[&quot;BigQuery subscription&quot;]
+  PG[&quot;Postgres&quot;] --&gt; DS[&quot;Datastream&quot;]
+  ORA[&quot;Oracle&quot;] --&gt; DS
+  DS --&gt; BQ[&quot;BigQuery + Iceberg managed tables&lt;br/&gt;Lakehouse runtime catalog&quot;]
+  BQS --&gt; BQ
+  DF --&gt; BQ
+  BQ --&gt; DFM[&quot;Dataform&lt;br/&gt;silver, gold, assertions&quot;]
+  DFM --&gt; LK[&quot;Looker + LookML&quot;]
+  LK --&gt; CA[&quot;Conversational Analytics&lt;br/&gt;data agents&quot;]
+  DFM --&gt; FSG[&quot;Feature store&lt;br/&gt;Pipelines&quot;]
+  FSG --&gt; INF[&quot;Inference endpoint&quot;]
+  DOCS[&quot;Policy PDFs&quot;] --&gt; RAG[&quot;RAG Engine&lt;br/&gt;Agent retrieval&quot;]
+  RAG --&gt; ADK[&quot;ADK agent&lt;br/&gt;on Agent runtime&quot;]
+  ADK --&gt; MA[&quot;Model Armor&quot;]
+  KC[&quot;Knowledge Catalog&lt;br/&gt;DQ, lineage, policy tags&quot;] -.-&gt; BQ</pre></details></div>
+<table class="vs"><thead><tr><th>Layer</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Events</td><td>Zerobus Ingest / Kafka</td><td>Pub/Sub / Managed Kafka (+ Dataflow)</td></tr>
+<tr><td>CDC</td><td>Lakeflow Connect</td><td>Datastream</td></tr>
+<tr><td>Storage + catalog</td><td>Delta (Iceberg reads) in Unity Catalog</td><td>BigQuery tables + Iceberg managed tables in Lakehouse runtime catalog; Knowledge Catalog</td></tr>
+<tr><td>Transform + quality</td><td>Lakeflow pipelines, expectations, data quality monitoring</td><td>Dataform, assertions, Knowledge Catalog DQ scans</td></tr>
+<tr><td>Metrics + BI</td><td>Metric views, AI/BI dashboards</td><td>LookML, Looker</td></tr>
+<tr><td>Business-user agent</td><td>Genie Agents / Genie One</td><td>Conversational Analytics</td></tr>
+<tr><td>ML</td><td>Feature store, MLflow, Model Serving</td><td>Feature store, Pipelines, Model registry, inference</td></tr>
+<tr><td>RAG agent</td><td>Agent Bricks, AI Search, Lakebase, Unity Gateway</td><td>ADK, Agent runtime, RAG Engine, Model Armor</td></tr>
+<tr><td>Ops</td><td>Bundles, system tables, usage policies, managed DR</td><td>Terraform/Cloud Build, Cloud Monitoring, billing export, BigQuery managed DR</td></tr>
+</tbody></table>
+</section><section class="card" id="scenarios"><h2>6. Customer variants</h2>
+<p>Each variant changes one or two requirements. Ask "which layer changes?" before redesigning everything.</p>
+<h3>Variant A: small specialty retailer, 50 GB/day, 10 analysts <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Skip streaming: hourly triggered pipelines; one Small serverless warehouse; Genie Agent on metric views; no Model Serving (batch forecasts only).</li>
+<li>Single workspace with dev/prod catalogs; DR = backups of code plus re-ingest from sources.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>BigQuery on-demand (first 1 TiB/month free), Dataform, Data Studio; Datastream only for the orders DB.</li>
+<li>Forecast with BigQuery ML instead of a full Pipelines stack.</li></ul></div></div>
+<h3>Variant B: EU grocery chain with strict residency and works-council rules <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>EU-region workspaces and metastore only; ABAC policies hide employee identifiers; Unity Gateway restricted to models hosted in the EU; audit logs to a locked bucket.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>EU multi-region datasets, organization policy restricting resource locations, VPC Service Controls; Gemini processing location checked per feature (<a href="15-governance-security.html">Topic 15</a>).</li></ul></div></div>
+<h3>Variant C: marketplace that shares sell-through data with 300 suppliers <span class="badge b-unk">made up for illustration</span></h3>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Add <b>OpenSharing</b> (formerly Delta Sharing) shares per supplier with row filters; clean rooms for joint promotions analysis (<a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a>).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>BigQuery sharing</b> (formerly Analytics Hub) listings per supplier; BigQuery data clean rooms (<a href="16-sharing-marketplace-cleanrooms.html">Topic 16</a>).</li></ul></div></div>
+<h3>Variant D: apps already on Google Cloud, data team on Databricks <span class="badge b-unk">made up for illustration</span></h3>
+<p>Keep Databricks as the lakehouse, write gold as Iceberg-readable tables in an external location, and let BigQuery and Looker query them through Lakehouse catalog federation.
+This hybrid is designed in <a href="27-capstone-gcp.html">Topic 27</a>.</p>
+<h3>Scale reference <span class="badge b-ok">from a published source</span></h3>
+<p>Databricks documents Zerobus Ingest as handling very high per-table throughput (a Databricks blog cites over one trillion records into one table within a day) <a class="cite" href="sources.html#t26-4">[4]</a>. Treat this as a vendor claim and load-test at 3× your own peak.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Big-bang build</b>: all eight layers started at once, nothing in production after six months.</td><td>No end-to-end path running; demos only.</td><td>Ship the MVP path first (one source → gold → one dashboard), then add layers.</td></tr>
+<tr><td>2</td><td><b>Three definitions of revenue</b> across dashboards, Genie and the ML team.</td><td>Numbers differ between tools for the same day.</td><td>Metric views (or LookML) as the only source; block direct gold access for BI tools where practical.</td></tr>
+<tr><td>3</td><td><b>CDC gaps</b>: deletes or schema changes not propagated; gateway falls behind.</td><td>Row counts drift vs source; gateway lag metrics; AUTO CDC sequence errors.</td><td>Reconciliation job comparing counts and checksums daily; alert on lag; plan full refresh windows.</td></tr>
+<tr><td>4</td><td><b>PII leaks into features, logs or prompts</b>.</td><td>Classification finds PII in feature tables or trace tables.</td><td>Tag-based ABAC masks; drop PII before feature engineering; guardrails and redaction in Unity Gateway; restrict trace table access.</td></tr>
+<tr><td>5</td><td><b>DR that was never tested</b>, or tier-1 data in external tables that managed DR does not copy.</td><td>No failover rehearsal record; inventory of external tables in tier-1 schemas.</td><td>Managed tables for tier-1; quarterly failover drills; runbook with RPO/RTO measured.</td></tr>
+<tr><td>6</td><td><b>Serverless and token spend nobody owns</b>.</td><td><code>system.billing.usage</code> rows without team tags; Gateway token usage spikes.</td><td>Serverless usage policies per team, budgets with alerts, endpoint rate limits.</td></tr>
+<tr><td>7</td><td><b>Streaming costs more than the business needs</b>: continuous pipelines for data read once a day.</td><td>Continuous pipelines whose gold tables are queried only in the morning.</td><td>Triggered mode for those flows; keep continuous only where the freshness SLA requires it.</td></tr>
+<tr><td>8</td><td><b>Agent answers without evidence</b>, and no way to show why.</td><td>Complaints; no traces for the conversation.</td><td>MLflow Tracing on every request, evaluation sets as release gates, citations required in answers.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab: minimal end-to-end skeleton</h2>
+<p>A minimal skeleton of the MVP plus one ML and one governance step. Use a sandbox workspace with Unity Catalog and serverless enabled. Names in angle brackets are yours.
+Steps marked <b>paid</b> consume DBUs; the whole lab should cost a few dollars if you clean up the same day.</p>
+<h3>Databricks</h3>
+<p><b>1. Bundle project</b> (<code>databricks bundle init</code> creates a similar layout). Field names follow current bundle docs; verify against the current doc for your CLI version.</p>
+<div class="codewrap"><span class="lang">yaml</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># databricks.yml</span>
+bundle:
+  name: retail-capstone
+
+variables:
+  catalog:
+    default: retail_dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://&lt;your-workspace-url&gt;
+
+resources:
+  schemas:
+    bronze: {catalog_name: ${var.catalog}, name: bronze}
+    silver: {catalog_name: ${var.catalog}, name: silver}
+    gold:   {catalog_name: ${var.catalog}, name: gold}
+  pipelines:
+    retail_medallion:
+      name: retail-medallion
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      continuous: false
+      libraries:
+        - file: {path: ./pipelines/medallion.sql}
+  jobs:
+    daily_refresh:
+      name: retail-daily-refresh
+      tasks:
+        - task_key: refresh_medallion
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.retail_medallion.id}</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">databricks</span> <span class="k">auth</span> <span class="k">login</span> <span class="n">--host</span> https://&lt;your-workspace-url&gt; <span class="n">--profile</span> dev
+<span class="k">databricks</span> catalogs <span class="k">create</span> retail_dev <span class="n">--profile</span> dev      <span class="c"># or use an existing catalog</span>
+<span class="k">databricks</span> bundle validate <span class="n">-t</span> dev <span class="n">--profile</span> dev
+<span class="k">databricks</span> bundle deploy <span class="n">-t</span> dev <span class="n">--profile</span> dev             <span class="c"># paid only when things run</span></code></pre></div>
+<p><b>2. Bronze table and a Zerobus producer</b> (paid, small). Create the target table, then push a few events from your laptop with a service principal that has
+<code>MODIFY</code> and <code>SELECT</code> on it. The endpoint format and SDK package name are on the Zerobus page <a class="cite" href="sources.html#t26-4">[4]</a>; verify against the current doc.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> retail_dev.bronze.events_raw (
+  event_id <span class="k">STRING</span>, event_type <span class="k">STRING</span>, customer_id <span class="k">STRING</span>, email <span class="k">STRING</span>,
+  store_id <span class="k">STRING</span>, sku <span class="k">STRING</span>, qty <span class="k">INT</span>, amount DECIMAL(12,2), event_ts <span class="k">TIMESTAMP</span>);
+
+<span class="c">-- Stand-in for a Lakeflow Connect CDC table (used by the AUTO CDC flow in step 3)</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> retail_dev.bronze.orders_changes (
+  order_id <span class="k">STRING</span>, status <span class="k">STRING</span>, op <span class="k">STRING</span>, commit_ts <span class="k">TIMESTAMP</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> retail_dev.bronze.orders_changes <span class="k">VALUES</span>
+  (<span class="s">&#x27;o1&#x27;</span>, <span class="s">&#x27;placed&#x27;</span>,  <span class="s">&#x27;U&#x27;</span>, current_timestamp() - INTERVAL 2 MINUTES),
+  (<span class="s">&#x27;o1&#x27;</span>, <span class="s">&#x27;shipped&#x27;</span>, <span class="s">&#x27;U&#x27;</span>, current_timestamp() - INTERVAL 1 MINUTE),
+  (<span class="s">&#x27;o2&#x27;</span>, <span class="s">&#x27;placed&#x27;</span>,  <span class="s">&#x27;U&#x27;</span>, current_timestamp() - INTERVAL 2 MINUTES),
+  (<span class="s">&#x27;o2&#x27;</span>, NULL,      <span class="s">&#x27;D&#x27;</span>, current_timestamp());</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># producer.py - push events straight into the Delta table (no message bus)</span>
+<span class="k">import</span> datetime, uuid, random
+<span class="k">from</span> zerobus.sdk.sync <span class="k">import</span> ZerobusSdk
+<span class="k">from</span> zerobus.sdk.shared <span class="k">import</span> TableProperties
+
+sdk = ZerobusSdk(<span class="s">&quot;&lt;zerobus-server-endpoint&gt;&quot;</span>, <span class="s">&quot;https://&lt;your-workspace-url&gt;&quot;</span>)
+stream = sdk.create_stream(<span class="s">&quot;&lt;sp-client-id&gt;&quot;</span>, <span class="s">&quot;&lt;sp-client-secret&gt;&quot;</span>,
+                           TableProperties(<span class="s">&quot;retail_dev.bronze.events_raw&quot;</span>))
+<span class="k">for</span> i <span class="k">in</span> range(500):
+    stream.ingest_record_offset({
+        <span class="s">&quot;event_id&quot;</span>: str(uuid.uuid4()), <span class="s">&quot;event_type&quot;</span>: random.choice([<span class="s">&quot;view&quot;</span>, <span class="s">&quot;order&quot;</span>]),
+        <span class="s">&quot;customer_id&quot;</span>: f<span class="s">&quot;c{random.randint(1, 50)}&quot;</span>, <span class="s">&quot;email&quot;</span>: f<span class="s">&quot;user{i}@example.com&quot;</span>,
+        <span class="s">&quot;store_id&quot;</span>: random.choice([<span class="s">&quot;web&quot;</span>, <span class="s">&quot;s001&quot;</span>, <span class="s">&quot;s002&quot;</span>]), <span class="s">&quot;sku&quot;</span>: f<span class="s">&quot;sku{random.randint(1, 20)}&quot;</span>,
+        <span class="s">&quot;qty&quot;</span>: 1, <span class="s">&quot;amount&quot;</span>: round(random.uniform(5, 80), 2),
+        <span class="s">&quot;event_ts&quot;</span>: datetime.datetime.utcnow().isoformat()})
+stream.close()</code></pre></div>
+<p><b>3. Pipeline source</b> <code>pipelines/medallion.sql</code>: silver with expectations, an AUTO CDC flow, and a gold materialized view. Redeploy and run the job.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- Silver: typed, deduplicated events; bad rows dropped and counted</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REFRESH STREAMING <span class="k">TABLE</span> events_clean (
+  CONSTRAINT has_ts     EXPECT (event_ts IS <span class="k">NOT</span> NULL) <span class="k">ON</span> VIOLATION <span class="k">DROP</span> ROW,
+  CONSTRAINT pos_amount EXPECT (amount &gt;= 0)          <span class="k">ON</span> VIOLATION <span class="k">DROP</span> ROW
+) CLUSTER <span class="k">BY</span> (store_id)
+<span class="k">AS</span> <span class="k">SELECT</span> * <span class="k">FROM</span> STREAM(retail_dev.bronze.events_raw);
+
+<span class="c">-- CDC: in the full design the source is a Lakeflow Connect table; here, any change-feed table</span>
+<span class="c">-- with columns order_id, status, op, commit_ts</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REFRESH STREAMING <span class="k">TABLE</span> orders_current;
+<span class="k">CREATE</span> FLOW orders_cdc <span class="k">AS</span> AUTO CDC <span class="k">INTO</span> orders_current
+<span class="k">FROM</span> STREAM(retail_dev.bronze.orders_changes)
+KEYS (order_id)
+APPLY <span class="k">AS</span> DELETE WHEN op = <span class="s">&#x27;D&#x27;</span>
+SEQUENCE <span class="k">BY</span> commit_ts
+STORED <span class="k">AS</span> SCD TYPE 1;
+
+<span class="c">-- Gold: daily sales per store</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REFRESH MATERIALIZED VIEW retail_dev.gold.sales_daily <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="k">date</span>(event_ts) <span class="k">AS</span> sales_date, store_id, sku,
+       sum(amount) <span class="k">AS</span> revenue, sum(qty) <span class="k">AS</span> units, count(*) <span class="k">AS</span> orders
+<span class="k">FROM</span> events_clean <span class="k">WHERE</span> event_type = <span class="s">&#x27;order&#x27;</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span>;</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">databricks</span> bundle deploy <span class="n">-t</span> dev <span class="n">--profile</span> dev
+<span class="k">databricks</span> bundle run daily_refresh <span class="n">-t</span> dev <span class="n">--profile</span> dev</code></pre></div>
+<p><b>4. Governed metric and PII mask</b> (SQL warehouse). The metric view YAML version may differ in your workspace; verify against the current doc <a class="cite" href="sources.html#t26-6">[6]</a>.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">OR</span> REPLACE VIEW retail_dev.gold.sales_metrics
+WITH METRICS LANGUAGE YAML <span class="k">AS</span> $$
+version: 1.1
+source: retail_dev.gold.sales_daily
+dimensions:
+  - name: Sales <span class="k">date</span>
+    expr: sales_date
+  - name: Store
+    expr: store_id
+measures:
+  - name: Revenue
+    expr: SUM(revenue)
+  - name: Orders
+    expr: SUM(orders)
+  - name: Avg <span class="k">order</span> value
+    expr: SUM(revenue) / NULLIF(SUM(orders), 0)
+$$;
+
+<span class="k">SELECT</span> `Store`, MEASURE(`Revenue`), MEASURE(`Avg <span class="k">order</span> value`)
+<span class="k">FROM</span> retail_dev.gold.sales_metrics <span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span>;
+
+<span class="c">-- Customer contact table for analysts, with email masked outside the pii_readers group.</span>
+<span class="c">-- (Masking the bronze table itself would affect the streaming pipeline that reads it.)</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE <span class="k">TABLE</span> retail_dev.silver.customer_contacts <span class="k">AS</span>
+<span class="k">SELECT</span> DISTINCT customer_id, email <span class="k">FROM</span> retail_dev.bronze.events_raw;
+
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE FUNCTION retail_dev.gold.mask_email(email <span class="k">STRING</span>)
+RETURN CASE WHEN is_account_group_member(<span class="s">&#x27;pii_readers&#x27;</span>) THEN email
+            ELSE concat(<span class="s">&#x27;***@&#x27;</span>, split(email, <span class="s">&#x27;@&#x27;</span>)[1]) END;
+ALTER <span class="k">TABLE</span> retail_dev.silver.customer_contacts ALTER COLUMN email SET MASK retail_dev.gold.mask_email;
+<span class="k">SELECT</span> * <span class="k">FROM</span> retail_dev.silver.customer_contacts <span class="k">LIMIT</span> 5;</code></pre></div>
+<p><b>5. Demand model in MLflow</b> (paid, serverless notebook). A toy model registered in Unity Catalog; in the full design features come from the feature store.</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="k">import</span> mlflow
+<span class="k">from</span> sklearn.ensemble <span class="k">import</span> GradientBoostingRegressor
+
+mlflow.set_registry_uri(<span class="s">&quot;databricks-uc&quot;</span>)
+pdf = (spark.table(<span class="s">&quot;retail_dev.gold.sales_daily&quot;</span>)
+            .selectExpr(<span class="s">&quot;dayofweek(sales_date) AS dow&quot;</span>, <span class="s">&quot;hash(store_id) % 100 AS store_h&quot;</span>,
+                        <span class="s">&quot;hash(sku) % 100 AS sku_h&quot;</span>, <span class="s">&quot;units&quot;</span>).toPandas())
+X, y = pdf[[<span class="s">&quot;dow&quot;</span>, <span class="s">&quot;store_h&quot;</span>, <span class="s">&quot;sku_h&quot;</span>]], pdf[<span class="s">&quot;units&quot;</span>]
+<span class="k">with</span> mlflow.start_run(run_name=<span class="s">&quot;demand-baseline&quot;</span>):
+    model = GradientBoostingRegressor().fit(X, y)
+    mlflow.log_metric(<span class="s">&quot;train_r2&quot;</span>, model.score(X, y))
+    mlflow.sklearn.log_model(model, name=<span class="s">&quot;model&quot;</span>, input_example=X.head(3),
+                             registered_model_name=<span class="s">&quot;retail_dev.gold.demand_forecast&quot;</span>)</code></pre></div>
+<p><b>6. Optional UI steps</b>: create a Genie Agent on <code>sales_metrics</code> and ask "revenue by store this week"; build an AI/BI dashboard on the same metric view;
+look at <code>system.billing.usage</code> for today&#39;s cost of this lab.</p>
+<p><b>Expected:</b> <code>events_clean</code> holds ~500 rows; <code>sales_daily</code> shows revenue per store; the metric view returns the same totals; <code>orders_current</code> holds one row (o1, shipped); a user outside
+<code>pii_readers</code> sees <code>***@example.com</code> in <code>customer_contacts</code>; the model appears in Catalog Explorer under <code>retail_dev.gold</code>.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="k">databricks</span> bundle destroy <span class="n">-t</span> dev <span class="n">--profile</span> dev
+<span class="k">databricks</span> catalogs <span class="k">delete</span> retail_dev <span class="n">--force</span> <span class="n">--profile</span> dev     <span class="c"># drops all schemas, tables, models</span></code></pre></div>
+<h3>Google Cloud (MVP counterpart)</h3>
+<p>The full Terraform skeleton is in Topic 27. The smallest equivalent path: Pub/Sub → BigQuery subscription → SQL gold table → masking.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">export</span> PROJECT=&lt;PROJECT_ID&gt;
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--dataset</span> ${PROJECT}:retail_bronze
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--table</span> ${PROJECT}:retail_bronze.events_raw \
+  data:STRING,subscription_name:STRING,message_id:STRING,publish_time:TIMESTAMP,attributes:STRING
+<span class="k">gcloud</span> pubsub topics <span class="k">create</span> retail-events
+<span class="c"># the Pub/Sub service agent needs BigQuery Data Editor on the dataset</span>
+<span class="k">gcloud</span> pubsub subscriptions <span class="k">create</span> retail-events-<span class="k">bq</span> <span class="n">--topic</span>=retail-events \
+  <span class="n">--bigquery-table</span>=${PROJECT}:retail_bronze.events_raw <span class="n">--write-metadata</span>
+<span class="k">gcloud</span> pubsub topics publish retail-events \
+  <span class="n">--message</span>=<span class="s">&#x27;{&quot;store_id&quot;:&quot;s001&quot;,&quot;amount&quot;:12.5,&quot;event_type&quot;:&quot;order&quot;}&#x27;</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false \
+  &#x27;SELECT JSON_VALUE(data, <span class="s">&quot;$.store_id&quot;</span>) AS store_id, SUM(CAST(JSON_VALUE(data, <span class="s">&quot;$.amount&quot;</span>) AS NUMERIC)) AS revenue
+   FROM retail_bronze.events_raw GROUP BY 1&#x27;
+<span class="c"># Cleanup</span>
+<span class="k">gcloud</span> pubsub subscriptions <span class="k">delete</span> retail-events-<span class="k">bq</span>
+<span class="k">gcloud</span> pubsub topics <span class="k">delete</span> retail-events
+<span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> ${PROJECT}:retail_bronze</code></pre></div></section><section class="card" id="cost"><h2>9. Cost: monthly estimate for the reference system</h2>
+<p>Pricing models: Databricks bills <b>DBUs</b> (per product: serverless jobs/pipelines, SQL, Model Serving, AI Search, Lakebase) plus your cloud provider's storage and network;
+Google Cloud bills per service (Pub/Sub per TiB, Datastream per GiB processed, BigQuery slots or bytes, Gemini platform per node-hour or token). See Topic 25 for the FinOps tools.</p>
+<table class="vs"><thead><tr><th>Layer</th><th class="db">Databricks unit</th><th class="gc">Google Cloud unit</th></tr></thead><tbody>
+<tr><td>Events</td><td>Zerobus Ingest usage (rate not verified here) or your Kafka</td><td>Pub/Sub: $40/TiB publish; BigQuery subscription $50/TiB <a class="cite" href="sources.html#t26-13">[13]</a></td></tr>
+<tr><td>CDC</td><td>Serverless pipeline DBUs + gateway VM</td><td>Datastream: tiered per GiB processed ($2.00 then $1.50/GiB in the pricing example) <a class="cite" href="sources.html#t26-14">[14]</a></td></tr>
+<tr><td>Transform</td><td>Serverless jobs/pipelines DBUs</td><td>BigQuery slots (Dataform runs as BigQuery jobs)</td></tr>
+<tr><td>BI</td><td>Serverless SQL warehouse DBUs; dashboards and Genie use the warehouse</td><td>BigQuery slots + Looker licenses</td></tr>
+<tr><td>ML and agents</td><td>Model Serving, AI Search, Lakebase, token-based model APIs</td><td>Inference node-hours, Agent runtime, RAG Engine, Gemini tokens</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Monthly estimate for the reference system on Databricks — estimate, not a quote</b><p><b>Assumptions:</b> list prices, no commit discounts; serverless jobs/pipelines at an assumed ~$0.40/DBU, serverless SQL at an assumed ~$0.70/DBU (rates used across this course);
+5 TB/day raw events (~150 TB/month) compressing ~5× in Delta; ~300 TB retained across layers; object storage at ~$0.023/GB-month; 730 hours/month.
+Lines marked <i>placeholder</i> are budget guesses, not prices from a pricing page.</p>
+<table><thead><tr><th>Line</th><th>Calculation</th><th>USD/month</th></tr></thead><tbody>
+<tr><td>Streaming medallion pipelines (bronze → silver)</td><td>avg 60 DBU/h × 730 h × $0.40</td><td>~17,500</td></tr>
+<tr><td>Lakeflow Connect CDC (Postgres + Oracle)</td><td>avg 10 DBU/h × 730 × $0.40 + gateway VM (placeholder $300)</td><td>~3,200</td></tr>
+<tr><td>Gold, feature and scoring jobs</td><td>25,000 DBU × $0.40</td><td>~10,000</td></tr>
+<tr><td>SQL warehouses for 200 analysts, dashboards, Genie</td><td>2 Medium (assumed 24 DBU/h) × 1.5 avg scale × 264 business hours × $0.70</td><td>~13,300</td></tr>
+<tr><td>ML training</td><td>3,000 DBU × $0.40</td><td>~1,200</td></tr>
+<tr><td>Model Serving + online features</td><td>placeholder</td><td>~2,500</td></tr>
+<tr><td>Agent model tokens</td><td>50,000 conversations/day × ~6,000 tokens ≈ 9 B tokens × assumed $1 per million (blended)</td><td>~9,000</td></tr>
+<tr><td>AI Search + Lakebase</td><td>placeholders</td><td>~2,700</td></tr>
+<tr><td>Storage (primary)</td><td>300,000 GB × $0.023</td><td>~6,900</td></tr>
+<tr><td>DR copy in second region + replication</td><td>300,000 GB × $0.023 + placeholder $1,000</td><td>~7,900</td></tr>
+<tr><td>Network, monitoring, misc. cloud</td><td>placeholder</td><td>~2,000</td></tr>
+<tr><td><b>Total</b></td><td>excluding Zerobus Ingest usage (rate not verified)</td><td><b>~76,000</b> (plausible range 55k–100k)</td></tr>
+</tbody></table>
+<p><b>Biggest levers:</b> triggered instead of continuous pipelines where SLAs allow (line 1 can halve), warehouse auto-stop and right-sizing, a smaller model for most agent turns,
+and DR only for tier-1 data. The Google Cloud estimate for the same system is in Topic 27 (~$79k plus Looker licenses).</p></div></section><section class="card" id="migration"><h2>10. Migration: phased plan</h2>
+<p>Two migrations matter here: <b>from the legacy estate</b> (nightly extracts, an on-prem warehouse) <b>into</b> this design, and <b>between clouds</b> (covered in depth in <a href="27-capstone-gcp.html">Topic 27</a>).</p>
+<h3>Phased plan: legacy warehouse → Databricks capstone</h3>
+<table><thead><tr><th>Phase</th><th>Scope</th><th>Exit criteria</th></tr></thead><tbody>
+<tr><td>0. Foundation (weeks 0–4)</td><td>Account, metastore, workspaces, network, identity, bundles pipeline, tagging and usage policies (<a class="cite" href="sources.html#t26-3">[3]</a>)</td><td>A hello-world bundle deploys to dev/staging/prod by CI</td></tr>
+<tr><td>1. MVP path (weeks 4–10)</td><td>Events via Zerobus, one Lakeflow pipeline, sales gold, one dashboard</td><td>Dashboard matches the legacy report within 0.5% for 2 weeks</td></tr>
+<tr><td>2. CDC and history (months 3–4)</td><td>Lakeflow Connect for Postgres and Oracle; backfill history; AUTO CDC</td><td>Daily reconciliation green; legacy extracts switched off per table</td></tr>
+<tr><td>3. Semantic layer and BI (months 4–5)</td><td>Metric views, Unity Ontology, dashboards, Genie Agents; retire legacy reports</td><td>Top 20 reports rebuilt; analysts trained</td></tr>
+<tr><td>4. ML and agents (months 5–7)</td><td>Feature store, forecast model, serving; RAG agent behind Unity Gateway</td><td>Forecast beats baseline; agent passes evaluation set and a pilot</td></tr>
+<tr><td>5. Hardening (months 6–8)</td><td>ABAC, managed DR drill, observability, cost reviews</td><td>Failover rehearsed; budgets and alerts live; legacy warehouse decommissioned</td></tr>
+</tbody></table>
+<table class="vs"><thead><tr><th>Component</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Event ingest</td><td>Zerobus / Kafka</td><td>Pub/Sub / Managed Kafka</td><td>Zerobus writes to tables only; if other services consume the stream, you still need a bus.</td></tr>
+<tr><td>CDC</td><td>Lakeflow Connect</td><td>Datastream</td><td>Both need source log settings (Postgres logical replication, Oracle redo access); plan with DBAs.</td></tr>
+<tr><td>Pipelines</td><td>Lakeflow pipelines SQL/Python</td><td>Dataform SQLX (+ Dataflow)</td><td>Expectations ≠ assertions: assertions run after the table is built.</td></tr>
+<tr><td>Metrics</td><td>Metric views</td><td>LookML</td><td>Rewrite measures; test totals against each other.</td></tr>
+<tr><td>Agents</td><td>Agent Bricks + Unity Gateway</td><td>ADK + Agent runtime + Model Armor</td><td>Tool code ports; evaluation sets and guardrail config must be rebuilt.</td></tr>
+<tr><td>Ops</td><td>Bundles, system tables</td><td>Terraform/Cloud Build, Cloud Monitoring, billing export</td><td>Different cost data models; rebuild FinOps dashboards.</td></tr>
+</tbody></table>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) Walk through the medallion layers in this design and what each guarantees.</summary><p>Bronze: raw events and CDC rows as received (Zerobus tables, Lakeflow Connect tables), replayable. Silver: typed, deduplicated, quality-checked with expectations, CDC applied with AUTO CDC. Gold: business aggregates and features (materialized views) that BI, metric views and ML read.</p></details><details class="qa"><summary>2. (Basic) Why put metric views between gold tables and dashboards or Genie?</summary><p>So revenue, margin and conversion are defined once and reused by dashboards, Genie Agents and external BI tools. Without them each tool and each agent writes its own SQL and numbers drift.</p></details><details class="qa"><summary>3. (Intermediate) When would you choose Kafka over Zerobus Ingest for the event stream?</summary><p>When the stream has other consumers besides the lakehouse (microservices, fraud scoring), needs long replay retention on the bus, or Kafka is already the company standard. Zerobus fits when the only goal is landing events in UC tables with minimal infrastructure.</p></details><details class="qa"><summary>4. (Intermediate) How do you keep PII out of the RAG agent and the forecasting features?</summary><p>Classify and tag PII columns; ABAC masks by tag; build features from silver views that exclude PII; give the agent tools that filter by the signed-in customer and return only needed fields; Unity Gateway guardrails and trace-table access control.</p></details><details class="qa"><summary>5. (Senior) Design DR for this platform with RPO 15 minutes and RTO 4 hours for tier-1 data.</summary><p>Tier the data. Tier-1 (orders, inventory, gold sales) in managed tables, protected by managed DR (failover group pairing workspaces and metastores, stable URL) where available, or by deep-clone/replication jobs and IaC redeploy otherwise. Secondary storage provisioned in advance. Sources can replay: Zerobus producers retry, CDC restarts from log positions. Rehearse quarterly and measure. Tier-2 data rebuilt from bronze after failover.</p></details><details class="qa"><summary>6. (Senior) The CFO says the platform costs too much. What do you look at first?</summary><p>System tables by usage policy tag and product: continuous pipelines that could be triggered, warehouses that never stop, oversized serving endpoints, token-heavy agent turns, duplicate gold tables. Then set budgets per team and rate limits on the gateway, and report unit costs (cost per dashboard user, per forecast, per agent conversation).</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which Databricks service pushes events straight into Unity Catalog Delta tables without a message bus?</li>
+<li>What does a Lakeflow Connect database connector run near the source?</li>
+<li>Name two things managed disaster recovery does <i>not</i> do for you.</li>
+<li>Which feature replaced the legacy Supervisor Agent and Knowledge Assistant for new designs?</li>
+<li>What is the Databricks feature that tags serverless spend by team, and its current status?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Zerobus Ingest.</li><li>An ingestion gateway that reads the database change log into staging storage.</li><li>Any two: create storage in the secondary region; replicate external table data (metadata only); remove the need to rehearse failover.</li><li>Genie Agents.</li><li>Serverless usage policies (formerly serverless budget policies), Public Preview.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Layer of the capstone</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Accounts, workspaces, storage, compute, dev tools</td><td>Both</td><td><a href="01-platform-overview.html">Topic 1</a>–<a href="05-developer-workspace.html">Topic 5</a></td></tr>
+<tr><td>Zerobus, Lakeflow Connect, Pub/Sub, Datastream</td><td>Both</td><td><a href="07-data-ingestion.html">Topic 7</a>, <a href="09-streaming.html">Topic 9</a></td></tr>
+<tr><td>Lakeflow pipelines, AUTO CDC, Dataform</td><td>Both</td><td><a href="08-batch-etl-medallion.html">Topic 8</a>, <a href="10-modeling-sql.html">Topic 10</a></td></tr>
+<tr><td>Expectations, data quality monitoring, DQ scans</td><td>Both</td><td><a href="11-data-quality.html">Topic 11</a></td></tr>
+<tr><td>Metric views, Unity Ontology, LookML, lineage</td><td>Both</td><td><a href="14-catalog-lineage-semantic.html">Topic 14</a></td></tr>
+<tr><td>ABAC, masks, classification, VPC Service Controls</td><td>Both</td><td><a href="15-governance-security.html">Topic 15</a></td></tr>
+<tr><td>AI/BI dashboards, Genie Agents, Conversational Analytics</td><td>Both</td><td><a href="17-bi-dashboards.html">Topic 17</a>, <a href="18-conversational-analytics.html">Topic 18</a></td></tr>
+<tr><td>Feature store, MLflow, Model Serving, Pipelines</td><td>Both</td><td><a href="20-classic-ml-mlops.html">Topic 20</a></td></tr>
+<tr><td>Agent Bricks, AI Search, Unity Gateway, ADK, Model Armor</td><td>Both</td><td><a href="19-unstructured-multimodal.html">Topic 19</a>, <a href="21-genai-agents.html">Topic 21</a></td></tr>
+<tr><td>Lakebase, AlloyDB, Cloud SQL</td><td>Both</td><td><a href="22-operational-data.html">Topic 22</a></td></tr>
+<tr><td>Bundles, Terraform, managed DR, system tables, usage policies</td><td>Both</td><td><a href="23-devops-cicd.html">Topic 23</a>, <a href="24-observability-dr.html">Topic 24</a>, <a href="25-finops.html">Topic 25</a></td></tr>
+<tr><td>Lakehouse Real-Time <span class="badge b-beta">Public Preview</span> (sub-second serving of streaming results)</td><td>Databricks</td><td><b>Not used in this design.</b> Proposed: mention in <a href="09-streaming.html">Topic 9</a> as an option for real-time personalization.</td></tr>
+<tr><td>Interactive industry reference-architecture app <a class="cite" href="sources.html#t26-1">[1]</a></td><td>Databricks</td><td><b>Not covered by any topic.</b> Proposed: link from <a href="01-platform-overview.html">Topic 1</a> as a design aid.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t26-1"><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/reference">Databricks: Data + AI Platform reference architectures</a> (Dec 4, 2026)</li>
+<li id="t26-2"><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/">Databricks: Introduction to the well-architected lakehouse</a> (Nov 11, 2026)</li>
+<li id="t26-3"><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/deployment-guide/">Databricks: Production planning / deployment guide</a> (Oct 29, 2026)</li>
+<li id="t26-4"><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Databricks: Zerobus Ingest overview</a> (Oct 1, 2026)</li>
+<li id="t26-5"><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/">Databricks: Lakeflow Connect</a> (Dec 15, 2026)</li>
+<li id="t26-6"><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/">Databricks: Metric views</a> (Nov 24, 2026)</li>
+<li id="t26-7"><a href="https://docs.databricks.com/aws/en/agents/">Databricks: Develop agents (Agent Bricks)</a> (Nov 12, 2026)</li>
+<li id="t26-8"><a href="https://docs.databricks.com/aws/en/admin/disaster-recovery">Databricks: Disaster recovery</a> (Dec 3, 2026)</li>
+<li id="t26-9"><a href="https://docs.databricks.com/aws/en/admin/managed-disaster-recovery">Databricks: Managed disaster recovery</a> (Dec 18, 2026)</li>
+<li id="t26-10"><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud: Well-Architected Framework</a></li>
+<li id="t26-11"><a href="https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search">Google Cloud: RAG infrastructure with Agent Platform and Vector Search</a> (Oct 16, 2026)</li>
+<li id="t26-12"><a href="https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning">Google Cloud: MLOps — continuous delivery and automation pipelines in ML</a></li>
+<li id="t26-13"><a href="https://cloud.google.com/pubsub/pricing">Google Cloud: Pub/Sub pricing</a></li>
+<li id="t26-14"><a href="https://cloud.google.com/datastream/pricing">Google Cloud: Datastream pricing</a></li>
+</ol>
+<p>Feature statuses come from the course status data (Topic 2), checked 2026-12-23. Databricks DBU rates are the assumed rates used across this course, not from a pricing page fetched this turn.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p><i>Fundamentals of Data Engineering</i>, <i>Designing Machine Learning Systems</i> and <i>Delta Lake: The Definitive Guide</i> are relevant. None were opened; none of their content is used.</p></div>
+<p><b>Blogs, talks, customer stories:</b> the Zerobus throughput figure is a Databricks blog claim summarized on the Zerobus doc page. The retailer and all variants are <i>made up for illustration</i>.
+<b>Confidence: medium</b>: product facts and statuses are current, but the design choices, sizing and most cost lines are our own assumptions.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Design in passes: MVP path end to end, then every requirement, then hardening. Use the reference-architecture swim lanes as a checklist.</li>
+<li>One governed copy in Unity Catalog feeds BI, Genie, ML and agents; metric views keep numbers consistent across all of them.</li>
+<li>Agents need the same discipline as pipelines: governed tools, evaluation sets, tracing, guardrails and budgets (Unity Gateway).</li>
+<li>DR is a design decision: tier the data, keep tier-1 in managed tables, rehearse failover.</li>
+<li>Cost is dominated by always-on streaming, SQL warehouses and model tokens; tag and budget them from day one.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/lakehouse-architecture/reference">Databricks reference architectures</a> · <a href="https://docs.databricks.com/aws/en/lakehouse-architecture/deployment-guide/">Production planning guide</a> · <a href="https://docs.databricks.com/aws/en/admin/disaster-recovery">Disaster recovery</a></li>
+<li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a> · <a href="https://docs.cloud.google.com/architecture/rag-reference-architectures">Google Cloud RAG reference architectures</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
