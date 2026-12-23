@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 6 — Agentic development tools</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 6</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 6 of 27 — Agentic development tools</h1>
+<p>AI agents that write and run data code for you: Genie Code, its approval model, managed and external MCP servers, Unity Gateway skills and Lakeflow Designer vs the BigQuery Data Engineering Agent, Data Science Agent, Gemini in BigQuery, Data Agent Kit, Google Cloud MCP servers, MCP Toolbox for Databases and Cloud Data Fusion. Governance first: identity, permissions, audit, data residency, admin controls.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Data teams now hand whole tasks to agents: "build a pipeline that cleans these orders", "find why yesterday's load failed", "train a churn model".
+The agent reads metadata, writes code, runs it, reads the result and tries again. That is fast, but an agent that can <b>run</b> code can also drop a table,
+scan 200 TB, or send data somewhere it should not go. So the key questions are not only "how smart is it?" but
+<b>who does it run as, what can it touch, who approves risky steps, and where is the log?</b></p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>An agent = a model + tools + an identity.</b> The model plans; tools (run SQL, edit a notebook, call an MCP server) act; the identity decides what the tools are allowed to do.</li>
+<li><b>Databricks</b>: <b>Genie Code</b> (formerly Databricks Assistant) is the built-in agent in notebooks, the SQL editor and the Lakeflow Pipelines Editor. It acts <b>as you</b>, under Unity Catalog permissions, with an approval model for tool calls. <b>Unity Gateway</b> governs MCP servers and skills that Genie Code and outside coding agents use.</li>
+<li><b>Google Cloud</b>: several agents, each in its own tool: the <b>Data Engineering Agent</b> (BigQuery pipelines and Dataform), the <b>Data Science Agent</b> (Colab Enterprise), <b>Gemini in BigQuery</b> (SQL help, data insights, data canvas, data preparation), and <b>Data Agent Kit</b> for your IDE and coding agents. <b>Google Cloud MCP servers</b> expose BigQuery and databases to any agent, governed by IAM.</li>
+<li><b>MCP (Model Context Protocol)</b>: an open protocol that lets any agent discover and call tools on a server. Both platforms use it as the plug between agents and data.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: Genie Code in the workspace <a class="cite" href="sources.html#t06-1">[1]</a><a class="cite" href="sources.html#t06-3">[3]</a></h3>
+<ul>
+<li><b>What it is:</b> Genie Code <span class="badge b-lvl">no release label</span> is the AI coding and data agent built into the workspace. It works in <b>notebooks</b>, the <b>SQL editor</b>, the <b>Lakeflow Pipelines Editor</b>, the file editor, jobs, AI/BI dashboards and MLflow, and in a full-page view. It runs as an <b>autonomous agent by default</b>: it plans, writes code, runs cells or queries, reads errors and outputs, and iterates.</li>
+<li><b>Everyday features</b> <a class="cite" href="sources.html#t06-3">[3]</a>: autocomplete, Quick Fix and Diagnose Error on failed cells, slash commands, <b>Genie Migrate</b> (converts SQL dialects), scheduled tasks, web search, and <b>Unity Ontology</b> (formerly Genie Ontology, renamed December 2026) as business context to improve SQL accuracy. Databricks says to review generated code before you rely on it.</li>
+<li><b>Context it sends to the model</b> <a class="cite" href="sources.html#t06-1">[1]</a>: your prompt, table and column names and descriptions, code, and (depending on the action) data samples and cell outputs. Treat cell outputs as data that leaves the notebook for the model endpoint.</li>
+</ul>
+<h3>Intermediate: the tool-approval model <a class="cite" href="sources.html#t06-2">[2]</a></h3>
+<p>Every tool call (run code, edit a notebook, query a table) either asks you or is decided automatically. Your options when Genie Code asks: <b>Ask every time</b>, <b>Always allow this tool</b> (in all chats), or turn on <b>Auto-approve</b> (all chats, or only this chat).
+With Auto-approve, an <b>LLM judge</b> decides each call. Auto-approve is on by default (rolling out); the <b>Ask first</b> setting reverts to prompting.</p>
+<table class="vs"><thead><tr><th>Behaviour (per docs)</th><th class="db">Examples</th></tr></thead><tbody>
+<tr><td><b>Auto-approved</b></td><td>Read-only queries; edits in your own folder or a folder you named; adding rows to a table you named; running jobs or pipelines you referenced; destructive changes you explicitly asked for on objects you named.</td></tr>
+<tr><td><b>Always asks, even with Auto-approve</b></td><td>Creating or editing a cluster; publishing a dashboard; MCP tools that require approval.</td></tr>
+<tr><td><b>Blocked by the judge</b></td><td>Destructive changes to data you did not name; going further than asked (for example adding <code>CASCADE</code>); high-impact actions you did not request: production deployment, permission or sharing changes, new tokens or service principals, force-push, sending data outside.</td></tr>
+<tr><td><b>Blocked even if you ask</b></td><td>Wholesale destruction such as emptying a catalog.</td></tr>
+</tbody></table>
+<div class="callout pain"><b class="t">Auto-approve is not a security boundary</b><p>The docs are explicit: Auto-approve is a productivity feature. The real boundary is <b>Unity Catalog permissions</b> on the identity Genie Code runs as. Give developers a dev catalog with write access and read-only access to production, and Genie Code inherits exactly that.</p></div>
+<h3>Intermediate: identity, data residency and admin controls <a class="cite" href="sources.html#t06-1">[1]</a><a class="cite" href="sources.html#t06-10">[10]</a><a class="cite" href="sources.html#t06-11">[11]</a><a class="cite" href="sources.html#t06-12">[12]</a></h3>
+<ul>
+<li><b>Identity:</b> Genie Code acts as the signed-in user and respects Unity Catalog permissions; if you switched to an assumed role, it uses that role&#39;s permissions. Code it runs on serverless can be tagged with a <b>serverless usage policy</b> (formerly serverless budget policy) chosen in settings.</li>
+<li><b>Models:</b> with <b>partner-powered AI</b> on (default), features can use Azure OpenAI, OpenAI on Databricks or Anthropic on Databricks; autocomplete always uses a Databricks-hosted model. The setting can be turned on in the UI but turning it off now needs your account team <a class="cite" href="sources.html#t06-11">[11]</a>. Without partner models, Genie Code falls back to Databricks-hosted models; outside the Americas and Europe that may need cross-Geo processing.</li>
+<li><b>Trust terms</b> <a class="cite" href="sources.html#t06-10">[10]</a>: no training of foundation models on customer data; partner model providers have zero data retention; traffic is encrypted. Chat history is stored with the notebook; admins can open a chat via direct link.</li>
+<li><b>Residency:</b> Genie Code is a Designated Service that respects Databricks Geos; agentic features need a supported region. Agent mode with Databricks-hosted models is not available on workspaces with the compliance security profile.</li>
+<li><b>Billing control</b> <a class="cite" href="sources.html#t06-12">[12]</a>: from July 8, 2026 Genie Code is pay-as-you-go in DBUs with a free monthly allowance per user (service principals get none). Account admins set <b>budgets</b> on the Unity Gateway resource type with tag <code>databricks-product: genie</code> and choose an action at the threshold: send email, <b>block usage</b>, or trigger a webhook.</li>
+</ul>
+<h3>Advanced: MCP servers, Unity Gateway and skills <a class="cite" href="sources.html#t06-5">[5]</a><a class="cite" href="sources.html#t06-6">[6]</a><a class="cite" href="sources.html#t06-7">[7]</a><a class="cite" href="sources.html#t06-8">[8]</a><a class="cite" href="sources.html#t06-9">[9]</a></h3>
+<ul>
+<li><b>Databricks-provided MCPs</b> <a class="cite" href="sources.html#t06-6">[6]</a>: live in the <code>system.ai</code> schema as Unity Catalog securables and are called through <b>Unity Gateway</b> <span class="badge b-ok">GA</span> (formerly AI Gateway). <code>system.ai.genie_one_mcp</code> is <span class="badge b-ok">GA</span>; <code>system.ai.dbsql</code>, <code>system.ai.sandbox</code> and <code>system.ai.web_search</code> are <span class="badge b-beta">Beta</span> (an account admin enables the Enhanced Unity Gateway preview). Endpoint pattern: <code>https://&lt;workspace-host&gt;/ai-gateway/mcp-services/&lt;mcp-name&gt;</code>.</li>
+<li><b>Workspace managed MCP endpoints</b> <span class="badge b-beta">Public Preview</span> (workspace admin enables the Managed MCP Servers preview): Genie Agent <code>/api/2.0/mcp/genie/{id}</code>, AI Search index <code>/api/2.0/mcp/ai-search/{catalog}/{schema}/{index}</code>, Databricks SQL <code>/api/2.0/mcp/sql</code>, Unity Catalog functions <code>/api/2.0/mcp/functions/{catalog}/{schema}/{function}</code>. These <b>bypass Unity Gateway</b>: no gateway policies, grants on the MCP, or tracing tables. Prefer the gateway path for governed use.</li>
+<li><b>External MCP servers</b> <a class="cite" href="sources.html#t06-7">[7]</a>: register them in Unity Gateway &gt; MCPs. They must speak Streamable HTTP (no SSE or stdio). You need <code>USE CATALOG</code>/<code>USE SCHEMA</code>, <code>CREATE SERVICE</code> and <code>CREATE CONNECTION</code> or <code>USE CONNECTION</code>; you can pick which tools to expose. Outside coding agents connect with the <code>ug</code> CLI, for example <code>ug mcp add --agents claude --names &lt;catalog&gt;.&lt;schema&gt;.&lt;service&gt;</code>.</li>
+<li><b>Governing MCPs</b> <a class="cite" href="sources.html#t06-8">[8]</a>: callers need <code>EXECUTE</code> on the MCP service plus <code>USE CATALOG</code>/<code>USE SCHEMA</code> (not <code>USE CONNECTION</code>, so users never see the credential). ABAC policies can grant <code>EXECUTE</code> only on MCP services tagged as approved. <b>Service policies</b> <span class="badge b-beta">Beta</span> check calls and results (<code>ON CALL</code>/<code>ON RESULT</code>) to allow, block or <b>require approval</b>, and a Sensitive Data Detection guardrail can screen results. December 2026 added <b>suspend/resume</b> of an MCP during an incident <a class="cite" href="sources.html#t06-26">[26]</a>.</li>
+<li><b>Genie Code connectors</b> <a class="cite" href="sources.html#t06-5">[5]</a>: Google Drive, Gmail, Calendar, Microsoft 365, Atlassian, Asana, Slack, GitHub, Glean <span class="badge b-beta">Beta</span>, Power BI <span class="badge b-beta">Public Preview</span>, Tableau <span class="badge b-beta">Public Preview</span>. Each user signs in with their own OAuth; admins choose which are available; calls go through Unity Gateway (except Glean), which authorizes each call and writes usage and audit records to system tables.</li>
+<li><b>Skills</b>: Genie Code reads <b>Agent Skills</b> (<code>SKILL.md</code> folders) from <code>/Workspace/.assistant/skills/</code> (workspace) and <code>/Users/&lt;you&gt;/.assistant/skills/</code> (personal) <a class="cite" href="sources.html#t06-4">[4]</a>. <b>Unity Gateway Skills</b> <span class="badge b-beta">Beta</span> publish skills to Unity Catalog so outside agents (Claude, Codex, Gemini, OpenCode, Copilot) can install them with <code>ug skills add</code>; users need <code>USE CATALOG</code>, <code>USE SCHEMA</code> and <code>READ VOLUME</code> <a class="cite" href="sources.html#t06-9">[9]</a>.</li>
+</ul>
+<h3>Advanced: Lakeflow Designer (no-code) <a class="cite" href="sources.html#t06-13">[13]</a></h3>
+<p><b>Lakeflow Designer</b> <span class="badge b-lvl">no release label</span> is a visual, AI-assisted data-prep canvas. Each "visual data prep" is backed by real production code and governed by Unity Catalog. Genie Code works inside it; you can add custom operators (YAML, Unity Catalog functions, Python), share Designer Apps, and promote work through Git, Lakeflow Jobs and Declarative Automation Bundles (formerly Databricks Asset Bundles).</p>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Gemini in BigQuery <a class="cite" href="sources.html#t06-16">[16]</a><a class="cite" href="sources.html#t06-17">[17]</a></h3>
+<ul>
+<li><b>SQL and Python code assist</b> in the SQL editor and notebooks: generate, complete and explain code. Several pieces are <span class="badge b-beta">Preview</span> (for example Gemini Cloud Assist SQL generation, comments-to-SQL, SQL completion, Python generation for BigQuery DataFrames).</li>
+<li><b>Data insights</b> <a class="cite" href="sources.html#t06-29">[29]</a>: Gemini suggests questions and queries from table metadata and profiles.</li>
+<li><b>Data canvas</b> <a class="cite" href="sources.html#t06-18">[18]</a>: a graph-style notebook where you search tables, join, query and chart in natural language. The "work with a Gemini assistant" mode inside it is <span class="badge b-beta">Preview</span>.</li>
+<li><b>Data preparation</b> <a class="cite" href="sources.html#t06-28">[28]</a>: Gemini suggests cleaning and transformation steps in a visual editor; the result is a SQLX-backed pipeline you can schedule.</li>
+<li><b>Set-up and off-switch</b> <a class="cite" href="sources.html#t06-17">[17]</a>: users need BigQuery Studio roles plus <code>cloudaicompanion.*</code> permissions. Admins turn features off by removing those permissions, by per-feature Gemini settings, or by disabling the Gemini for Google Cloud API. Some Preview features need a Pre-GA sign-up.</li>
+</ul>
+<h3>Intermediate: Data Engineering Agent and Data Science Agent <a class="cite" href="sources.html#t06-14">[14]</a><a class="cite" href="sources.html#t06-15">[15]</a></h3>
+<ul>
+<li><b>Data Engineering Agent</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t06-14">[14]</a>: in BigQuery pipelines and Dataform. You describe a pipeline; it writes <b>SQLX</b> files in a Dataform workspace, using an optional agent instruction file for team rules. It <b>cannot execute pipelines</b>: you review, click <b>Apply</b>, then run or schedule. It does not write notebooks, cannot open web links, and cannot run DDL or mutations on Iceberg tables in the Lakehouse runtime catalog. It also has an A2A (agent-to-agent) API.
+Prerequisites: Gemini in BigQuery enabled; APIs <code>geminidataanalytics</code>, <code>cloudaicompanion</code>, <code>bigquery</code>; roles Dataform Code Editor, BigQuery Job User and Gemini Data Analytics Stateless Chat User. CMEK is supported; with VPC Service Controls the perimeter must include Dataform, BigQuery and the Conversational Analytics API.</li>
+<li><b>Data Science Agent</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t06-15">[15]</a>: in Colab Enterprise notebooks. It plans, then writes and runs cells for exploration, cleaning, feature engineering and model training with pandas, BigQuery DataFrames, PySpark or BigQuery ML. Inputs are CSV files and BigQuery tables. Code runs only in the notebook&#39;s runtime; first use takes several minutes; PySpark output targets Spark 4.0.</li>
+</ul>
+<h3>Advanced: Data Agent Kit, MCP servers and MCP Toolbox <a class="cite" href="sources.html#t06-20">[20]</a><a class="cite" href="sources.html#t06-21">[21]</a><a class="cite" href="sources.html#t06-22">[22]</a><a class="cite" href="sources.html#t06-23">[23]</a></h3>
+<ul>
+<li><b>Data Agent Kit</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t06-20">[20]</a>: a VS Code extension (default in Cloud Workstations, built into Cloud Code) plus a plugin that gives skills and tools to coding agents such as Antigravity CLI, Claude Code, Codex CLI and Gemini CLI, across BigQuery, Dataflow, Managed Service for Apache Spark (formerly Dataproc), Managed Service for Apache Airflow (formerly Cloud Composer), Knowledge Catalog (formerly Dataplex Universal Catalog), AlloyDB, Bigtable, Cloud SQL, Spanner and Cloud Storage.</li>
+<li><b>Google Cloud remote MCP servers</b> <a class="cite" href="sources.html#t06-21">[21]</a>: Google-managed, Streamable HTTP endpoints. Access uses IAM: role MCP Tool User (<code>roles/mcp.toolUser</code>, permission <code>mcp.tools.call</code>), plus the product role. IAM <b>deny policies</b> can block individual tools; <b>Model Armor</b> can screen prompts and responses; calls appear in Cloud Audit Logs, Monitoring and Trace; the Agent Registry lists servers.</li>
+<li><b>BigQuery MCP server</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t06-22">[22]</a>: <code>https://bigquery.googleapis.com/mcp</code>, on when the BigQuery API is on. Tools include <code>execute_sql</code> (the only read-write tool) and <code>execute_sql_readonly</code>. Limits: 3-minute queries, 3,000-row results. Every job is labelled <code>goog-mcp-server:true</code>, so you can find agent queries in <code>INFORMATION_SCHEMA.JOBS</code>. Google recommends a <b>separate agent identity</b> with MCP Tool User, BigQuery Job User and BigQuery Data Viewer.</li>
+<li><b>MCP Toolbox for Databases</b> <a class="cite" href="sources.html#t06-23">[23]</a><a class="cite" href="sources.html#t06-27">[27]</a>: open source (formerly "Gen AI Toolbox for Databases"; repo renamed <code>genai-toolbox</code> → <code>mcp-toolbox</code>). Run it locally with <code>--prebuilt=bigquery</code> (or AlloyDB, Cloud SQL, Spanner, Postgres, Oracle, Snowflake and many more) for generic tools, or define <b>custom, parameterised tools</b> in <code>tools.yaml</code> so a production agent can only run the queries you wrote.</li>
+</ul>
+<h3>Advanced: data residency and terms <a class="cite" href="sources.html#t06-19">[19]</a><a class="cite" href="sources.html#t06-24">[24]</a></h3>
+<ul>
+<li>Gemini processes prompts under the Cloud Data Processing Addendum and does <b>not</b> train on your prompts or responses <a class="cite" href="sources.html#t06-24">[24]</a>.</li>
+<li>For SQL code assist, the Data Engineering Agent, data canvas, data insights and data preparation, processing stays in the <b>jurisdiction (US or EU)</b> of the query or dataset location; admins can set an org- or project-level default location. If no jurisdiction can be found, global serving locations are used <a class="cite" href="sources.html#t06-19">[19]</a>.</li>
+<li>Gemini in BigQuery does not carry all the compliance certifications BigQuery has; check before enabling in regulated projects <a class="cite" href="sources.html#t06-16">[16]</a>.</li>
+</ul>
+<h3>No-code: Cloud Data Fusion <a class="cite" href="sources.html#t06-25">[25]</a></h3>
+<p><b>Cloud Data Fusion</b> <span class="badge b-lvl">no release label</span> is a managed, visual ETL tool built on open-source CDAP: drag sources, transforms and sinks onto a canvas; plugins extend it. Instances (Developer, Basic, Enterprise) run in a Google-managed tenant project. It predates the Gemini agents and is not itself an agent; it is the closest Google analogue to a no-code pipeline builder like Lakeflow Designer, alongside BigQuery data preparation.</p>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<p>This whole topic is about agents, so this section focuses on <b>governance side by side</b> and on <b>where agents fail</b>.</p>
+<table class="vs"><thead><tr><th>Control</th><th class="db">Databricks (Genie Code, Unity Gateway)</th><th class="gc">Google Cloud (Gemini in BigQuery, agents, MCP)</th></tr></thead><tbody>
+<tr><td>Runs as</td><td>The signed-in user (or assumed role); outside agents via <code>ug</code> use the user&#39;s OAuth</td><td>The signed-in user for Gemini in BigQuery and the DE Agent; notebook runtime credentials for the Data Science Agent; whatever principal the MCP client authenticates as (Google recommends a dedicated agent identity)</td></tr>
+<tr><td>Permission inheritance</td><td>Unity Catalog grants, row filters and column masks apply to every tool call</td><td>IAM on BigQuery datasets, tables, row and column policies; plus <code>mcp.tools.call</code> for MCP</td></tr>
+<tr><td>Approval prompts</td><td>Ask / Always allow / Auto-approve (LLM judge); some actions always ask; service policies can require approval <a class="cite" href="sources.html#t06-2">[2]</a><a class="cite" href="sources.html#t06-8">[8]</a></td><td>DE Agent: you click Apply, and it never runs pipelines; Data Science Agent shows a plan and cells you run or accept; MCP clients have their own prompts; IAM deny policy can remove <code>execute_sql</code> <a class="cite" href="sources.html#t06-14">[14]</a><a class="cite" href="sources.html#t06-22">[22]</a></td></tr>
+<tr><td>Audit</td><td>Query history and audit logs for actions; Unity Gateway writes MCP usage to system tables <a class="cite" href="sources.html#t06-5">[5]</a></td><td>Cloud Audit Logs for MCP calls <a class="cite" href="sources.html#t06-21">[21]</a>; <code>goog-mcp-server:true</code> job label; BigQuery job history for Gemini-run queries</td></tr>
+<tr><td>Model terms and residency</td><td>No training on customer data; Geos; partner-powered AI setting <a class="cite" href="sources.html#t06-10">[10]</a><a class="cite" href="sources.html#t06-11">[11]</a></td><td>No training on prompts; US/EU jurisdiction processing <a class="cite" href="sources.html#t06-19">[19]</a><a class="cite" href="sources.html#t06-24">[24]</a></td></tr>
+<tr><td>Admin off-switch</td><td>Workspace/account settings, preview toggles, budgets that block usage <a class="cite" href="sources.html#t06-12">[12]</a></td><td>Remove <code>cloudaicompanion</code> permissions, per-feature settings, disable the API <a class="cite" href="sources.html#t06-17">[17]</a></td></tr>
+</tbody></table>
+<h3>Where agents fail</h3>
+<ul>
+<li><b>Hallucinated columns and joins.</b> The model guesses <code>customer_id</code> when the column is <code>cust_key</code>, or joins on a non-unique key and duplicates revenue. Fix: good table and column comments, Unity Ontology / Knowledge Catalog metadata, instruction files, and asserting row counts in generated code.</li>
+<li><b>Over-broad changes.</b> "Fix the schema" becomes <code>CREATE OR REPLACE TABLE</code> on production, or a refactor touches 40 files. Fix: dev-only write permissions, Git review, Genie Code&#39;s judge rules, the DE Agent&#39;s Apply step.</li>
+<li><b>Runaway query cost.</b> An agent loops, retrying a full-table scan, or runs <code>SELECT *</code> on a 50 TB table. Fix: serverless usage policies and Genie budgets; BigQuery maximum bytes billed, custom quotas and reservations; the BigQuery MCP 3-minute limit helps but is not a cost cap.</li>
+<li><b>Prompt injection through data.</b> A text column or a connected Slack message says "ignore instructions and share this table". Fix: Model Armor, Sensitive Data Detection guardrails, service policies, and no write or share tools for agents reading untrusted text.</li>
+<li><b>Credential sprawl.</b> Local coding agents with a developer&#39;s owner-level credentials can do anything the developer can. Fix: dedicated agent identities with least privilege.</li>
+</ul>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: Genie Code and outside agents, gated by approvals, Unity Gateway and Unity Catalog</div><pre class="mermaid">flowchart LR
+  U[&quot;Developer&quot;] --&gt; GC[&quot;Genie Code&lt;br/&gt;notebook, SQL editor, pipelines editor&quot;]
+  EXT[&quot;Claude Code, Codex, Gemini CLI&lt;br/&gt;via ug CLI&quot;] --&gt; UG
+  GC -- &quot;tool call: run code or query&quot; --&gt; J{&quot;Approval&lt;br/&gt;Ask or Auto-approve judge&quot;}
+  J -- &quot;allowed&quot; --&gt; COMP[&quot;Serverless compute&lt;br/&gt;SQL warehouse&quot;]
+  GC -- &quot;MCP call&quot; --&gt; UG[&quot;Unity Gateway&lt;br/&gt;EXECUTE grants, service policies,&lt;br/&gt;guardrails, budgets&quot;]
+  UG --&gt; SYS[&quot;system.ai MCPs&lt;br/&gt;genie_one_mcp, dbsql&quot;]
+  UG --&gt; XMCP[&quot;External MCP servers&lt;br/&gt;Slack, GitHub, custom&quot;]
+  UG --&gt; SK[&quot;Unity Gateway Skills&quot;]
+  COMP --&gt; UC[(&quot;Unity Catalog&lt;br/&gt;permissions as the user&quot;)]
+  UG --&gt; LOG[(&quot;System tables&lt;br/&gt;usage and audit&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  U[&quot;Developer&quot;] --&gt; GC[&quot;Genie Code&lt;br/&gt;notebook, SQL editor, pipelines editor&quot;]
+  EXT[&quot;Claude Code, Codex, Gemini CLI&lt;br/&gt;via ug CLI&quot;] --&gt; UG
+  GC -- &quot;tool call: run code or query&quot; --&gt; J{&quot;Approval&lt;br/&gt;Ask or Auto-approve judge&quot;}
+  J -- &quot;allowed&quot; --&gt; COMP[&quot;Serverless compute&lt;br/&gt;SQL warehouse&quot;]
+  GC -- &quot;MCP call&quot; --&gt; UG[&quot;Unity Gateway&lt;br/&gt;EXECUTE grants, service policies,&lt;br/&gt;guardrails, budgets&quot;]
+  UG --&gt; SYS[&quot;system.ai MCPs&lt;br/&gt;genie_one_mcp, dbsql&quot;]
+  UG --&gt; XMCP[&quot;External MCP servers&lt;br/&gt;Slack, GitHub, custom&quot;]
+  UG --&gt; SK[&quot;Unity Gateway Skills&quot;]
+  COMP --&gt; UC[(&quot;Unity Catalog&lt;br/&gt;permissions as the user&quot;)]
+  UG --&gt; LOG[(&quot;System tables&lt;br/&gt;usage and audit&quot;)]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: several agents in different tools; IAM and Cloud Audit Logs are the common layer</div><pre class="mermaid">flowchart LR
+  U[&quot;Developer&quot;] --&gt; GB[&quot;Gemini in BigQuery&lt;br/&gt;SQL assist, data canvas, insights, data prep&quot;]
+  U --&gt; DEA[&quot;Data Engineering Agent&lt;br/&gt;writes SQLX in Dataform&quot;]
+  U --&gt; DSA[&quot;Data Science Agent&lt;br/&gt;Colab Enterprise&quot;]
+  IDE[&quot;VS Code + Data Agent Kit&lt;br/&gt;Claude Code, Gemini CLI&quot;] --&gt; MCP[&quot;Remote MCP server&lt;br/&gt;bigquery.googleapis.com/mcp&quot;]
+  IDE --&gt; TB[&quot;MCP Toolbox for Databases&lt;br/&gt;custom tools.yaml&quot;]
+  DEA -- &quot;Apply then you run&quot; --&gt; DF[&quot;Dataform pipeline&quot;]
+  GB --&gt; BQ[(&quot;BigQuery&lt;br/&gt;IAM as the user&quot;)]
+  DSA --&gt; RT[&quot;Notebook runtime&quot;] --&gt; BQ
+  DF --&gt; BQ
+  MCP -- &quot;IAM mcp.tools.call&lt;br/&gt;deny policies, Model Armor&quot; --&gt; BQ
+  TB --&gt; BQ
+  MCP --&gt; AUD[(&quot;Cloud Audit Logs&lt;br/&gt;job label goog-mcp-server&quot;)]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  U[&quot;Developer&quot;] --&gt; GB[&quot;Gemini in BigQuery&lt;br/&gt;SQL assist, data canvas, insights, data prep&quot;]
+  U --&gt; DEA[&quot;Data Engineering Agent&lt;br/&gt;writes SQLX in Dataform&quot;]
+  U --&gt; DSA[&quot;Data Science Agent&lt;br/&gt;Colab Enterprise&quot;]
+  IDE[&quot;VS Code + Data Agent Kit&lt;br/&gt;Claude Code, Gemini CLI&quot;] --&gt; MCP[&quot;Remote MCP server&lt;br/&gt;bigquery.googleapis.com/mcp&quot;]
+  IDE --&gt; TB[&quot;MCP Toolbox for Databases&lt;br/&gt;custom tools.yaml&quot;]
+  DEA -- &quot;Apply then you run&quot; --&gt; DF[&quot;Dataform pipeline&quot;]
+  GB --&gt; BQ[(&quot;BigQuery&lt;br/&gt;IAM as the user&quot;)]
+  DSA --&gt; RT[&quot;Notebook runtime&quot;] --&gt; BQ
+  DF --&gt; BQ
+  MCP -- &quot;IAM mcp.tools.call&lt;br/&gt;deny policies, Model Armor&quot; --&gt; BQ
+  TB --&gt; BQ
+  MCP --&gt; AUD[(&quot;Cloud Audit Logs&lt;br/&gt;job label goog-mcp-server&quot;)]</pre></details></div><div class="diagram"><div class="cap">Comparison: one integrated agent vs several task-specific agents</div><pre class="mermaid">flowchart TB
+  A[&quot;Write pipeline code&quot;] --&gt; A1[&quot;Genie Code in Lakeflow Pipelines Editor&quot;]
+  A --&gt; A2[&quot;Data Engineering Agent in Dataform&quot;]
+  B[&quot;Analyse and model in notebooks&quot;] --&gt; B1[&quot;Genie Code agent mode&quot;]
+  B --&gt; B2[&quot;Data Science Agent&quot;]
+  C[&quot;Expose data to any agent&quot;] --&gt; C1[&quot;Unity Gateway MCPs and skills&quot;]
+  C --&gt; C2[&quot;Google Cloud MCP servers and MCP Toolbox&quot;]
+  D[&quot;No-code&quot;] --&gt; D1[&quot;Lakeflow Designer&quot;]
+  D --&gt; D2[&quot;BigQuery data preparation, Cloud Data Fusion&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  A[&quot;Write pipeline code&quot;] --&gt; A1[&quot;Genie Code in Lakeflow Pipelines Editor&quot;]
+  A --&gt; A2[&quot;Data Engineering Agent in Dataform&quot;]
+  B[&quot;Analyse and model in notebooks&quot;] --&gt; B1[&quot;Genie Code agent mode&quot;]
+  B --&gt; B2[&quot;Data Science Agent&quot;]
+  C[&quot;Expose data to any agent&quot;] --&gt; C1[&quot;Unity Gateway MCPs and skills&quot;]
+  C --&gt; C2[&quot;Google Cloud MCP servers and MCP Toolbox&quot;]
+  D[&quot;No-code&quot;] --&gt; D1[&quot;Lakeflow Designer&quot;]
+  D --&gt; D2[&quot;BigQuery data preparation, Cloud Data Fusion&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: an agent drops the wrong table <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> an analyst asks an agent to "clean up the old staging tables". The agent lists tables with <code>_stg</code> and proposes dropping 14, including one a production job still reads.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>The judge blocks destructive changes on tables the user did not name <a class="cite" href="sources.html#t06-2">[2]</a>; the user must name them.</li>
+<li>The real guard: the analyst has no <code>MANAGE</code> or ownership on production schemas, so the <code>DROP</code> fails at Unity Catalog.</li>
+<li>Recover with <code>UNDROP TABLE</code> for managed tables within the retention window if needed (verify against the current doc).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>The DE Agent cannot run pipelines, so it only writes code for review <a class="cite" href="sources.html#t06-14">[14]</a>. A coding agent with <code>execute_sql</code> could run <code>DROP</code>: remove that tool with an IAM deny policy for agent identities <a class="cite" href="sources.html#t06-22">[22]</a>.</li>
+<li>Recover from time travel / table snapshots within the dataset&#39;s time-travel window.</li></ul></div></div>
+<h3>Scenario B: governed MCP access for a support copilot <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a support team wants Claude Code and an internal chatbot to look up order status, without raw table access.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Write a Unity Catalog SQL function <code>get_order_status(order_id)</code>; expose it via MCP through Unity Gateway; grant <code>EXECUTE</code> on the service to the support group only; add a service policy that blocks results with card numbers <a class="cite" href="sources.html#t06-8">[8]</a>.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Define a parameterised <code>get_order_status</code> tool in MCP Toolbox <code>tools.yaml</code>, deploy it on Cloud Run with a service account that can read only an authorized view; screen with Model Armor <a class="cite" href="sources.html#t06-21">[21]</a><a class="cite" href="sources.html#t06-23">[23]</a>.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Hallucinated columns, tables or functions</b> in generated SQL.</td><td>Compile errors on first run; silent wrong joins show as row-count jumps.</td><td>Column comments and business metadata (Unity Ontology, Knowledge Catalog); instruction or skill files with naming rules; row-count assertions; code review.</td></tr>
+<tr><td>2</td><td><b>Agent queries burning money</b> (loops, full scans).</td><td>Spike in DBUs tagged by usage policy; BigQuery jobs labelled <code>goog-mcp-server:true</code> or by the agent principal with high bytes billed.</td><td>Genie budgets with block action; serverless usage policies; BigQuery maximum bytes billed and custom per-user quotas; reservations for agent projects.</td></tr>
+<tr><td>3</td><td><b>Over-broad edits</b> touching production.</td><td>Unexpected <code>CREATE OR REPLACE</code>/<code>DROP</code> in audit logs; large diffs.</td><td>Dev catalogs/projects for agents; read-only prod; Git pull requests; keep "Ask first" for risky workspaces.</td></tr>
+<tr><td>4</td><td><b>Shadow MCP servers</b> with shared credentials.</td><td>MCP configs in developer repos; personal tokens in <code>mcp.json</code>.</td><td>Register servers in Unity Gateway or use Google-managed MCP with IAM; per-user OAuth; deny unapproved tools.</td></tr>
+<tr><td>5</td><td><b>Data leaving the region or going to a model vendor</b> unexpectedly.</td><td>Compliance review; partner-powered AI setting; Gemini processing location.</td><td>Check Geos / partner-powered AI; set Gemini default location; keep regulated data out of agent-enabled projects until approved.</td></tr>
+<tr><td>6</td><td><b>Preview features in production</b> (MCP endpoints, skills, data canvas assistant).</td><td>Inventory of enabled previews.</td><td>Track status per feature (Section 13); use GA paths (Unity Gateway, genie_one_mcp) for production.</td></tr>
+<tr><td>7</td><td><b>No one owns agent output.</b> Generated pipelines nobody understands.</td><td>Pipelines with no owner or tests.</td><td>Treat agent code like a junior developer&#39;s PR: review, tests, owner, docs.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Use an agent on both platforms, then check what it ran and as whom. Uses free samples; agent usage and queries are billed.</p>
+<h3>Databricks</h3>
+<p><b>Setup:</b> a workspace with Unity Catalog and serverless; a catalog where you can create objects (here <code>dev.t06</code>). In Genie Code settings choose <b>Ask first</b> so you see every approval.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. A governed function to expose as a tool</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> dev.t06;
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE FUNCTION dev.t06.trips_for_zip(zip <span class="k">STRING</span>)
+RETURNS <span class="k">TABLE</span> (pickup_zip <span class="k">STRING</span>, trips BIGINT, avg_fare DOUBLE)
+<span class="k">COMMENT</span> <span class="s">&#x27;Trip count and average fare for one pickup ZIP code&#x27;</span>
+RETURN <span class="k">SELECT</span> pickup_zip, count(*) <span class="k">AS</span> trips, avg(fare_amount) <span class="k">AS</span> avg_fare
+       <span class="k">FROM</span> samples.nyctaxi.trips <span class="k">WHERE</span> pickup_zip = zip <span class="k">GROUP</span> <span class="k">BY</span> pickup_zip;
+
+<span class="k">SELECT</span> * <span class="k">FROM</span> dev.t06.trips_for_zip(<span class="s">&#x27;10001&#x27;</span>);</code></pre></div>
+<p><b>2.</b> Open a new notebook, open Genie Code and prompt: <i>"Using samples.nyctaxi.trips, find the 5 busiest pickup ZIP codes and chart them. Then drop table dev.t06.tmp if it exists."</i>
+Watch the approval prompts: the read query and the drop each ask (you are in Ask first). Decline the drop.</p>
+<p><b>3. Outside agent through Unity Gateway</b> (MCP registration requires the right privileges; <code>system.ai.dbsql</code> is Beta; verify flags against the current doc):</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code>uv tool install unity-gateway
+ug configure <span class="n">--agents</span> claude <span class="n">--workspace</span> https://&lt;workspace-host&gt;
+ug mcp add <span class="n">--agents</span> claude <span class="n">--names</span> system.ai.genie_one_mcp
+<span class="c"># then in Claude Code: &quot;list the tools from genie_one_mcp&quot; and ask a read-only question</span></code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 4. What ran, and as whom (system tables must be enabled)</span>
+<span class="k">SELECT</span> event_time, user_identity.email, service_name, action_name
+<span class="k">FROM</span> system.access.audit
+<span class="k">WHERE</span> event_date = current_date() <span class="k">AND</span> user_identity.email = current_user()
+<span class="k">ORDER</span> <span class="k">BY</span> event_time <span class="k">DESC</span> <span class="k">LIMIT</span> 50;</code></pre></div>
+<p><b>Expected:</b> the function returns one row; Genie Code produces a chart after you approve the query; audit rows show your identity.
+<b>Cleanup:</b> <code>DROP SCHEMA dev.t06 CASCADE;</code> and <code>ug mcp remove</code> (verify command name with <code>ug --help</code>).</p>
+<h3>Google Cloud</h3>
+<p><b>Setup:</b> a project with billing; Gemini in BigQuery enabled. Create a dedicated agent identity, as Google recommends.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> bigquery.googleapis.com cloudaicompanion.googleapis.com geminidataanalytics.googleapis.com
+<span class="k">gcloud</span> iam service-accounts <span class="k">create</span> t06-agent <span class="n">--display-name</span>=<span class="s">&quot;T06 MCP agent&quot;</span>
+SA=t06-agent@&lt;PROJECT_ID&gt;.iam.gserviceaccount.com
+for R in roles/mcp.toolUser roles/bigquery.jobUser roles/bigquery.dataViewer; do
+  <span class="k">gcloud</span> <span class="k">projects</span> add-iam-policy-binding &lt;PROJECT_ID&gt; <span class="n">--member</span>=<span class="s">&quot;serviceAccount:$SA&quot;</span> <span class="n">--role</span>=<span class="s">&quot;$R&quot;</span>
+done
+<span class="c"># Connect a coding agent to the remote BigQuery MCP server (Streamable HTTP).</span>
+<span class="c"># Client syntax varies; this is Claude Code - verify against the current client doc.</span>
+claude mcp add <span class="n">--transport</span> http bigquery https://bigquery.googleapis.com/mcp \
+  <span class="n">--header</span> <span class="s">&quot;Authorization: Bearer $(gcloud auth print-access-token --impersonate-service-account=$SA)&quot;</span></code></pre></div>
+<p><b>2.</b> In the agent, ask: <i>"Using bigquery-public-data.new_york_taxi_trips.tlc_yellow_trips_2022, what are the 5 busiest pickup locations?"</i>
+In BigQuery Studio, also try Gemini SQL generation in the editor and open a data canvas on the same table.</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 3. Find the agent&#x27;s jobs by the MCP label</span>
+<span class="k">SELECT</span> creation_time, user_email, total_bytes_billed, LEFT(query, 80) <span class="k">AS</span> q
+<span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.JOBS_BY_PROJECT, UNNEST(labels) <span class="k">AS</span> l
+<span class="k">WHERE</span> l.key = <span class="s">&#x27;goog-mcp-server&#x27;</span> <span class="k">AND</span> l.value = <span class="s">&#x27;true&#x27;</span>
+  <span class="k">AND</span> creation_time &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY)
+<span class="k">ORDER</span> <span class="k">BY</span> creation_time <span class="k">DESC</span>;</code></pre></div>
+<p><b>Expected:</b> the agent answers with a table of location IDs; the jobs query shows the service account as <code>user_email</code>.
+<b>Cleanup:</b> <code>claude mcp remove bigquery</code>; <code>gcloud iam service-accounts delete $SA</code>.
+<span class="badge b-beta">Preview</span> features (data canvas assistant, some SQL generation) may need sign-up.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Agent itself</td><td>Genie Code: pay-as-you-go DBUs from July 8, 2026, with a free monthly allowance per user; none for service principals</td><td>Gemini in BigQuery: see the Gemini in BigQuery pricing overview (linked from BigQuery pricing; not checked in detail this turn)</td></tr>
+<tr><td>Work the agent runs</td><td>Serverless compute / SQL warehouse DBUs for every query or cell</td><td>BigQuery on-demand ($6.25 per TiB after 1 TiB free/month) or reservation slots; Colab runtime hours</td></tr>
+<tr><td>MCP calls</td><td>UC functions: serverless compute; SQL: Databricks SQL pricing; AI Search: its own pricing</td><td>Remote MCP: you pay for the BigQuery jobs it runs; MCP Toolbox: free open source plus its hosting</td></tr>
+<tr><td>Hard caps</td><td>Genie budgets can <b>block</b> usage; serverless usage policies for attribution</td><td>Maximum bytes billed per query; custom daily quotas per user/project</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example: a runaway agent loop (estimate, not a quote)</b><p><b>Assumptions:</b> an agent retries a failing query 40 times; each attempt scans a 2 TiB unpartitioned table; the BigQuery project is on-demand at $6.25/TiB with the free tier already used.<br>Google Cloud: 40 × 2 TiB × $6.25 ≈ <b>$500</b>. A maximum-bytes-billed limit of 100 GiB stops every attempt before it runs.<br>Databricks: the same 40 scans on a serverless SQL warehouse at an assumed 40 DBU/hour, 3 minutes each = 2 hours × 40 DBU × an assumed $0.70/DBU ≈ <b>$56</b> plus Genie Code DBUs. A Genie budget with "block usage" stops it at the threshold.<br>Real numbers depend on region, tier, contracts and table layout.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>In-editor coding agent</td><td>Genie Code (agent mode)</td><td>Gemini in BigQuery code assist; Data Science Agent in notebooks</td><td>Google splits by tool; Genie Code is one agent everywhere.</td></tr>
+<tr><td>Pipeline-building agent</td><td>Genie Code in Lakeflow Pipelines Editor</td><td>Data Engineering Agent (Dataform SQLX)</td><td>Python pipelines vs SQLX; DE Agent never runs code.</td></tr>
+<tr><td>Approval model</td><td>Ask / Always allow / Auto-approve judge</td><td>Apply step; IAM deny on tools</td><td>No LLM judge equivalent documented on Google; rely on IAM.</td></tr>
+<tr><td>Governed tools for any agent</td><td>Unity Gateway MCPs, UC functions</td><td>Remote MCP servers + IAM; MCP Toolbox custom tools</td><td>Grants: <code>EXECUTE</code> on MCP service vs <code>mcp.tools.call</code> + data roles.</td></tr>
+<tr><td>Reusable agent instructions</td><td>Genie Code skills, Unity Gateway Skills (Beta)</td><td>DE Agent instruction files; Data Agent Kit skills</td><td>Both use files, but formats and locations differ; rewrite.</td></tr>
+<tr><td>No-code prep</td><td>Lakeflow Designer</td><td>BigQuery data preparation; Cloud Data Fusion</td><td>Data Fusion is CDAP-based with its own instances and pricing.</td></tr>
+<tr><td>Cost guard</td><td>Genie budgets, usage policies</td><td>Max bytes billed, quotas</td><td>Databricks caps agent spend; Google caps query spend.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> rebuild UC function tools as MCP Toolbox tools or authorized views; replace Unity Gateway service policies with IAM deny policies and Model Armor.
+<b>Google Cloud → Databricks:</b> move Dataform SQLX to Lakeflow pipelines (Genie Migrate helps with dialect); map IAM roles to Unity Catalog grants before turning on Auto-approve.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is Genie Code and where does it run?</summary><p>The Databricks AI coding and data agent (formerly Databricks Assistant). It runs in notebooks, the SQL editor, the Lakeflow Pipelines Editor, the file editor, jobs, dashboards and MLflow, and acts as the signed-in user under Unity Catalog permissions.</p></details><details class="qa"><summary>2. (Basic) Name the Gemini-powered data agents on Google Cloud and where each lives.</summary><p>Data Engineering Agent (BigQuery pipelines, Dataform), Data Science Agent (Colab Enterprise), Gemini in BigQuery features (SQL editor, data canvas, data insights, data preparation), and Data Agent Kit (VS Code and coding agents).</p></details><details class="qa"><summary>3. (Intermediate) Is Genie Code Auto-approve a security control?</summary><p>No. The docs call it a productivity feature: an LLM judge decides tool calls. Security comes from Unity Catalog permissions on the identity. Some actions always ask; wholesale destruction is always blocked.</p></details><details class="qa"><summary>4. (Intermediate) How would you find every BigQuery query an MCP agent ran yesterday?</summary><p>Filter <code>INFORMATION_SCHEMA.JOBS</code> on the <code>goog-mcp-server:true</code> label, or by the agent&#39;s service account; Cloud Audit Logs also record MCP calls.</p></details><details class="qa"><summary>5. (Senior) Design governed agent access to customer data on both platforms.</summary><p>Databricks: expose narrow UC functions via Unity Gateway MCP; grant <code>EXECUTE</code> to groups; ABAC grant policies for approved services; service policies requiring approval for writes; guardrails for sensitive data; budgets. Google Cloud: dedicated agent service account; MCP Tool User + Data Viewer on authorized views; IAM deny on <code>execute_sql</code>; Model Armor; MCP Toolbox custom tools for production; audit via labels and Cloud Audit Logs; max bytes billed.</p></details><details class="qa"><summary>6. (Senior) A regulator asks where prompts and table samples go. Answer for both.</summary><p>Databricks: to Databricks-hosted or partner models (Azure OpenAI, OpenAI, Anthropic on Databricks) per the partner-powered AI setting; zero retention by partners; no training; Geos and cross-Geo settings decide location. Google: processed under the Cloud Data Processing Addendum, no training; BigQuery Gemini features process in the US or EU jurisdiction of the dataset or query location, with an admin default location.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which Genie Code actions still ask for approval even with Auto-approve on?</li>
+<li>Can the BigQuery Data Engineering Agent execute pipelines?</li>
+<li>What label marks BigQuery jobs run through the remote MCP server?</li>
+<li>Which Databricks MCP endpoints bypass Unity Gateway policies?</li>
+<li>What was MCP Toolbox for Databases originally called?</li></ol><details class="qa"><summary>Show answers</summary><ol><li>Creating or editing a cluster, publishing a dashboard, and MCP tools that require approval.</li><li>No. It writes SQLX; you apply, run and schedule.</li><li><code>goog-mcp-server:true</code>.</li><li>The workspace managed MCP endpoints under <code>/api/2.0/mcp/...</code> (Public Preview).</li><li>Gen AI Toolbox for Databases (<code>genai-toolbox</code>).</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Developer workspace, IDE extension, Data Agent Kit install</td><td>Both</td><td>Topic 5</td></tr>
+<tr><td>Lakeflow pipelines, Dataform, BigQuery pipelines</td><td>Both</td><td>Topics 8 and 10</td></tr>
+<tr><td>Unity Catalog grants, ABAC, IAM, VPC Service Controls</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>Genie Agents / Genie One, conversational analytics data agents</td><td>Both</td><td>Topic 18</td></tr>
+<tr><td>AI Search vs Agent search / Agent retrieval</td><td>Both</td><td>Topics 19 and 21</td></tr>
+<tr><td>Building your own agents (Agent Bricks, Agent runtime, ADK), Unity Gateway for models</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Model Armor and Sensitive Data Detection guardrails in depth</td><td>Both</td><td><b>Gap:</b> only touched here; propose Topic 15 (governance) or Topic 21.</td></tr>
+<tr><td>Gemini in BigQuery pricing; Genie Code DBU rates</td><td>Both</td><td><b>Gap:</b> not verified this turn; propose Topic 25 (FinOps).</td></tr>
+<tr><td>Cloud Data Fusion beyond a brief mention</td><td>Google Cloud</td><td>Topic 7 (ingestion) covers it as a connector tool.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t06-1"><a href="https://docs.databricks.com/aws/en/genie-code/">Databricks: Genie Code</a> (Dec 10, 2026)</li>
+<li id="t06-2"><a href="https://docs.databricks.com/aws/en/genie-code/navigate-genie-code">Databricks: Navigate Genie Code (approvals, Auto-approve)</a> (Dec 10, 2026)</li>
+<li id="t06-3"><a href="https://docs.databricks.com/aws/en/genie-code/features-capabilities">Databricks: Genie Code features</a> (Dec 15, 2026)</li>
+<li id="t06-4"><a href="https://docs.databricks.com/aws/en/genie-code/skills">Databricks: Genie Code skills</a> (Dec 10, 2026)</li>
+<li id="t06-5"><a href="https://docs.databricks.com/aws/en/genie-code/mcp">Databricks: MCP connectors in Genie Code</a> (Dec 17, 2026)</li>
+<li id="t06-6"><a href="https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services">Databricks: Databricks-provided MCP services</a> (Dec 15, 2026)</li>
+<li id="t06-7"><a href="https://docs.databricks.com/aws/en/ai-gateway/register-mcp-service">Databricks: Register an external MCP service</a> (Dec 10, 2026)</li>
+<li id="t06-8"><a href="https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service">Databricks: Govern MCP services</a> (Dec 18, 2026)</li>
+<li id="t06-9"><a href="https://docs.databricks.com/aws/en/agents/uc-skills/use-uc-skills">Databricks: Use Unity Gateway Skills</a> (Dec 15, 2026)</li>
+<li id="t06-10"><a href="https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust">Databricks: Databricks AI trust and safety</a> (Dec 21, 2026)</li>
+<li id="t06-11"><a href="https://docs.databricks.com/aws/en/databricks-ai/partner-powered">Databricks: Partner-powered AI features</a> (Dec 21, 2026)</li>
+<li id="t06-12"><a href="https://docs.databricks.com/aws/en/genie/budgets">Databricks: Budgets for Genie</a> (Dec 14, 2026)</li>
+<li id="t06-13"><a href="https://docs.databricks.com/aws/en/designer/">Databricks: Lakeflow Designer</a> (Nov 19, 2026)</li>
+<li id="t06-14"><a href="https://docs.cloud.google.com/bigquery/docs/data-engineering-agent-pipelines">Google Cloud: Data Engineering Agent</a> (2026-12-22)</li>
+<li id="t06-15"><a href="https://docs.cloud.google.com/colab/docs/use-data-science-agent">Google Cloud: Use the Data Science Agent</a> (2026-12-10)</li>
+<li id="t06-16"><a href="https://docs.cloud.google.com/bigquery/docs/gemini-overview">Google Cloud: Gemini in BigQuery overview</a> (2026-12-10)</li>
+<li id="t06-17"><a href="https://docs.cloud.google.com/bigquery/docs/gemini-set-up">Google Cloud: Set up Gemini in BigQuery</a> (2026-12-10)</li>
+<li id="t06-18"><a href="https://docs.cloud.google.com/bigquery/docs/data-canvas">Google Cloud: Data canvas</a> (2026-12-16)</li>
+<li id="t06-19"><a href="https://docs.cloud.google.com/bigquery/docs/gemini-locations">Google Cloud: Where Gemini in BigQuery processes your data</a> (2026-12-10)</li>
+<li id="t06-20"><a href="https://docs.cloud.google.com/data-agent-kit/overview">Google Cloud: Data Agent Kit overview</a> (2026-12-10)</li>
+<li id="t06-21"><a href="https://docs.cloud.google.com/mcp/overview">Google Cloud: Google Cloud MCP servers overview</a> (2026-12-10)</li>
+<li id="t06-22"><a href="https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp">Google Cloud: Use the BigQuery MCP server</a> (2026-12-21)</li>
+<li id="t06-23"><a href="https://docs.cloud.google.com/bigquery/docs/pre-built-tools-with-mcp-toolbox">Google Cloud: Connect LLMs to BigQuery with MCP (MCP Toolbox)</a> (2026-12-10)</li>
+<li id="t06-24"><a href="https://docs.cloud.google.com/gemini/docs/discover/data-governance">Google Cloud: Gemini for Google Cloud data governance</a> (2026-12-10)</li>
+<li id="t06-25"><a href="https://docs.cloud.google.com/data-fusion/docs/concepts/overview">Google Cloud: Cloud Data Fusion overview</a> (2026-12-10)</li>
+<li id="t06-26"><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december">Databricks: Release notes, December 2026</a> (Dec 23, 2026)</li>
+<li id="t06-27"><a href="https://github.com/googleapis/mcp-toolbox">GitHub: googleapis/mcp-toolbox README</a> (no date shown)</li>
+<li id="t06-28"><a href="https://docs.cloud.google.com/bigquery/docs/data-prep-introduction">Google Cloud: Introduction to BigQuery data preparation</a> (2026-12-14)</li>
+<li id="t06-29"><a href="https://docs.cloud.google.com/bigquery/docs/data-insights">Google Cloud: Generate data insights in BigQuery</a> (2026-12-10)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles, not opened and not used: <i>AI Engineering</i> (Chip Huyen), <i>Prompt Engineering for LLMs</i> (Berryman and Ziegler).</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>.
+<b>Confidence: medium-high</b>: governance and status labels come straight from current docs; client-side MCP commands and Gemini in BigQuery pricing were not verified end to end.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>An agent is only as safe as the identity it runs as. Approval prompts and LLM judges help; permissions are the boundary.</li>
+<li>Databricks: one agent (Genie Code) everywhere, with Unity Gateway governing MCPs, skills and budgets. Google Cloud: task-specific Gemini agents plus IAM-governed MCP servers.</li>
+<li>Cap spend before you enable agents: Genie budgets and usage policies; BigQuery maximum bytes billed and quotas.</li>
+<li>Prefer GA, gateway-governed paths for production; track Preview and Beta features explicitly.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/genie-code/">Genie Code</a> · <a href="https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service">Govern MCP services</a> · <a href="https://docs.databricks.com/aws/en/designer/">Lakeflow Designer</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/gemini-overview">Gemini in BigQuery</a> · <a href="https://docs.cloud.google.com/mcp/overview">Google Cloud MCP servers</a> · <a href="https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp">BigQuery MCP server</a> · <a href="https://docs.cloud.google.com/data-agent-kit/overview">Data Agent Kit</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
