@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 9 — Streaming</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 9</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 9 of 27 — Streaming</h1>
+<p>Structured Streaming (triggers, checkpoints, RocksDB state, watermarks, transformWithState, real-time mode), streaming tables, Kafka, Zerobus Ingest and Lakehouse Real-Time vs Pub/Sub, Managed Kafka, Dataflow/Beam, BigQuery continuous queries, Storage Write API, Spark streaming on Managed Spark and Bigtable serving.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>high</b> for Databricks and Dataflow semantics (fetched today), <b>medium</b> for prices and Zerobus regional availability on Google Cloud · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Batch answers "what happened yesterday". Streaming answers "what is happening now": fraud checks, inventory, IoT alerts, personalization, operational dashboards, and feeding AI agents fresh context.
+The hard questions are always the same: <b>how fresh</b> (seconds vs milliseconds), <b>how correct</b> (late data, duplicates, exactly-once), <b>how much state</b> (joins, windows, sessions), and <b>how much it costs to run 24×7</b>.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li>A stream job = <b>source</b> (Kafka, Pub/Sub, files, change feeds) → <b>stateful processing</b> (windows, joins, dedup) bounded by <b>watermarks</b> → <b>sink</b> (tables, topics, key-value stores) with a <b>checkpoint</b> that records progress so restarts don&#39;t lose or duplicate data.</li>
+<li><b>Databricks</b> uses one engine, Apache Spark <b>Structured Streaming</b>: micro-batches by default, or <b>real-time mode</b> for millisecond latency. You can write it by hand or declare <b>streaming tables</b> in Lakeflow pipelines.</li>
+<li><b>Google Cloud</b> splits the job: <b>Pub/Sub</b> or <b>Managed Service for Apache Kafka</b> transports events, <b>Dataflow</b> (Apache Beam) processes them with exactly-once by default, and sinks are <b>BigQuery</b> (Storage Write API), <b>Bigtable</b> for millisecond serving, or back to Pub/Sub. <b>BigQuery continuous queries</b> add SQL-only streaming inside the warehouse.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: Structured Streaming and streaming tables <a class="cite" href="sources.html#t09-1">[1]</a><a class="cite" href="sources.html#t09-2">[2]</a></h3>
+<ul>
+<li><b>Structured Streaming</b> treats a stream as an unbounded table: you write a normal DataFrame query with <code>readStream</code>/<code>writeStream</code>, and Spark runs it incrementally.</li>
+<li><b>Checkpoints</b> (<code>checkpointLocation</code>, a Unity Catalog volume or cloud path) store source offsets and state. One checkpoint per query; never share or delete it unless you intend to restart from scratch.</li>
+<li><b>Triggers</b> <a class="cite" href="sources.html#t09-2">[2]</a>: default micro-batches back-to-back (<code>processingTime</code> 0); <code>.trigger(processingTime="10 seconds")</code>; <code>.trigger(availableNow=True)</code> processes everything available then stops (incremental batch; <code>Trigger.Once</code> is deprecated); <code>.trigger(realTime="5 minutes")</code> for real-time mode. Classic Spark <b>continuous processing</b> is not supported; use real-time mode. <b>Serverless notebooks and jobs</b> support only <code>availableNow</code> (and Once) triggers.</li>
+<li><b>Streaming tables</b> in Lakeflow pipelines <a class="cite" href="sources.html#t09-3">[3]</a> wrap all of this declaratively: <code>CREATE STREAMING TABLE … AS SELECT * FROM STREAM read_files(…)</code> or <code>read_kafka(…)</code>; the pipeline manages checkpoints, retries and schema evolution. Run the pipeline <b>triggered</b> (scheduled micro-batch) or <b>continuous</b> (always on).</li>
+</ul>
+
+<h3>Intermediate: Kafka, watermarks, state <a class="cite" href="sources.html#t09-4">[4]</a><a class="cite" href="sources.html#t09-5">[5]</a><a class="cite" href="sources.html#t09-6">[6]</a></h3>
+<ul>
+<li><b>Kafka</b> <a class="cite" href="sources.html#t09-4">[4]</a>: <code>spark.readStream.format("kafka")</code> with <code>kafka.bootstrap.servers</code> and <code>subscribe</code>; key/value arrive as binary, so cast and parse (<code>from_json</code>, <code>from_avro</code>, <code>from_protobuf</code>). Write back with <code>writeStream.format("kafka")</code>. The SQL table-valued function <code>read_kafka</code> works in streaming tables. Works with Confluent, Amazon MSK, Event Hubs (Kafka API) and Google Cloud Managed Kafka (any Kafka endpoint reachable from the compute).</li>
+<li><b>Watermarks</b> <a class="cite" href="sources.html#t09-5">[5]</a>: <code>.withWatermark("event_time", "10 minutes")</code> tells Spark how late data may arrive, so it can finalize windows and drop old state. In <b>append</b> output mode a window is emitted once the watermark passes it; <b>update</b> emits changed rows each batch; <b>complete</b> keeps all state (avoid for large keys).</li>
+<li><b>State store</b> <a class="cite" href="sources.html#t09-6">[6]</a>: <b>RocksDB</b> is the default state store from Databricks Runtime 17.3 LTS, with <b>changelog checkpointing</b> on by default (only changed state is uploaded each batch). State metrics appear in <code>StreamingQueryProgress</code> custom metrics.</li>
+<li><b>transformWithState</b> <a class="cite" href="sources.html#t09-7">[7]</a> (Databricks Runtime 16.2+): the modern API for arbitrary stateful logic, replacing <code>flatMapGroupsWithState</code>. A <code>StatefulProcessor</code> class with <code>init</code> and <code>handleInputRows</code>, typed state variables (value, list, map), <b>timers</b> (processing time or event time), <b>TTL</b>, and state schema evolution. Python uses <code>transformWithStateInPandas</code> or row-based <code>transformWithState</code>.</li>
+</ul>
+
+<h3>Advanced: real-time mode, Zerobus, Lakehouse Real-Time <a class="cite" href="sources.html#t09-8">[8]</a><a class="cite" href="sources.html#t09-9">[9]</a><a class="cite" href="sources.html#t09-10">[10]</a><a class="cite" href="sources.html#t09-11">[11]</a></h3>
+<ul>
+<li><b>Real-time mode</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t09-8">[8]</a><a class="cite" href="sources.html#t09-9">[9]</a><a class="cite" href="sources.html#t09-17">[17]</a>: a trigger type for Structured Streaming with end-to-end latency in milliseconds (Databricks says up to 100× faster than micro-batch). It runs long-lived batches (default 5 minutes) and streams data through stages with a streaming shuffle, so <b>all stages are scheduled at once</b>: size the cluster with enough task slots. Limits: update output mode; sources Kafka, Event Hubs (Kafka), Kinesis; sinks Kafka, Event Hubs, Lakebase/Postgres (Databricks Runtime 18 LTS+), <code>foreach</code> writers. <b>Not</b> Delta sinks and not Pub/Sub. Requires dedicated access mode on classic compute (standard access mode: Python only); available in Lakeflow pipelines through <code>"pipelines.trigger": "RealTime"</code>.</li>
+<li><b>Zerobus Ingest</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t09-10">[10]</a><a class="cite" href="sources.html#t09-18">[18]</a>: a serverless, push-based API that writes records directly into Unity Catalog Delta tables with no message bus; records land within seconds. SDKs (Python, Java, Rust, Go, TypeScript), gRPC, REST <span class="badge b-beta">Beta</span>, and OpenTelemetry ingest. Zerobus tables can feed streaming tables. Announced GA on AWS and Azure; <b>Google Cloud availability</b> <span class="badge b-unk">unknown — not verified</span> (check the regions page).</li>
+<li><b>Lakehouse Real-Time</b> <span class="badge b-beta">Public Preview</span> <a class="cite" href="sources.html#t09-11">[11]</a>: a <b>Real-Time</b> serverless SQL warehouse type for sub-second, high-concurrency point lookups and small queries on Unity Catalog Delta/Iceberg tables in place, through a dedicated low-latency API. Limits include 2-minute query runtime and file-count limits after pruning. It is the serving side; the stream keeps the table fresh.</li>
+<li><b>Target freshness</b> <span class="badge b-beta">Beta</span> for continuous pipelines lets each flow run only as often as needed for its freshness target <a class="cite" href="sources.html#t09-3">[3]</a>.</li>
+</ul>
+<div class="callout tip"><b class="t">Pick the latency tier first</b><ul><li><b>Minutes</b>: triggered pipeline or <code>availableNow</code> job every N minutes (cheapest).</li>
+<li><b>Seconds</b>: continuous pipeline / <code>processingTime</code> micro-batches.</li>
+<li><b>Sub-second</b>: real-time mode Kafka → Kafka/Lakebase, or Zerobus + Lakehouse Real-Time for serving.</li></ul></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: Pub/Sub and Managed Kafka <a class="cite" href="sources.html#t09-12">[12]</a><a class="cite" href="sources.html#t09-13">[13]</a></h3>
+<ul>
+<li><b>Pub/Sub</b> <a class="cite" href="sources.html#t09-12">[12]</a>: serverless global messaging; topics and subscriptions (pull, push, BigQuery and Cloud Storage export subscriptions). Delivery is at-least-once by default; <b>exactly-once delivery</b> is an option for <b>pull</b> subscriptions within a region (push and export subscriptions don't support it).</li>
+<li><b>Managed Service for Apache Kafka</b> <a class="cite" href="sources.html#t09-13">[13]</a>: Apache Kafka clusters sized by vCPU and memory with brokers provisioned and rebalanced for you, tiered storage, Private Service Connect networking, IAM-based SASL auth or mTLS. Pick it when producers already speak Kafka or you need log compaction, replay by offset and the Kafka ecosystem (Connect, Schema Registry).</li>
+</ul>
+
+<h3>Intermediate: Dataflow and Apache Beam <a class="cite" href="sources.html#t09-14">[14]</a><a class="cite" href="sources.html#t09-15">[15]</a><a class="cite" href="sources.html#t09-16">[16]</a></h3>
+<ul>
+<li><b>Beam model</b> <a class="cite" href="sources.html#t09-16">[16]</a>: <b>windows</b> (fixed, sliding, session, global) group unbounded data by event time; the <b>watermark</b> is the system&#39;s estimate of event-time completeness; <b>triggers</b> decide when to emit a window&#39;s result (at the watermark, early speculative firings, late firings); <b>allowed lateness</b> and <b>accumulation mode</b> (discarding or accumulating) define how late data updates results.</li>
+<li><b>Exactly-once</b> <a class="cite" href="sources.html#t09-14">[14]</a>: Dataflow streaming jobs are <b>exactly-once by default</b> (each record processed once, deduplicated inside the pipeline). <b>At-least-once mode</b> (<code>--dataflow_service_options=streaming_mode_at_least_once</code>) lowers cost and latency when the sink tolerates duplicates; Google says duplicates are typically under 1%. With BigQuery, pair it with <code>STORAGE_API_AT_LEAST_ONCE</code>.</li>
+<li><b>Streaming Engine</b> <a class="cite" href="sources.html#t09-15">[15]</a>: moves shuffle and state storage out of worker VMs into a Google backend, giving smoother autoscaling and smaller workers. Default for recent Python and Go SDKs; billed in Streaming Engine Compute Units. Can&#39;t be toggled on a running job (drain and relaunch). Pipeline updates in place and <b>drain</b> preserve exactly-once semantics.</li>
+<li><b>Google-provided templates</b> (Pub/Sub → BigQuery, Kafka → BigQuery, and others) cover common pipelines without code.</li>
+</ul>
+
+<h3>Advanced: BigQuery streaming, continuous queries, Spark, Bigtable <a class="cite" href="sources.html#t09-19">[19]</a><a class="cite" href="sources.html#t09-20">[20]</a><a class="cite" href="sources.html#t09-21">[21]</a><a class="cite" href="sources.html#t09-22">[22]</a><a class="cite" href="sources.html#t09-23">[23]</a></h3>
+<ul>
+<li><b>BigQuery Storage Write API (gRPC)</b> <a class="cite" href="sources.html#t09-19">[19]</a>: the recommended ingestion path. The <b>default stream</b> is at-least-once and rows are queryable immediately; <b>committed</b> application streams give exactly-once using offsets; <b>pending</b> streams commit atomically (batch-style). The older <code>tabledata.insertAll</code> method is now documented as <b>Storage Write API (REST)</b>, still supported but costlier <a class="cite" href="sources.html#t09-20">[20]</a>.</li>
+<li><b>BigQuery continuous queries</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t09-21">[21]</a><a class="cite" href="sources.html#t09-22">[22]</a>: long-running SQL over <code>APPENDS(TABLE …)</code> (or <code>CHANGES</code> for mutations) that writes to BigQuery tables, Iceberg managed tables, Pub/Sub, Bigtable or Spanner (reverse ETL), and can call AI functions per row. Requires an <b>Enterprise or Enterprise Plus reservation</b> with a <code>CONTINUOUS</code> assignment. Runs up to 2 days with a user account, up to 150 days with a service account. <b>Stateful operations</b> (joins, windowed aggregation) are <span class="badge b-beta">Preview</span>. No row/column-level security support.</li>
+<li><b>Spark Structured Streaming on Managed Service for Apache Spark</b> <a class="cite" href="sources.html#t09-23">[23]</a>: run on a cluster (long-running) using the Spark Kafka connector (for Managed Kafka) or a Pub/Sub Spark connector; the serverless overview describes batch workloads and interactive sessions only, so plan long-running streams on clusters (verify against the current doc). Use it to port existing Spark streaming code.</li>
+<li><b>Bigtable</b> <a class="cite" href="sources.html#t09-24">[24]</a>: low-latency, high-throughput key-value store for serving stream results (features, counters, user profiles); an <b>in-memory tier</b> gives sub-millisecond reads. Fed by Dataflow, BigQuery continuous queries or Kafka Connect.</li>
+</ul>
+<div class="callout pain"><b class="t">Where Google Cloud needs more pieces</b><p>A typical Google Cloud streaming stack is 3–4 managed services (Pub/Sub or Kafka, Dataflow, BigQuery, Bigtable), each with its own IAM, quotas and bill. Databricks covers ingest-to-serve with one engine and one governance layer, but you size and operate the compute (or pay serverless rates).</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> writes and debugs streaming tables and Structured Streaming code in notebooks and the Lakeflow Pipelines Editor, reading stream errors and query progress.</li>
+<li>Streams feed <b>agents</b> with fresh context: Lakebase or Lakehouse Real-Time tables as low-latency tools for Agent Bricks apps (Topics 21–22).</li>
+<li>Governance: everything lands in Unity Catalog tables with the same permissions and lineage.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Gemini in BigQuery</b> and the Data Engineering Agent can draft continuous queries and Dataflow pipelines; Gemini Cloud Assist helps troubleshoot Dataflow jobs.</li>
+<li>Continuous queries can call <b>AI functions</b> (for example <code>AI.GENERATE</code>) on each arriving row and push results to Pub/Sub <a class="cite" href="sources.html#t09-21">[21]</a>.</li>
+<li>Governance: IAM per service; continuous queries run as a service account.</li></ul></div></div>
+<div class="callout pain"><b class="t">Where agents fail here</b><p>Generated streaming code often omits watermarks (unbounded state), reuses checkpoint paths, uses complete output mode on large keys, or calls an LLM per event without rate limits. Review state, checkpoint and cost per event before deploying.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: one engine from ingest to serving</div><pre class="mermaid">flowchart LR
+  K[&quot;Kafka / Event Hubs / Kinesis&quot;] --&gt; SS[&quot;Structured Streaming&lt;br/&gt;or streaming table&quot;]
+  APP[&quot;Apps and devices&quot;] -- &quot;Zerobus Ingest SDK&quot; --&gt; Z[&quot;UC Delta table&quot;]
+  Z --&gt; SS
+  SS -- &quot;micro-batch, seconds&quot; --&gt; D[&quot;Delta tables&lt;br/&gt;silver / gold&quot;]
+  K --&gt; RTM[&quot;Real-time mode&lt;br/&gt;millisecond latency&quot;]
+  RTM --&gt; OUT[&quot;Kafka / Lakebase&quot;]
+  D --&gt; LRT[&quot;Lakehouse Real-Time&lt;br/&gt;SQL warehouse&quot;]
+  D --&gt; BI[&quot;Dashboards, Genie, ML&quot;]
+  LRT --&gt; API[&quot;Apps and agents&lt;br/&gt;sub-second reads&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  K[&quot;Kafka / Event Hubs / Kinesis&quot;] --&gt; SS[&quot;Structured Streaming&lt;br/&gt;or streaming table&quot;]
+  APP[&quot;Apps and devices&quot;] -- &quot;Zerobus Ingest SDK&quot; --&gt; Z[&quot;UC Delta table&quot;]
+  Z --&gt; SS
+  SS -- &quot;micro-batch, seconds&quot; --&gt; D[&quot;Delta tables&lt;br/&gt;silver / gold&quot;]
+  K --&gt; RTM[&quot;Real-time mode&lt;br/&gt;millisecond latency&quot;]
+  RTM --&gt; OUT[&quot;Kafka / Lakebase&quot;]
+  D --&gt; LRT[&quot;Lakehouse Real-Time&lt;br/&gt;SQL warehouse&quot;]
+  D --&gt; BI[&quot;Dashboards, Genie, ML&quot;]
+  LRT --&gt; API[&quot;Apps and agents&lt;br/&gt;sub-second reads&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: transport, processing and serving as separate services</div><pre class="mermaid">flowchart LR
+  P[&quot;Producers&quot;] --&gt; PS[&quot;Pub/Sub&quot;]
+  P --&gt; MK[&quot;Managed Kafka&quot;]
+  PS --&gt; DF[&quot;Dataflow - Apache Beam&lt;br/&gt;windows, triggers, watermarks&quot;]
+  MK --&gt; DF
+  DF -- &quot;Storage Write API&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  DF --&gt; BT[&quot;Bigtable&lt;br/&gt;ms serving&quot;]
+  PS -- &quot;BigQuery subscription&quot; --&gt; BQ
+  BQ --&gt; CQ[&quot;Continuous query&quot;]
+  CQ --&gt; PS2[&quot;Pub/Sub / Bigtable / Spanner&quot;]
+  MK --&gt; SPK[&quot;Spark Streaming on&lt;br/&gt;Managed Spark cluster&quot;]
+  SPK --&gt; BQ</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  P[&quot;Producers&quot;] --&gt; PS[&quot;Pub/Sub&quot;]
+  P --&gt; MK[&quot;Managed Kafka&quot;]
+  PS --&gt; DF[&quot;Dataflow - Apache Beam&lt;br/&gt;windows, triggers, watermarks&quot;]
+  MK --&gt; DF
+  DF -- &quot;Storage Write API&quot; --&gt; BQ[&quot;BigQuery&quot;]
+  DF --&gt; BT[&quot;Bigtable&lt;br/&gt;ms serving&quot;]
+  PS -- &quot;BigQuery subscription&quot; --&gt; BQ
+  BQ --&gt; CQ[&quot;Continuous query&quot;]
+  CQ --&gt; PS2[&quot;Pub/Sub / Bigtable / Spanner&quot;]
+  MK --&gt; SPK[&quot;Spark Streaming on&lt;br/&gt;Managed Spark cluster&quot;]
+  SPK --&gt; BQ</pre></details></div><div class="diagram"><div class="cap">Comparison: choose by latency tier</div><pre class="mermaid">flowchart TB
+  N[&quot;Need&quot;] --&gt; L1{&quot;Latency target?&quot;}
+  L1 -- &quot;minutes&quot; --&gt; A[&quot;Databricks: triggered pipeline&lt;br/&gt;GC: BigQuery subscription + scheduled ELT&quot;]
+  L1 -- &quot;seconds&quot; --&gt; B[&quot;Databricks: continuous pipeline&lt;br/&gt;GC: Dataflow or continuous query&quot;]
+  L1 -- &quot;sub-second&quot; --&gt; C[&quot;Databricks: real-time mode, Lakehouse Real-Time&lt;br/&gt;GC: Dataflow + Bigtable&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  N[&quot;Need&quot;] --&gt; L1{&quot;Latency target?&quot;}
+  L1 -- &quot;minutes&quot; --&gt; A[&quot;Databricks: triggered pipeline&lt;br/&gt;GC: BigQuery subscription + scheduled ELT&quot;]
+  L1 -- &quot;seconds&quot; --&gt; B[&quot;Databricks: continuous pipeline&lt;br/&gt;GC: Dataflow or continuous query&quot;]
+  L1 -- &quot;sub-second&quot; --&gt; C[&quot;Databricks: real-time mode, Lakehouse Real-Time&lt;br/&gt;GC: Dataflow + Bigtable&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: card fraud scoring <span class="badge b-unk">made up for illustration</span></h3>
+<p>A payments company must score transactions within 200 ms and keep 30-day per-card features.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><p>Kafka → real-time mode query with <code>transformWithState</code> (per-card rolling features with TTL) → features written to Lakebase and a Kafka decisions topic; a separate micro-batch stream lands all events in Delta for training and audit.</p></div>
+<div class="col gc"><h4>Google Cloud</h4><p>Pub/Sub → Dataflow (exactly-once, stateful <code>DoFn</code> with timers) → features in Bigtable, decisions back to Pub/Sub; a BigQuery subscription lands raw events for analytics.</p></div></div>
+<h3>Scenario B: IoT telemetry without a message bus <span class="badge b-unk">made up for illustration</span></h3>
+<p>50,000 devices send readings each second. Databricks: devices or a gateway push via <b>Zerobus Ingest</b> into a bronze Delta table; a continuous pipeline computes 1-minute windows with watermarks; Lakehouse Real-Time serves the latest status to a support app. Google Cloud: Pub/Sub → Dataflow fixed windows → BigQuery via Storage Write API; latest status in Bigtable.</p>
+<h3>Scenario C: real-time feature serving <span class="badge b-ok">from a published source</span></h3>
+<p>Databricks' announcement of real-time mode in Spark Declarative Pipelines reports Kafka-to-online-store feature pipelines with p99 latency around 200 ms <a class="cite" href="sources.html#t09-17">[17]</a>. Treat as a vendor benchmark; measure your own.</p>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>State grows forever</b> (no watermark, unbounded dedup or joins).</td><td>State metrics rising, batch duration rising, OOM; Dataflow system lag growing.</td><td>Add watermarks / allowed lateness, TTL in transformWithState, bounded dedup windows.</td></tr>
+<tr><td>2</td><td><b>Duplicates in the sink</b>.</td><td>Count by event id &gt; 1.</td><td>Idempotent sinks (MERGE on id, Kafka idempotent writes), Dataflow exactly-once mode, Storage Write API committed streams, Pub/Sub exactly-once for pull.</td></tr>
+<tr><td>3</td><td><b>Checkpoint lost or reused</b> after code changes.</td><td>Query restarts from earliest/latest offset; schema-incompatible state errors.</td><td>One checkpoint per query; plan state schema evolution; on Dataflow use update-in-place or drain and relaunch.</td></tr>
+<tr><td>4</td><td><b>Always-on cost surprise</b>.</td><td>24×7 cluster/worker bills for low traffic.</td><td>Use triggered/availableNow when minutes are fine; autoscaling; Dataflow at-least-once mode; serverless pipelines in standard mode via continuous jobs.</td></tr>
+<tr><td>5</td><td><b>Real-time mode underprovisioned</b>: query stalls.</td><td>Tasks waiting for slots; latency spikes.</td><td>Give enough task slots for all stages at once; reduce shuffle partitions.</td></tr>
+<tr><td>6</td><td><b>Continuous query stops after 2 days</b>.</td><td>Job ends; downstream goes stale.</td><td>Run with a service account (up to 150 days) and monitor/restart from the last processed timestamp.</td></tr>
+<tr><td>7</td><td><b>Late data silently dropped</b>.</td><td>Totals differ from batch reconciliation.</td><td>Tune watermark/allowed lateness; nightly batch reconciliation from bronze.</td></tr>
+<tr><td>8</td><td><b>Small files</b> from frequent micro-batches.</td><td>Many tiny files, slow reads.</td><td>Predictive optimization / auto compaction on Databricks; BigQuery manages storage for you.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Build a windowed click count with a watermark on both platforms using built-in test sources (no Kafka needed). About 30 minutes each; stop everything at the end because streams bill while running.</p>
+<h3>Databricks (classic or serverless notebook; Unity Catalog)</h3>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code>spark.sql(<span class="s">&quot;CREATE CATALOG IF NOT EXISTS t09&quot;</span>)
+spark.sql(<span class="s">&quot;CREATE SCHEMA IF NOT EXISTS t09.lab&quot;</span>)
+spark.sql(<span class="s">&quot;CREATE VOLUME IF NOT EXISTS t09.lab.chk&quot;</span>)
+
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+<span class="c"># Source: the built-in &#x27;rate&#x27; source emits rows with (timestamp, value)</span>
+clicks = (spark.readStream.format(<span class="s">&quot;rate&quot;</span>).option(<span class="s">&quot;rowsPerSecond&quot;</span>, 20).load()
+          .withColumn(<span class="s">&quot;page&quot;</span>, F.concat(F.lit(<span class="s">&quot;p&quot;</span>), (F.col(<span class="s">&quot;value&quot;</span>) % 3).cast(<span class="s">&quot;string&quot;</span>)))
+          .withColumnRenamed(<span class="s">&quot;timestamp&quot;</span>, <span class="s">&quot;event_time&quot;</span>))
+
+counts = (clicks.withWatermark(<span class="s">&quot;event_time&quot;</span>, <span class="s">&quot;30 seconds&quot;</span>)
+          .groupBy(F.window(<span class="s">&quot;event_time&quot;</span>, <span class="s">&quot;1 minute&quot;</span>), <span class="s">&quot;page&quot;</span>).count())
+
+q = (counts.writeStream.outputMode(<span class="s">&quot;append&quot;</span>)
+     .option(<span class="s">&quot;checkpointLocation&quot;</span>, <span class="s">&quot;/Volumes/t09/lab/chk/clicks&quot;</span>)
+     .trigger(processingTime=<span class="s">&quot;10 seconds&quot;</span>)      <span class="c"># on serverless use .trigger(availableNow=True)</span>
+     .toTable(<span class="s">&quot;t09.lab.clicks_per_minute&quot;</span>))</code></pre></div>
+<p class="small">The <code>rate</code> source isn't supported with <code>availableNow</code> on serverless; on serverless, stream from a Delta table you insert into instead. Use classic compute for the run as shown.</p>
+<p>After about 2 minutes:</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code>display(spark.table(<span class="s">&quot;t09.lab.clicks_per_minute&quot;</span>).orderBy(<span class="s">&quot;window&quot;</span>))
+<span class="k">print</span>(q.lastProgress[<span class="s">&quot;stateOperators&quot;</span>])   <span class="c"># state rows, memory, RocksDB custom metrics</span>
+q.stop()</code></pre></div>
+<p><b>Expected:</b> one row per minute per page (p0, p1, p2) with about 400 clicks each, appearing only after the watermark passes the window end. <code>stateOperators</code> shows a bounded number of state rows.</p>
+<p><b>Optional, declarative version</b> (Lakeflow pipeline, serverless, triggered) as a streaming table over Kafka (replace the broker and secret; paid compute):</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">CREATE</span> <span class="k">OR</span> REFRESH STREAMING <span class="k">TABLE</span> clicks_bronze <span class="k">AS</span>
+<span class="k">SELECT</span> CAST(value <span class="k">AS</span> <span class="k">STRING</span>) <span class="k">AS</span> json, <span class="k">timestamp</span> <span class="k">AS</span> kafka_ts
+<span class="k">FROM</span> STREAM read_kafka(
+  bootstrapServers =&gt; <span class="s">&#x27;BROKER:9092&#x27;</span>,
+  subscribe =&gt; <span class="s">&#x27;clicks&#x27;</span>);</code></pre></div>
+<p><b>Cleanup:</b> <code>q.stop()</code>, then <code>spark.sql("DROP CATALOG t09 CASCADE")</code>; delete the pipeline if you created one.</p>
+
+<h3>Google Cloud (Pub/Sub + Dataflow, paid)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">export</span> PROJECT=$(<span class="k">gcloud</span> <span class="k">config</span> get-value project) REGION=us-central1
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> pubsub.googleapis.com dataflow.googleapis.com
+<span class="k">gcloud</span> pubsub topics <span class="k">create</span> clicks
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">-d</span> t09
+<span class="k">bq</span> <span class="k">mk</span> <span class="n">--table</span> t09.clicks_per_minute window_start:TIMESTAMP,page:STRING,clicks:INTEGER
+pip install <span class="s">&quot;apache-beam[gcp]&quot;</span></code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># clicks_pipeline.py</span>
+<span class="k">import</span> json, apache_beam <span class="k">as</span> beam
+<span class="k">from</span> apache_beam.options.pipeline_options <span class="k">import</span> PipelineOptions
+<span class="k">from</span> apache_beam.transforms <span class="k">import</span> window, trigger
+
+<span class="k">def</span> to_row(kv, w=beam.DoFn.WindowParam):
+    (page, n) = kv
+    <span class="k">return</span> {<span class="s">&quot;window_start&quot;</span>: w.start.to_utc_datetime().isoformat(), <span class="s">&quot;page&quot;</span>: page, <span class="s">&quot;clicks&quot;</span>: n}
+
+opts = PipelineOptions(streaming=<span class="k">True</span>)
+<span class="k">with</span> beam.Pipeline(options=opts) <span class="k">as</span> p:
+    (p
+     | beam.io.ReadFromPubSub(topic=<span class="s">&quot;projects/PROJECT/topics/clicks&quot;</span>)
+     | beam.Map(lambda b: json.loads(b.decode(<span class="s">&quot;utf-8&quot;</span>)))
+     | beam.Map(lambda e: (e[<span class="s">&quot;page&quot;</span>], 1))
+     | beam.WindowInto(window.FixedWindows(60),
+                       trigger=trigger.AfterWatermark(late=trigger.AfterCount(1)),
+                       allowed_lateness=30,
+                       accumulation_mode=trigger.AccumulationMode.ACCUMULATING)
+     | beam.CombinePerKey(sum)
+     | beam.Map(to_row)
+     | beam.io.WriteToBigQuery(<span class="s">&quot;PROJECT:t09.clicks_per_minute&quot;</span>,
+           method=beam.io.WriteToBigQuery.Method.STORAGE_WRITE_API))</code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code>sed <span class="n">-i</span> <span class="s">&quot;s/PROJECT/$PROJECT/g&quot;</span> clicks_pipeline.py
+python clicks_pipeline.py <span class="n">--runner</span>=DataflowRunner <span class="n">--project</span>=$PROJECT <span class="n">--region</span>=$REGION \
+  <span class="n">--temp_location</span>=gs://YOUR_BUCKET/tmp <span class="n">--job_name</span>=t09-clicks
+<span class="c"># Publish test events (repeat a few times)</span>
+for i in $(seq 1 50); do <span class="k">gcloud</span> pubsub topics publish clicks <span class="n">--message</span>=<span class="s">&quot;{\&quot;</span>page\<span class="s">&quot;:\&quot;</span>p$((i % 3))\<span class="s">&quot;}&quot;</span>; done
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&quot;SELECT * FROM t09.clicks_per_minute ORDER BY window_start, page&quot;</span></code></pre></div>
+<p class="small">ReadFromPubSub with a topic creates a temporary subscription. Timestamps here are publish times; set <code>timestamp_attribute</code> for event time. Verify current Beam option names against the SDK docs.</p>
+<p><b>Expected:</b> after the 1-minute window closes and the watermark passes, rows such as <code>p0 17</code>, <code>p1 17</code>, <code>p2 16</code> per window. The Dataflow job graph shows data freshness and system lag.</p>
+<p><b>Optional, continuous query</b> (needs an Enterprise reservation with a CONTINUOUS assignment; paid):</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="n">--continuous</span>=true &quot;
+INSERT INTO t09.big_clicks
+SELECT * FROM APPENDS(TABLE t09.clicks_per_minute, CURRENT_TIMESTAMP() - INTERVAL 10 MINUTE)
+WHERE clicks &gt; 15&quot;</code></pre></div>
+<p><b>Cleanup:</b> <code>gcloud dataflow jobs drain JOB_ID --region=$REGION</code> (or cancel), cancel any continuous query job (<code>bq cancel JOB_ID</code>), <code>gcloud pubsub topics delete clicks</code>, <code>bq rm -r -f t09</code>, delete the temp bucket path and any reservation you created.</p>
+</section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Item</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Stream processing</td><td>DBUs for jobs/pipeline compute (classic: + cloud VMs; serverless: all-in DBU rate). Continuous = billed 24×7.</td><td>Dataflow: worker vCPU-hours, memory GB-hours, disk, plus Streaming Engine Compute Units <a class="cite" href="sources.html#t09-25">[25]</a>. At-least-once mode and smaller workers reduce cost.</td></tr>
+<tr><td>Transport</td><td>Your Kafka/Event Hubs/Kinesis bill, or Zerobus Ingest (billed under the Lakeflow Jobs Serverless SKU).</td><td>Pub/Sub per TiB of throughput; Managed Kafka per vCPU, memory and storage.</td></tr>
+<tr><td>Warehouse streaming</td><td>Streaming tables in SQL warehouses / pipelines (DBUs).</td><td>Storage Write API per GiB ingested (with a free monthly tier); continuous queries consume Enterprise reservation slots 24×7.</td></tr>
+<tr><td>Serving</td><td>Lakehouse Real-Time warehouse DBUs, or Lakebase.</td><td>Bigtable nodes + storage.</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> 5,000 events/s, 1 KB each (≈ 430 GB/day ≈ 13 TB/month), 1-minute windowed aggregation, 24×7, US region, list prices assumed; verify on the pricing pages.</p>
+<ul><li><b>Databricks continuous (classic jobs compute):</b> 2 × 8-vCPU workers + driver ≈ assumed 6 DBU/hour × assumed $0.15/DBU ≈ $0.90/h + VMs ≈ assumed $1.20/h → ≈ $2.10/h ≈ <b>$1,530/month</b>. Same logic as an <code>availableNow</code> job every 15 minutes (≈ 6 h/day of compute) ≈ <b>$380/month</b>.</li>
+<li><b>Google Cloud:</b> Pub/Sub ≈ 13 TB × assumed $40/TiB ≈ $480; Dataflow 2 × n4-standard-2 workers ≈ assumed $0.25/h each + Streaming Engine ≈ assumed $0.30/h → ≈ $0.80/h ≈ $580; Storage Write API ≈ assumed $0.025/GiB × 13,000 ≈ $325 → ≈ <b>$1,385/month</b>.</li>
+<li><b>Lesson:</b> the biggest lever on both platforms is <b>whether you need always-on</b>. If minutes of latency are acceptable, scheduled incremental runs cost a fraction of a 24×7 stream.</li></ul></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Engine</td><td>Structured Streaming</td><td>Dataflow (Beam) or Spark on Managed Spark</td><td>Beam is a different API; Spark code ports to Managed Spark clusters most easily.</td></tr>
+<tr><td>Event time handling</td><td><code>withWatermark</code> + <code>window</code></td><td>Beam windows, watermarks, triggers, allowed lateness</td><td>Beam triggers (early/late firings) have no direct Spark equivalent.</td></tr>
+<tr><td>Arbitrary state</td><td><code>transformWithState</code></td><td>Stateful <code>DoFn</code> with state and timers</td><td>State can&#39;t be migrated; rebuild from history.</td></tr>
+<tr><td>Bus</td><td>Kafka / Event Hubs / Kinesis / Zerobus</td><td>Pub/Sub / Managed Kafka</td><td>Pub/Sub has no offsets/compaction; use seek to timestamp or snapshots for replay.</td></tr>
+<tr><td>Declarative streaming SQL</td><td>Streaming tables</td><td>Continuous queries</td><td>Continuous queries: stateful ops are Preview; need Enterprise reservation.</td></tr>
+<tr><td>Exactly-once</td><td>Checkpoints + idempotent/transactional sinks (Delta)</td><td>Dataflow exactly-once mode; Storage Write API committed streams</td><td>Real-time mode only supports update mode and non-Delta sinks.</td></tr>
+<tr><td>Low-latency serving</td><td>Lakehouse Real-Time, Lakebase</td><td>Bigtable, Spanner, Memorystore</td><td>Lakehouse Real-Time is Public Preview.</td></tr>
+</tbody></table>
+<p><b>Databricks → Google Cloud:</b> keep Spark streaming code on Managed Spark clusters for a lift-and-shift, or rewrite to Beam for serverless Dataflow; replace Delta sinks with BigQuery Storage Write API. <b>Google Cloud → Databricks:</b> read Pub/Sub with the Databricks Pub/Sub connector or keep Kafka; replace Beam windows/triggers with watermarks and windows (re-check late-data semantics); replace Bigtable serving with Lakebase or Lakehouse Real-Time.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is a checkpoint and why must each streaming query have its own?</summary><p>It stores source offsets, committed batches and state so a restarted query resumes exactly where it stopped. Sharing one corrupts progress tracking and can lose or duplicate data.</p></details><details class="qa"><summary>2. (Basic) What does a watermark do?</summary><p>It bounds how late data may arrive relative to the max event time seen, so windows can be finalized and old state dropped. Too short drops late data; too long keeps more state.</p></details><details class="qa"><summary>3. (Intermediate) Dataflow exactly-once vs at-least-once mode: when choose which?</summary><p>Exactly-once (default) for aggregations and sinks that can&#39;t dedupe. At-least-once for idempotent sinks or tolerant use cases (logs, metrics) to cut latency and cost; pair with the Storage Write API at-least-once method.</p></details><details class="qa"><summary>4. (Intermediate) When would you use real-time mode instead of micro-batch on Databricks?</summary><p>When end-to-end latency must be tens of milliseconds (fraud, personalization) and source/sink are supported (Kafka, Kinesis, Event Hubs to Kafka, Lakebase, foreach). Not for Delta sinks; needs enough task slots for all stages.</p></details><details class="qa"><summary>5. (Senior) How do you guarantee no duplicates end to end from Kafka to a warehouse table?</summary><p>Source with replayable offsets, checkpointed processing, and an idempotent or transactional sink: Delta commits tied to batch ids (Databricks) or MERGE on event id in foreachBatch; on Google Cloud Dataflow exactly-once with Storage Write API committed streams or dedupe by id downstream. Producers should also be idempotent.</p></details><details class="qa"><summary>6. (Senior / system design) Design clickstream analytics with 5-second dashboards and 200 ms personalization.</summary><p>Split by latency tier. Hot path: Kafka → real-time mode (Databricks) or Dataflow (Google Cloud) maintaining per-user features with TTL → Lakebase/Bigtable read by the app. Warm path: continuous pipeline/Dataflow → Delta/BigQuery 1-minute aggregates for dashboards. Cold path: bronze retained for batch reconciliation and model training. Add watermarks, dead-letter queues, schema registry, lag alerts, and cost review of always-on parts.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>Which trigger replaces deprecated <code>Trigger.Once</code>?</li>
+<li>From which Databricks Runtime is RocksDB the default state store?</li>
+<li>What is the Dataflow default streaming mode?</li>
+<li>Which BigQuery Storage Write API stream type gives exactly-once?</li>
+<li>What is the release status of Lakehouse Real-Time?</li></ol><details class="qa"><summary>Show answers</summary><ol><li><code>availableNow</code>.</li><li>17.3 LTS.</li><li>Exactly-once.</li><li>Application-created <b>committed</b> stream (with offsets).</li><li>Public Preview.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Auto Loader, Lakeflow Connect, Datastream CDC, Pub/Sub BigQuery subscriptions</td><td>Both</td><td>Topic 7</td></tr>
+<tr><td>Medallion, AUTO CDC, materialized views</td><td>Both</td><td>Topic 8</td></tr>
+<tr><td>Lakebase, Spanner, Bigtable data modeling, operational serving</td><td>Both</td><td>Topic 22</td></tr>
+<tr><td>Online feature stores and real-time ML serving</td><td>Both</td><td>Topic 20</td></tr>
+<tr><td>Stream monitoring, alerts, system tables</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Kinesis / Event Hubs specifics, Pulsar; Pub/Sub single message transforms; Dataflow Prime and ML transforms; Beam YAML</td><td>Both</td><td><b>Not covered by any topic.</b> Proposed: an appendix in Topic 9 or Topic 7.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t09-1"><a href="https://docs.databricks.com/aws/en/structured-streaming/">Databricks: Structured Streaming concepts</a></li>
+<li id="t09-2"><a href="https://docs.databricks.com/aws/en/structured-streaming/triggers">Databricks: Configure Structured Streaming trigger intervals</a> (Dec 15, 2026)</li>
+<li id="t09-3"><a href="https://docs.databricks.com/aws/en/ldp/concepts/pipeline-mode">Databricks: Triggered vs. continuous pipeline mode</a> (Dec 7, 2026)</li>
+<li id="t09-4"><a href="https://docs.databricks.com/aws/en/connect/streaming/kafka/">Databricks: Stream processing with Apache Kafka</a> (Dec 14, 2026)</li>
+<li id="t09-5"><a href="https://docs.databricks.com/aws/en/structured-streaming/watermarks">Databricks: Apply watermarks</a> (Dec 15, 2026)</li>
+<li id="t09-6"><a href="https://docs.databricks.com/aws/en/structured-streaming/rocksdb-state-store">Databricks: RocksDB state store</a> (Dec 15, 2026)</li>
+<li id="t09-7"><a href="https://docs.databricks.com/aws/en/stateful-applications/">Databricks: Custom stateful applications (transformWithState)</a> (Dec 21, 2026)</li>
+<li id="t09-8"><a href="https://docs.databricks.com/aws/en/structured-streaming/real-time/concepts">Databricks: Real-time mode concepts</a> (Oct 13, 2026)</li>
+<li id="t09-9"><a href="https://docs.databricks.com/aws/en/structured-streaming/real-time/reference">Databricks: Real-time mode reference</a> (Dec 15, 2026)</li>
+<li id="t09-10"><a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Databricks: Zerobus Ingest overview</a> (Oct 1, 2026)</li>
+<li id="t09-11"><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time">Databricks: Lakehouse Real-Time</a> (Dec 21, 2026)</li>
+<li id="t09-12"><a href="https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery">Google Cloud: Pub/Sub exactly-once delivery</a></li>
+<li id="t09-13"><a href="https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview">Google Cloud: Managed Service for Apache Kafka overview</a></li>
+<li id="t09-14"><a href="https://docs.cloud.google.com/dataflow/docs/guides/streaming-modes">Google Cloud: Dataflow streaming modes (exactly-once, at-least-once)</a></li>
+<li id="t09-15"><a href="https://docs.cloud.google.com/dataflow/docs/streaming-engine">Google Cloud: Dataflow Streaming Engine</a></li>
+<li id="t09-16"><a href="https://beam.apache.org/documentation/programming-guide/#windowing">Apache Beam programming guide: windowing, watermarks, triggers</a> (not re-fetched this session)</li>
+<li id="t09-17"><a href="https://www.databricks.com/blog">Databricks blog: real-time mode GA announcements (Mar 2026; Spark Declarative Pipelines, Oct 29, 2026)</a> (vendor blog)</li>
+<li id="t09-18"><a href="https://www.databricks.com/blog">Databricks blog: Zerobus Ingest GA (Feb 2026)</a> (vendor blog)</li>
+<li id="t09-19"><a href="https://docs.cloud.google.com/bigquery/docs/write-api-grpc">Google Cloud: BigQuery Storage Write API (gRPC)</a></li>
+<li id="t09-20"><a href="https://docs.cloud.google.com/bigquery/docs/streaming-data-into-bigquery">Google Cloud: Stream data with the Storage Write API (REST), formerly legacy insertAll</a></li>
+<li id="t09-21"><a href="https://docs.cloud.google.com/bigquery/docs/continuous-queries-introduction">Google Cloud: Introduction to continuous queries</a></li>
+<li id="t09-22"><a href="https://docs.cloud.google.com/bigquery/docs/continuous-queries">Google Cloud: Create continuous queries</a></li>
+<li id="t09-23"><a href="https://docs.cloud.google.com/managed-spark/docs/serverless-overview">Google Cloud: Managed Service for Apache Spark serverless overview</a></li>
+<li id="t09-24"><a href="https://docs.cloud.google.com/bigtable/docs/overview">Google Cloud: Bigtable overview</a></li>
+<li id="t09-25"><a href="https://cloud.google.com/dataflow/pricing">Google Cloud: Dataflow pricing</a></li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles, not opened and not used: <i>Streaming Systems</i> (Akidau, Chernyak, Lax), <i>Learning Spark, 2nd Edition</i>, <i>Kafka: The Definitive Guide</i>.</p></div>
+<p><b>Blogs/talks:</b> Databricks real-time mode and Zerobus GA blogs [17][18] (vendor claims; exact post URLs not pinned, link goes to the blog index). <b>Customer stories:</b> none used. Scenarios A and B are <i>made up for illustration</i>.</p>
+<p><b>Confidence: high</b> for semantics and limits from docs fetched today; <b>medium</b> for Spark-streaming-on-Managed-Spark guidance (no dedicated doc fetched), Beam lab option names, Zerobus on Google Cloud, and all prices (assumed rates).</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Choose the latency tier first; always-on streaming is the expensive default you often don&#39;t need.</li>
+<li>Correctness = replayable source + checkpoint + watermark + idempotent sink, on any platform.</li>
+<li>Databricks: one engine (Structured Streaming / streaming tables) from micro-batch to real-time mode, with Zerobus Ingest and Lakehouse Real-Time (Public Preview) at the edges.</li>
+<li>Google Cloud: Pub/Sub or Managed Kafka + Dataflow (exactly-once by default) + BigQuery Storage Write API, with Bigtable for millisecond serving and continuous queries for SQL streaming.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/structured-streaming/production">Structured Streaming in production</a> · <a href="https://docs.databricks.com/aws/en/structured-streaming/real-time/concepts">Real-time mode</a> · <a href="https://docs.databricks.com/aws/en/ingestion/zerobus-overview">Zerobus Ingest</a></li>
+<li><a href="https://docs.cloud.google.com/dataflow/docs/concepts/streaming-pipelines">Dataflow streaming pipelines</a> · <a href="https://docs.cloud.google.com/bigquery/docs/continuous-queries-introduction">BigQuery continuous queries</a> · <a href="https://docs.cloud.google.com/bigquery/docs/write-api">Storage Write API</a> · <a href="https://docs.cloud.google.com/bigtable/docs/overview">Bigtable</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
