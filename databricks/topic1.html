@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 1 — Platform overview and structure</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 1</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 1 of 27 — Platform overview and structure</h1>
+<p>Account, workspace, and metastore vs organization, folder, and project · control plane vs compute plane · regions · identity and IAM basics</p>
+<p class="small">Docs checked: 2026-12-22 · Confidence: <b>high</b> for structure and IAM (official docs), <b>medium</b> for cost figures (estimates) · O'Reilly chapters <b>not read</b> for this topic (see Sources).</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Every later topic (storage, pipelines, governance, ML, agents, and cost) depends on two things: <b>where things live</b> and <b>who is allowed to touch them</b>.
+If you get the account, workspace, and catalog layout wrong on Databricks, or the organization, folder, and project layout wrong on Google Cloud, you get permission sprawl, data in the wrong region,
+bills nobody can explain, and a painful re-platform later.</p>
+<div class="callout info"><b class="t">Mental model in one paragraph</b><p><b>Databricks</b> is a platform that runs <i>on top of</i> a cloud. Databricks runs the <b>control plane</b> (web UI, APIs, job scheduler, and metadata) in its own account. Your data is processed in a <b>compute plane</b>, which is either in <i>your</i> cloud account (classic) or in Databricks' account (serverless). Data governance sits in a separate layer, the <b>Unity Catalog metastore</b>, shared by the workspaces in a region. <b>Google Cloud</b> <i>is</i> the cloud. Everything is a resource inside a <b>project</b>. Projects sit under <b>folders</b> and an <b>organization</b>, and access policies (IAM) and organization policies are inherited down that tree. For managed services such as BigQuery, Google runs both the control and data planes, and you only see datasets and jobs inside your project.</p></div>
+<p>Rough translation to start with (we'll refine it below):</p>
+<table class="vs"><thead><tr><th>Concept</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Top of the tree</td><td>Account (account console)</td><td>Organization (tied to a Cloud Identity or Google Workspace domain)</td></tr>
+<tr><td>Grouping</td><td>No folders; you group with workspaces and catalogs</td><td>Folders (nestable)</td></tr>
+<tr><td>Unit of work and isolation</td><td>Workspace (one region)</td><td>Project (resources can be in many regions)</td></tr>
+<tr><td>Data namespace</td><td><code>catalog.schema.table</code> in a metastore</td><td>BigQuery <code>project.dataset.table</code></td></tr>
+<tr><td>Machine identity</td><td>Service principal</td><td>Service account</td></tr>
+<tr><td>Where billing attaches</td><td>Account (usage measured in DBUs per workspace)</td><td>Cloud Billing account linked to each project</td></tr>
+</tbody></table>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3><span class="badge b-lvl">Basic</span>The three top-level objects</h3>
+<ul>
+<li><b>Account</b>: the top-level object for your whole company. In the <i>account console</i> you manage identities (users, groups, and service principals, plus SCIM and SSO), create workspaces in any supported region, create and attach Unity Catalog metastores, and handle billing and usage. <a class="cite" href="sources.html#t01-1">[1]</a></li>
+<li><b>Workspace</b>: the collaboration environment (notebooks, SQL editor, jobs, dashboards, ML experiments) with its own URL. Each workspace is deployed in <b>one cloud region</b>. <a class="cite" href="sources.html#t01-1">[1]</a></li>
+<li><b>Unity Catalog metastore</b>: the governance layer for data and AI assets. You can attach <b>one metastore to many workspaces in the same region</b>, so they all see the same data and permissions. Objects use a three-level name, <code>catalog.schema.object</code>. <a class="cite" href="sources.html#t01-1">[1]</a><a class="cite" href="sources.html#t01-2">[2]</a></li>
+</ul>
+<p>Unity Catalog is turned on automatically for workspaces created after <b>November 8, 2023</b>. Older workspaces may still use the legacy per-workspace Hive metastore and need an upgrade. <a class="cite" href="sources.html#t01-2">[2]</a></p>
+
+<h3><span class="badge b-lvl">Basic</span>Control plane vs compute plane</h3>
+<ul>
+<li><b>Control plane</b> (in Databricks' account): the web app, REST APIs, job scheduler, cluster manager, and notebook and query metadata. <a class="cite" href="sources.html#t01-1">[1]</a></li>
+<li><b>Compute plane</b>: where Spark and SQL actually process your data. There are two kinds: <a class="cite" href="sources.html#t01-1">[1]</a>
+ <ul><li><b>Classic compute plane</b>: VMs in <i>your</i> cloud account and network (VPC). Your cloud provider bills you for the VMs, and Databricks bills DBUs on top.</li>
+ <li><b>Serverless compute plane</b>: compute in <i>Databricks'</i> account, in the same region as your workspace, inside a per-workspace network boundary. It starts in seconds, there are no VMs for you to manage, and the infrastructure cost is included in the DBU price.</li></ul></li>
+</ul>
+<p><b>Workspace storage</b> holds notebooks, query results, job run output, and cluster logs. These are separate from your Unity Catalog tables. Classic workspaces store this in a bucket in your cloud account: <b>one</b> S3 bucket on AWS and <b>three</b> buckets on Google Cloud. Serverless workspaces use Databricks-managed <i>default storage</i>. <a class="cite" href="sources.html#t01-1">[1]</a><a class="cite" href="sources.html#t01-3">[3]</a></p>
+<div class="callout pain"><b class="t">Never delete the workspace bucket</b><p>The docs warn that if workspace storage is deleted, the workspace <b>cannot be recovered</b>. Protect it with deny policies or object retention. Also avoid the legacy DBFS root and mounts, which Databricks no longer recommends. Use Unity Catalog volumes and external locations instead.</p></div>
+
+<h3><span class="badge b-lvl">Intermediate</span>Identities and admin roles</h3>
+<table><thead><tr><th>Identity</th><th>Use it for</th></tr></thead><tbody>
+<tr><td>User</td><td>A human, identified by email. Provision users from your identity provider with SCIM.</td></tr>
+<tr><td>Service principal</td><td>Jobs, CI/CD, apps, and automation. Production jobs should <i>run as</i> a service principal, never as a person.</td></tr>
+<tr><td>Group</td><td>Grant privileges to groups, not to individuals. Use <b>account-level</b> groups, which work in every workspace, instead of legacy workspace-local groups.</td></tr>
+</tbody></table>
+<p>Limits depend on when the account was created. Accounts created on or after Nov 17, 2025 can have up to 50,000 users and service principals and 10,000 groups, and each workspace can have up to 10,000 members. <b>Identity attributes</b> from your identity provider (department, cost center), which access policies can use, are in <span class="badge b-beta">Beta</span>. <a class="cite" href="sources.html#t01-4">[4]</a></p>
+<p><b>Admin roles:</b> <i>account admin</i> (everything at the account level), <i>workspace admin</i> (one workspace), and <i>metastore admin</i> (owns the metastore). Assign the metastore admin role to a <b>group</b> so it doesn't depend on one person who might leave.</p>
+
+<h3><span class="badge b-lvl">Intermediate</span>How the data side is laid out</h3>
+<ul>
+<li><b>Catalog</b>: the top-level data container, usually one per environment or domain, e.g. <code>prod_sales</code>.</li>
+<li><b>Schema</b>: a group of tables, views, volumes, functions, and models.</li>
+<li><b>Managed</b> tables and volumes: Unity Catalog handles governance <i>and</i> the file lifecycle. <b>External</b> tables and volumes: Unity Catalog handles governance only; you manage the files. <a class="cite" href="sources.html#t01-2">[2]</a></li>
+<li><b>Storage credentials</b>, <b>external locations</b>, <b>connections</b>, and <b>shares</b> sit directly under the metastore, not inside catalogs. <a class="cite" href="sources.html#t01-2">[2]</a></li>
+<li><b>Workspace bindings</b> limit which workspaces can see a catalog. For example, <code>prod_*</code> catalogs can be visible only from the prod workspace.</li>
+</ul>
+
+<h3><span class="badge b-lvl">Advanced</span>Enterprise topology and networking</h3>
+<ul>
+<li><b>Topology pattern:</b> a typical setup is one account, <b>one metastore per region</b>, and separate dev, staging, and prod workspaces attached to the same metastore. Catalogs are bound to environments so prod data stays isolated, while shared reference data can still be granted read-only. Across regions, share data with OpenSharing (formerly Delta Sharing) instead of copying it. See the deep dive below.</li>
+<li><b>Classic networking:</b> run the compute plane in a customer-managed VPC with secure cluster connectivity (no public IPs on cluster nodes). Use private connectivity from users to the control plane and from the control plane to compute. On Google Cloud this is Private Service Connect. Add IP access lists on top.</li>
+<li><b>Serverless networking:</b> egress and network policies plus private connectivity to your storage. Check what your region supports.</li>
+<li><b>Encryption:</b> customer-managed keys for managed services and workspace storage.</li>
+<li><b>Observability:</b> <b>system tables</b> such as <code>system.access.audit</code> and <code>system.billing.usage</code> let you query audit and cost data with SQL. Topics 24 and 25 cover them.</li>
+</ul>
+<div class="callout tip"><b class="t">Databricks on Google Cloud specifically</b><p>When Databricks runs on Google Cloud, the classic compute plane is a GKE- or GCE-based deployment in <i>your</i> Google Cloud project. It reads data in Cloud Storage through Unity Catalog storage credentials, which are backed by Google service accounts. So Google Cloud IAM (project and bucket) and Unity Catalog grants (table) <b>both</b> apply. You need to understand both systems. <a class="cite" href="sources.html#t01-3">[3]</a></p></div>
+<h3><span class="badge b-lvl">Advanced</span>Deep dive: environment isolation with catalog bindings, and sharing across regions</h3><p><b>The problem.</b> By default, a catalog is <code>OPEN</code> to <i>every</i> workspace attached to the metastore. If dev, staging, and prod workspaces share one metastore, a user with a grant on <code>prod</code> can read or write prod data from the <i>dev</i> workspace, on dev clusters, with dev libraries and dev jobs. Grants answer <i>who</i>; they don't answer <i>from where</i>.</p><p><b>Workspace-catalog binding</b> adds the "from where" check. Set the catalog to <code>ISOLATED</code> and list the workspaces allowed to use it. Access from any other workspace is <b>denied even if the user has an explicit grant</b>. Each binding is either <code>BINDING_TYPE_READ_WRITE</code> (the default) or <code>BINDING_TYPE_READ_ONLY</code>, which blocks all writes from that workspace. <a class="cite" href="sources.html#t01-10">[10]</a></p><table><thead><tr><th>Catalog</th><th>retail-dev</th><th>retail-stg</th><th>retail-prod</th><th>Why</th></tr></thead><tbody><tr><td><code>dev</code></td><td>read/write</td><td>—</td><td>—</td><td>Sandbox: nothing else can touch it.</td></tr><tr><td><code>stg</code></td><td>—</td><td>read/write</td><td>—</td><td>Release testing on prod-like data.</td></tr><tr><td><code>prod</code></td><td>read-only (optional)</td><td>read-only (optional)</td><td>read/write</td><td>Only prod jobs write. Developers may debug against real data but can't change it.</td></tr><tr><td><code>ref</code> (calendars, currencies, store list)</td><td>read-only</td><td>read-only</td><td>read/write</td><td>One maintained copy, visible everywhere, written only by the prod pipeline.</td></tr></tbody></table><p>Two checks must both pass: the <b>binding</b> (is this workspace allowed?) and the <b>grant</b> (is this user allowed?). For example, prod needs <code>READ_WRITE</code> on <code>prod</code> and a grant of <code>MODIFY</code> to <code>sp-retail-prod</code>. Analysts only get <code>SELECT</code> on gold schemas.</p><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Grants: who</span>
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">CATALOG</span>, <span class="k">USE</span> <span class="k">SCHEMA</span>, <span class="k">SELECT</span> <span class="k">ON</span> <span class="k">CATALOG</span> ref <span class="k">TO</span> `<span class="k">all</span>-analysts`;
+<span class="k">GRANT</span> <span class="k">USE</span> <span class="k">CATALOG</span>, <span class="k">USE</span> <span class="k">SCHEMA</span>, <span class="k">SELECT</span>, MODIFY <span class="k">ON</span> <span class="k">CATALOG</span> prod <span class="k">TO</span> `sp-retail-prod`;
+<span class="c">-- 2. Bindings: from where (Catalog Explorer &gt; catalog &gt; Workspaces tab, or the CLI below)</span></code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Make the catalog ISOLATED, then bind workspaces (IDs are examples)</span>
+<span class="k">databricks</span> catalogs update ref <span class="n">--isolation-mode</span> ISOLATED
+<span class="k">databricks</span> workspace-bindings update-bindings catalog ref <span class="n">--json</span> &#x27;{
+  <span class="s">&quot;add&quot;</span>: [
+    {<span class="s">&quot;workspace_id&quot;</span>: 1111, <span class="s">&quot;binding_type&quot;</span>: <span class="s">&quot;BINDING_TYPE_READ_WRITE&quot;</span>},
+    {<span class="s">&quot;workspace_id&quot;</span>: 2222, <span class="s">&quot;binding_type&quot;</span>: <span class="s">&quot;BINDING_TYPE_READ_ONLY&quot;</span>},
+    {<span class="s">&quot;workspace_id&quot;</span>: 3333, <span class="s">&quot;binding_type&quot;</span>: <span class="s">&quot;BINDING_TYPE_READ_ONLY&quot;</span>}
+  ]}&#x27;</code></pre></div><p class="small">Check the exact CLI syntax with <code>databricks workspace-bindings --help</code> for your CLI version. The Catalog Explorer UI does the same thing.</p><p><b>Across regions: OpenSharing (formerly Delta Sharing).</b> A metastore covers one region, so a workspace in <code>eu-west</code> can't see a catalog in the <code>us-east</code> metastore at all. Copying the tables (a nightly export job) creates two copies that drift apart, doubles storage, needs its own pipeline, and can move regulated data to the wrong place. Instead, the US metastore (the <b>provider</b>) creates a <b>share</b>, a read-only list of tables, views, volumes, or models. It adds the EU metastore as a <b>recipient</b> using the Databricks-to-Databricks protocol. The EU side mounts the share as a read-only catalog and queries the provider's live data. <a class="cite" href="sources.html#t01-11">[11]</a></p><p>OpenSharing has two Databricks-managed protocols. Choose by who the recipient is: <b>Databricks-to-Databricks</b> is for recipients with a Unity Catalog-enabled workspace, such as your other regional metastore. It also supports volumes, models, notebooks, and auditing on both sides. <b>Databricks-to-Open (open sharing)</b> is for recipients on other platforms, who connect with a bearer-token credential file and an OpenSharing client. Between your own regions, use Databricks-to-Databricks.</p><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- On the US (provider) metastore</span>
+<span class="k">CREATE</span> SHARE retail_ref_share;
+ALTER SHARE retail_ref_share ADD <span class="k">TABLE</span> ref.core.store_list;
+ALTER SHARE retail_ref_share ADD VIEW prod.gold.sales_by_country_v;  <span class="c">-- aggregate, no personal data</span>
+<span class="k">CREATE</span> RECIPIENT eu_metastore USING ID <span class="s">&#x27;&lt;eu-metastore-sharing-identifier&gt;&#x27;</span>;
+<span class="k">GRANT</span> <span class="k">SELECT</span> <span class="k">ON</span> SHARE retail_ref_share <span class="k">TO</span> RECIPIENT eu_metastore;
+
+<span class="c">-- On the EU (recipient) metastore</span>
+<span class="k">CREATE</span> <span class="k">CATALOG</span> us_shared USING SHARE &lt;us_provider&gt;.retail_ref_share;
+<span class="k">SELECT</span> * <span class="k">FROM</span> us_shared.core.store_list;    <span class="c">-- live, read-only</span></code></pre></div><div class="callout pain"><b class="t">Caveats</b><ul>
+<li><b>Zero-copy isn't free.</b> Each query reads from the provider's storage in the other region, so you pay cross-region egress and get extra latency. For big tables read often, recipients may materialize a local copy, which brings back some of the copy problem, now on purpose.</li>
+<li><b>Residency:</b> sharing still moves bytes into the recipient's region when the recipient queries. Share only data that is allowed to leave, such as aggregates or dynamic views that filter rows and columns.</li>
+<li><b>Recipients are per metastore.</b> To share from several metastores to the same party, you define the recipient on each one.</li>
+<li>Shares are read-only. The recipient can't write back.</li></ul></div><div class="callout info"><b class="t">Google Cloud equivalent</b><p>Google Cloud has no metastore attachment step, so the "from where" control comes from <b>IAM on projects or datasets</b> plus <b>VPC Service Controls</b> perimeters. Cross-region sharing works differently: a BigQuery query can't join datasets in different locations, so you use <b>dataset replication</b>, <b>BigQuery sharing</b> listings, or a copy job. Topics 15 and 16 cover these in depth.</p></div></section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3><span class="badge b-lvl">Basic</span>The resource hierarchy</h3>
+<p><b>Organization → Folders (optional, nestable) → Projects → Resources</b>. Every resource except the organization has exactly one parent. IAM allow policies, deny policies, and organization policies are inherited down the tree. <a class="cite" href="sources.html#t01-5">[5]</a></p>
+<ul>
+<li><b>Organization</b>: the root node, tied to <b>one</b> Google Workspace or Cloud Identity account (your company domain). Projects belong to the organization, not to the employee who created them. A new organization's initial policy lets everyone in the domain create projects and billing accounts. Most companies remove that grant early. <a class="cite" href="sources.html#t01-5">[5]</a></li>
+<li><b>Folder</b>: models business units, environments, or teams. Folders let you delegate administration and act as isolation boundaries. <a class="cite" href="sources.html#t01-5">[5]</a></li>
+<li><b>Project</b>: the basic container. It has a globally unique, permanent <i>project ID</i>, a <i>project number</i>, and a display name. APIs are enabled per project, quotas apply per project, and each project links to one Cloud Billing account.</li>
+</ul>
+
+<h3><span class="badge b-lvl">Basic</span>Control plane vs data plane on Google Cloud</h3>
+<p>Google Cloud doesn't have one platform-wide control plane like Databricks does. Each service has its own:</p>
+<ul>
+<li><b>Fully managed services</b> (BigQuery, Pub/Sub, Dataflow's service, serverless Managed Service for Apache Spark): Google runs both the control and data planes. You see logical resources (datasets, topics, jobs) in your project, and the machines are invisible.</li>
+<li><b>Infrastructure-style services</b> (Compute Engine, GKE, Managed Service for Apache Spark clusters): the VMs live in your project and VPC, much like Databricks' classic compute plane.</li>
+</ul>
+<p><b>Locations:</b> resources are <i>zonal</i> (a VM), <i>regional</i> (most data services), <i>multi-regional</i> (BigQuery <code>US</code> or <code>EU</code>), or <i>global</i> (IAM, some networking). A BigQuery dataset's location is <b>fixed when it's created</b>.</p>
+
+<h3><span class="badge b-lvl">Intermediate</span>IAM: who can do what on which resource</h3>
+<ul>
+<li><b>Principals:</b> humans (Google accounts, Google groups, workforce identity federation) and workloads (<b>service accounts</b>, workload identity federation). <a class="cite" href="sources.html#t01-6">[6]</a></li>
+<li><b>Roles:</b> bundles of permissions named like <code>service.resource.verb</code>. Never grant permissions one by one. There are three role types: <b>basic</b> (Owner, Editor, Viewer; too broad for production), <b>predefined</b> (e.g. <code>roles/bigquery.dataViewer</code>), and <b>custom</b>. <a class="cite" href="sources.html#t01-6">[6]</a></li>
+<li><b>Allow policy:</b> a set of role bindings attached to a resource. A grant on a folder or project is inherited by everything below it. <a class="cite" href="sources.html#t01-6">[6]</a></li>
+</ul>
+<p><b>BigQuery's data hierarchy</b> is <code>project.dataset.table</code>. The <b>project</b> is both a billing and permission boundary and the top-level part of the name. You can grant roles at the project, dataset, table, or view level.</p>
+
+<h3><span class="badge b-lvl">Intermediate</span>Billing</h3>
+<p>A <b>Cloud Billing account</b> pays for one or more projects. Export billing data to BigQuery early, set budgets and alerts, and review cost anomalies. <a class="cite" href="sources.html#t01-7">[7]</a> For BigQuery, the project that <i>runs the query</i> pays for compute. That can be a different project from the one that <i>stores the data</i>, which is a common source of confusion and also a useful way to do chargeback.</p>
+
+<h3><span class="badge b-lvl">Advanced</span>Enterprise landing zone</h3>
+<ul>
+<li><b>Folders</b> per environment and business unit, a <b>Shared VPC</b> host project, and service projects for each team.</li>
+<li><b>Organization policies</b> as guardrails, e.g. restrict resource locations for data residency, block service account key creation, require OS Login, and restrict public IPs.</li>
+<li><b>VPC Service Controls</b> perimeters around data projects to stop data from being copied out (e.g. BigQuery to an outside project) even with valid credentials. <b>Private Service Connect</b> for private endpoints. <b>CMEK</b> for key control.</li>
+<li><b>IAM Conditions</b> (e.g. access that expires) and <b>deny policies</b> that override allows. Use <b>service account impersonation</b> instead of downloaded keys.</li>
+<li><b>Cloud Audit Logs:</b> Admin Activity logs are always on. Data Access logs are off by default for most services, so enable them for regulated data.</li>
+</ul>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4>
+<ul><li>Admin and setup work is mostly UI, the <b>Databricks CLI</b>, SDKs, and the <b>Terraform</b> provider. Topics 5 and 23 cover these.</li>
+<li><b>Genie Code</b> (Topic 6) works inside a workspace with <i>your</i> permissions. It can explain errors and write SQL or Python against Unity Catalog, but it can't give you more access than you already have.</li>
+<li>For account-level setup (metastores, networking, identity), treat AI help as a drafting tool. Review the Terraform and policy it writes, and apply it through CI.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4>
+<ul><li><b>Gemini Cloud Assist</b> helps with designing and troubleshooting cloud resources. It's listed under AI and ML in the product catalog. <a class="cite" href="sources.html#t01-8">[8]</a></li>
+<li><b>Gemini in BigQuery</b> and the <b>Data Agent Kit</b> work at the data level. Topic 6 covers them.</li>
+<li>As on Databricks, agents act with the caller's IAM permissions. Guardrails come from organization policies and VPC Service Controls, not from the agent.</li></ul></div></div>
+<div class="callout preview"><b class="t">Release status for this topic</b><p>I didn&#39;t verify the release status of AI-assisted <i>account or organization administration</i> features on either platform for this topic. It&#39;s marked <b>unknown — not verified</b> in the coverage table. Topic 6 checks the agentic tools in depth.</p></div>
+<div class="callout pain"><b class="t">Where agents fail here</b><p>Agents tend to suggest <b>broad grants</b> (Editor or Owner, ALL PRIVILEGES) because those make the error go away. Always ask for the <i>least-privilege</i> role and check it against the docs.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: account, workspaces, metastore, and the two compute planes</div><pre class="mermaid">flowchart TB
+  subgraph ACC[&quot;Databricks account (account console)&quot;]
+    ID[&quot;Identities: users, groups, service principals (SCIM / SSO)&quot;]
+    MS[&quot;Unity Catalog metastore - region A&quot;]
+    subgraph WS1[&quot;Workspace: dev (region A)&quot;]
+    end
+    subgraph WS2[&quot;Workspace: prod (region A)&quot;]
+    end
+  end
+  subgraph CP[&quot;Control plane - Databricks account&quot;]
+    UI[&quot;Web app, REST API, Jobs scheduler, cluster manager&quot;]
+  end
+  subgraph SL[&quot;Serverless compute plane - Databricks account, region A&quot;]
+    SC[&quot;Serverless SQL, jobs, notebooks&quot;]
+  end
+  subgraph CUST[&quot;Your cloud account / project&quot;]
+    CC[&quot;Classic compute: VMs in your VPC&quot;]
+    WB[&quot;Workspace storage bucket(s)&quot;]
+    DATA[&quot;Your data: object storage via external locations&quot;]
+  end
+  MS --- WS1
+  MS --- WS2
+  WS1 --&gt; UI
+  WS2 --&gt; UI
+  UI --&gt; SC
+  UI --&gt; CC
+  SC --&gt; DATA
+  CC --&gt; DATA
+  CC --&gt; WB</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  subgraph ACC[&quot;Databricks account (account console)&quot;]
+    ID[&quot;Identities: users, groups, service principals (SCIM / SSO)&quot;]
+    MS[&quot;Unity Catalog metastore - region A&quot;]
+    subgraph WS1[&quot;Workspace: dev (region A)&quot;]
+    end
+    subgraph WS2[&quot;Workspace: prod (region A)&quot;]
+    end
+  end
+  subgraph CP[&quot;Control plane - Databricks account&quot;]
+    UI[&quot;Web app, REST API, Jobs scheduler, cluster manager&quot;]
+  end
+  subgraph SL[&quot;Serverless compute plane - Databricks account, region A&quot;]
+    SC[&quot;Serverless SQL, jobs, notebooks&quot;]
+  end
+  subgraph CUST[&quot;Your cloud account / project&quot;]
+    CC[&quot;Classic compute: VMs in your VPC&quot;]
+    WB[&quot;Workspace storage bucket(s)&quot;]
+    DATA[&quot;Your data: object storage via external locations&quot;]
+  end
+  MS --- WS1
+  MS --- WS2
+  WS1 --&gt; UI
+  WS2 --&gt; UI
+  UI --&gt; SC
+  UI --&gt; CC
+  SC --&gt; DATA
+  CC --&gt; DATA
+  CC --&gt; WB</pre></details></div><div class="diagram"><div class="cap">Google Cloud: resource hierarchy with inherited policies</div><pre class="mermaid">flowchart TB
+  CI[&quot;Cloud Identity / Google Workspace domain&quot;] --&gt; ORG[&quot;Organization: example.com&quot;]
+  ORG --&gt; F1[&quot;Folder: shared&quot;]
+  ORG --&gt; F2[&quot;Folder: data-platform&quot;]
+  F2 --&gt; F21[&quot;Folder: prod&quot;]
+  F2 --&gt; F22[&quot;Folder: dev&quot;]
+  F21 --&gt; P1[&quot;Project: dp-prod-lake&quot;]
+  F21 --&gt; P2[&quot;Project: dp-prod-analytics&quot;]
+  F22 --&gt; P3[&quot;Project: dp-dev&quot;]
+  F1 --&gt; HP[&quot;Project: shared-vpc-host&quot;]
+  P1 --&gt; R1[&quot;BigQuery dataset: sales (EU)&quot;]
+  P1 --&gt; R2[&quot;Cloud Storage bucket: raw (europe-west4)&quot;]
+  P2 --&gt; R3[&quot;BigQuery reservations / jobs&quot;]
+  BA[&quot;Cloud Billing account&quot;] -. pays for .-&gt; P1
+  BA -. pays for .-&gt; P2
+  BA -. pays for .-&gt; P3
+  POL[&quot;IAM allow and deny policies + org policies&quot;] -. inherited downward .-&gt; ORG</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  CI[&quot;Cloud Identity / Google Workspace domain&quot;] --&gt; ORG[&quot;Organization: example.com&quot;]
+  ORG --&gt; F1[&quot;Folder: shared&quot;]
+  ORG --&gt; F2[&quot;Folder: data-platform&quot;]
+  F2 --&gt; F21[&quot;Folder: prod&quot;]
+  F2 --&gt; F22[&quot;Folder: dev&quot;]
+  F21 --&gt; P1[&quot;Project: dp-prod-lake&quot;]
+  F21 --&gt; P2[&quot;Project: dp-prod-analytics&quot;]
+  F22 --&gt; P3[&quot;Project: dp-dev&quot;]
+  F1 --&gt; HP[&quot;Project: shared-vpc-host&quot;]
+  P1 --&gt; R1[&quot;BigQuery dataset: sales (EU)&quot;]
+  P1 --&gt; R2[&quot;Cloud Storage bucket: raw (europe-west4)&quot;]
+  P2 --&gt; R3[&quot;BigQuery reservations / jobs&quot;]
+  BA[&quot;Cloud Billing account&quot;] -. pays for .-&gt; P1
+  BA -. pays for .-&gt; P2
+  BA -. pays for .-&gt; P3
+  POL[&quot;IAM allow and deny policies + org policies&quot;] -. inherited downward .-&gt; ORG</pre></details></div><div class="diagram"><div class="cap">Comparison: how the hierarchies line up (approximate, not one-to-one)</div><pre class="mermaid">flowchart LR
+  subgraph DB[&quot;Databricks&quot;]
+    A1[&quot;Account&quot;] --&gt; A2[&quot;Workspace&quot;]
+    A1 --&gt; A3[&quot;UC metastore&quot;]
+    A3 --&gt; A4[&quot;Catalog&quot;] --&gt; A5[&quot;Schema&quot;] --&gt; A6[&quot;Table / volume / model&quot;]
+  end
+  subgraph GC[&quot;Google Cloud&quot;]
+    B1[&quot;Organization&quot;] --&gt; B2[&quot;Folder&quot;] --&gt; B3[&quot;Project&quot;]
+    B3 --&gt; B4[&quot;BigQuery dataset&quot;] --&gt; B5[&quot;Table / view / model&quot;]
+  end
+  A1 -. &quot;roughly maps to&quot; .-&gt; B1
+  A2 -. &quot;workspace ~ project(s), loosely&quot; .-&gt; B3
+  A4 -. &quot;often maps to&quot; .-&gt; B3
+  A5 -. &quot;maps to&quot; .-&gt; B4
+  A6 -. &quot;maps to&quot; .-&gt; B5</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  subgraph DB[&quot;Databricks&quot;]
+    A1[&quot;Account&quot;] --&gt; A2[&quot;Workspace&quot;]
+    A1 --&gt; A3[&quot;UC metastore&quot;]
+    A3 --&gt; A4[&quot;Catalog&quot;] --&gt; A5[&quot;Schema&quot;] --&gt; A6[&quot;Table / volume / model&quot;]
+  end
+  subgraph GC[&quot;Google Cloud&quot;]
+    B1[&quot;Organization&quot;] --&gt; B2[&quot;Folder&quot;] --&gt; B3[&quot;Project&quot;]
+    B3 --&gt; B4[&quot;BigQuery dataset&quot;] --&gt; B5[&quot;Table / view / model&quot;]
+  end
+  A1 -. &quot;roughly maps to&quot; .-&gt; B1
+  A2 -. &quot;workspace ~ project(s), loosely&quot; .-&gt; B3
+  A4 -. &quot;often maps to&quot; .-&gt; B3
+  A5 -. &quot;maps to&quot; .-&gt; B4
+  A6 -. &quot;maps to&quot; .-&gt; B5</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: Retail company splitting dev, staging, and prod <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> A 300-person analytics organization in one region (US). Teams keep breaking prod tables while testing.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>One account, one metastore in <code>us-east</code>, and three workspaces: <code>retail-dev</code>, <code>retail-stg</code>, <code>retail-prod</code>.</li>
+<li>Catalogs <code>dev</code>, <code>stg</code>, and <code>prod</code>, each bound only to its own workspace. A shared <code>ref</code> catalog is read-only everywhere.</li>
+<li>Prod jobs run as the <code>sp-retail-prod</code> service principal. Humans get <code>SELECT</code> on gold schemas only.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>A <code>retail</code> folder with <code>dev</code>, <code>stg</code>, and <code>prod</code> subfolders, and projects such as <code>retail-prod-lake</code> and <code>retail-prod-bi</code>.</li>
+<li>BigQuery datasets in the <code>US</code> multi-region. Analysts get <code>bigquery.dataViewer</code> on gold datasets and <code>bigquery.jobUser</code> in the BI project, so their queries are billed to the BI project.</li>
+<li>Pipelines run as service accounts. Developers impersonate service accounts instead of using keys.</li></ul></div></div>
+
+<h3>Scenario B: Fintech with EU data residency <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> Customer data from the EU must stay in the EU. US analysts may only see aggregates.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Workspaces in an EU region with their own <b>EU metastore</b>, separate from the US metastore. That gives a hard residency boundary.</li>
+<li>Aggregated, non-personal tables are shared to the US metastore with <b>OpenSharing</b>. Raw personal data never leaves.</li>
+<li>Private connectivity and customer-managed keys on the EU workspaces.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>An <code>eu</code> folder with the <b>resource locations</b> org policy set to EU only. BigQuery datasets in <code>EU</code>.</li>
+<li>A <b>VPC Service Controls</b> perimeter around EU data projects. Aggregates are published with authorized views or BigQuery sharing (Topic 16).</li>
+<li>Data Access audit logs turned on for the EU projects.</li></ul></div></div>
+<div class="callout info"><b class="t">Published customer stories</b><p>I didn&#39;t use any published customer case studies for this topic, because platform structure is rarely described publicly. Topics 7 onward will draw on published stories.</p></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td colspan=4><span class="badge b-db">Databricks</span></td></tr>
+<tr><td>1</td><td><b>Workspace sprawl:</b> one workspace per team, each with its own cluster policies and groups.</td><td>The account console shows dozens of workspaces, and audit logs show duplicate pipelines.</td><td>Consolidate to environment-based workspaces on one regional metastore. Isolate with catalogs and bindings, not workspaces.</td></tr>
+<tr><td>2</td><td><b>Workspace-local groups</b> left over from before Unity Catalog, so grants don't carry across workspaces.</td><td>Groups appear only in workspace admin settings, not in the account.</td><td>Migrate to account-level groups synced by SCIM from the identity provider.</td></tr>
+<tr><td>3</td><td><b>Legacy Hive metastore, DBFS mounts, and shared mount credentials:</b> everyone reads everything through a mount.</td><td>Code contains <code>dbfs:/mnt/</code> paths, and the <code>hive_metastore</code> catalog is still used.</td><td>Upgrade to Unity Catalog. Replace mounts with external locations and volumes.</td></tr>
+<tr><td>4</td><td><b>An individual owns the metastore</b> or prod objects, and access breaks when that person leaves.</td><td><code>DESCRIBE CATALOG EXTENDED</code> or Catalog Explorer shows owner = a person.</td><td>Transfer ownership to admin groups or service principals.</td></tr>
+<tr><td>5</td><td><b>Cross-region confusion:</b> people expect one metastore to cover every region.</td><td>A workspace in another region can't attach the metastore.</td><td>Use one metastore per region and OpenSharing between them.</td></tr>
+<tr><td colspan=4><span class="badge b-gc">Google Cloud</span></td></tr>
+<tr><td>6</td><td><b>Basic roles everywhere:</b> Owner or Editor granted to users and service accounts.</td><td>IAM Recommender, Policy Analyzer, and <code>get-iam-policy</code> show <code>roles/editor</code>.</td><td>Replace with predefined roles and use the recommender to find unused permissions.</td></tr>
+<tr><td>7</td><td><b>Leaked service account keys</b> found in Git or laptops.</td><td>Key inventory and Security Command Center findings.</td><td>Enforce the org policy that blocks key creation, and use impersonation or workload identity federation.</td></tr>
+<tr><td>8</td><td><b>Flat project sprawl:</b> no folders, so policies are copied project by project.</td><td>All projects sit directly under the organization.</td><td>Build a folder hierarchy and move projects. Apply policies at the folder level.</td></tr>
+<tr><td>9</td><td><b>Location mismatch:</b> joining an <code>EU</code> dataset with a <code>US</code> dataset fails, or data lands in the wrong place.</td><td>Query error: "Not found in location"; the dataset location doesn't match.</td><td>Decide locations up front and enforce them with org policy. Moving data requires copying the dataset.</td></tr>
+<tr><td>10</td><td><b>Billing surprises:</b> queries billed to an unexpected project, and no billing export.</td><td>The billing report can't tell you which team ran a query.</td><td>Use separate job-runner projects, labels, an early billing export, and budgets.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<div class="callout cost"><b class="t">Free or paid?</b><p><b>Databricks:</b> Free Edition (serverless only, with usage limits) is enough for the SQL part. Account console, networking, and multi-workspace steps need a paid account. <b>Google Cloud:</b> new accounts get trial credits. BigQuery&#39;s free tier covers this lab, but you need a billing account to create a project with APIs enabled. Delete everything at the end.</p></div>
+<h3>Part A: Databricks, explore the hierarchy (Free Edition is fine)</h3>
+<p>1. Install the Databricks CLI and log in. This opens a browser for OAuth:</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># macOS/Linux: brew install databricks ; Windows: winget install Databricks.DatabricksCLI</span>
+<span class="k">databricks</span> <span class="k">auth</span> <span class="k">login</span> <span class="n">--host</span> https://&lt;your-workspace-url&gt;
+<span class="k">databricks</span> current-user me            <span class="c"># who am I (user name, groups)</span>
+<span class="k">databricks</span> catalogs list              <span class="c"># catalogs visible from this workspace</span>
+<span class="k">databricks</span> schemas list main          <span class="c"># schemas in a catalog (name varies per workspace)</span></code></pre></div>
+<p>2. In the SQL editor or a notebook:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">SELECT</span> current_metastore(), current_catalog(), current_schema(), current_user();
+
+<span class="k">SHOW</span> CATALOGS;                       <span class="c">-- what this workspace can see</span>
+
+<span class="c">-- Create a sandbox schema in a catalog you can write to (often the workspace catalog)</span>
+<span class="k">CREATE</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> lab_t01 <span class="k">COMMENT</span> <span class="s">&#x27;Topic 1 lab&#x27;</span>;
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="k">IF</span> <span class="k">NOT</span> <span class="k">EXISTS</span> lab_t01.hello (id <span class="k">INT</span>, note <span class="k">STRING</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> lab_t01.hello <span class="k">VALUES</span> (1, <span class="s">&#x27;three-level namespace works&#x27;</span>);
+<span class="k">SELECT</span> * <span class="k">FROM</span> lab_t01.hello;
+
+DESCRIBE <span class="k">CATALOG</span> EXTENDED main;      <span class="c">-- owner, storage root, and so on (use your catalog name)</span>
+<span class="k">SHOW</span> GRANTS <span class="k">ON</span> <span class="k">SCHEMA</span> lab_t01;        <span class="c">-- who has what</span></code></pre></div>
+<p><b>Expected:</b> a metastore ID such as <code>aws:us-east-1:...</code> or <code>gcp:us-central1:...</code>, your catalog and schema, one row from <code>hello</code>, and your user as the owner of <code>lab_t01</code>.</p>
+<p>3. <i>(Paid account, admin only)</i> Look at audit and billing system tables:</p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">SELECT</span> event_time, user_identity.email, service_name, action_name
+<span class="k">FROM</span> system.access.audit <span class="k">ORDER</span> <span class="k">BY</span> event_time <span class="k">DESC</span> <span class="k">LIMIT</span> 20;
+
+<span class="k">SELECT</span> usage_date, sku_name, SUM(usage_quantity) <span class="k">AS</span> dbus
+<span class="k">FROM</span> system.billing.<span class="k">usage</span> <span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ALL</span> <span class="k">ORDER</span> <span class="k">BY</span> usage_date <span class="k">DESC</span> <span class="k">LIMIT</span> 20;</code></pre></div>
+<p><b>Cleanup:</b></p>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="k">DROP</span> <span class="k">SCHEMA</span> <span class="k">IF</span> <span class="k">EXISTS</span> lab_t01 <span class="k">CASCADE</span>;</code></pre></div>
+
+<h3>Part B: Google Cloud, build a mini hierarchy</h3>
+<p>Run in Cloud Shell, or locally with the gcloud CLI installed. Replace the placeholders.</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 0. Who am I and which org/billing can I use?</span>
+<span class="k">gcloud</span> <span class="k">auth</span> <span class="k">login</span>
+<span class="k">gcloud</span> organizations list                 <span class="c"># empty for personal Gmail accounts (no org) - that&#x27;s OK</span>
+<span class="k">gcloud</span> billing accounts list
+
+<span class="c"># 1. Create a project (project IDs are globally unique and permanent)</span>
+<span class="k">export</span> PROJECT_ID=dgm-t01-$RANDOM
+<span class="k">gcloud</span> <span class="k">projects</span> <span class="k">create</span> $PROJECT_ID <span class="n">--name</span>=<span class="s">&quot;dgm topic 1&quot;</span>     <span class="c"># add --folder=FOLDER_ID if you have an org</span>
+<span class="k">gcloud</span> billing <span class="k">projects</span> link $PROJECT_ID <span class="n">--billing-account</span>=XXXXXX-XXXXXX-XXXXXX
+<span class="k">gcloud</span> <span class="k">config</span> <span class="k">set</span> project $PROJECT_ID
+
+<span class="c"># 2. APIs are enabled per project</span>
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> bigquery.googleapis.com
+
+<span class="c"># 3. Dataset location is fixed at creation</span>
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">--dataset</span> $PROJECT_ID:lab_t01
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false \
+  <span class="s">&#x27;CREATE TABLE lab_t01.hello AS SELECT 1 AS id, &quot;project.dataset.table works&quot; AS note&#x27;</span>
+<span class="k">bq</span> <span class="k">query</span> <span class="n">--use_legacy_sql</span>=false <span class="s">&#x27;SELECT * FROM lab_t01.hello&#x27;</span>
+
+<span class="c"># 4. Inspect IAM: the allow policy on the project</span>
+<span class="k">gcloud</span> <span class="k">projects</span> get-iam-policy $PROJECT_ID <span class="n">--format</span>=<span class="s">&quot;table(bindings.role, bindings.members)&quot;</span></code></pre></div>
+<div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 5. Metadata through INFORMATION_SCHEMA (run in the BigQuery console)</span>
+<span class="k">SELECT</span> schema_name, location <span class="k">FROM</span> `region-us`.INFORMATION_SCHEMA.SCHEMATA;</code></pre></div>
+<p><b>Expected:</b> one row from <code>hello</code>, the dataset listed with location <code>US</code>, and your user as <code>roles/owner</code> on the project. That's a <i>basic</i> role, which is fine for a lab and wrong for production.</p>
+<p><b>Cleanup</b> (the project is soft-deleted for about 30 days, then removed for good):</p>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> <span class="k">projects</span> <span class="k">delete</span> $PROJECT_ID</code></pre></div>
+<div class="callout tip"><b class="t">What to notice</b><p>On Databricks you never chose a <i>project</i> or a <i>region</i> in the SQL. The workspace and metastore already determined both. On Google Cloud you named the project, location, and billing explicitly. That difference shows up in every later topic.</p></div>
+</section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Aspect</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Cost of the structure itself</td><td>Account, workspaces, and metastores have no fee of their own. With classic workspaces you pay a little for storage and networking in your cloud.</td><td>Organizations, folders, and projects are free. You pay for the resources inside them.</td></tr>
+<tr><td>Compute pricing unit</td><td><b>DBU</b> (Databricks Unit) × a price per SKU (jobs, all-purpose, SQL, serverless). Classic compute adds the cloud provider's VM bill. Serverless includes infrastructure.</td><td>Per service. BigQuery is <b>on-demand per TiB scanned</b> or <b>Editions slot-hours</b>. VMs are per vCPU and per GB-hour, and so on.</td></tr>
+<tr><td>Where you see cost</td><td>The account console usage page and the <code>system.billing.usage</code> table.</td><td>Cloud Billing reports and the <b>billing export to BigQuery</b>.</td></tr>
+<tr><td>Chargeback</td><td>Workspace, cluster, or job tags and budget policies.</td><td>Project-based billing, resource labels, and separate job-runner projects.</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Rough worked example: 5 analysts exploring data for a month (estimate, not a quote)</b><p><b>Assumptions (check the current pricing pages):</b> analysts query about 2 hours a day for 22 days.</p>
+<ul><li><b>Databricks:</b> a Small serverless SQL warehouse (assume about 12 DBU/hour) that auto-stops after 10 minutes, so it runs about 50 billable hours a month. 50 h × 12 DBU × an assumed $0.70/DBU ≈ <b>$420 a month</b>. Using X-Small, or stopping it sooner, cuts this a lot.</li>
+<li><b>BigQuery on-demand:</b> the queries scan 2 TiB in the month. The first 1 TiB per month is free, and the next 1 TiB × $6.25 ≈ <b>$6.25 a month</b>. If someone runs <code>SELECT *</code> on a 50 TiB table, that one query costs about $312.</li></ul>
+<p><b>Lesson:</b> Databricks SQL cost follows <i>how long the warehouse runs</i>. BigQuery on-demand cost follows <i>how many bytes you scan</i>. Each platform needs a different cost discipline. Topic 25 covers this in depth.</p></div>
+<p class="small">Pricing sources: <a href="https://www.databricks.com/product/pricing">Databricks pricing</a> · <a href="https://cloud.google.com/bigquery/pricing">BigQuery pricing</a>. The DBU rate and warehouse size above are <b>assumptions for illustration</b>. The BigQuery on-demand rate and free tier come from third-party summaries of the official page and should be re-checked. <a class="cite" href="sources.html#t01-9">[9]</a></p>
+</section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th class="db">Databricks</th><th class="gc">Google Cloud equivalent</th><th>Notes and gaps</th></tr></thead><tbody>
+<tr><td>Account</td><td>Organization</td><td>Google ties the organization to an identity domain. A Databricks account is a commercial and admin container.</td></tr>
+<tr><td>(no folders)</td><td>Folders</td><td>On Databricks, catalogs and workspace bindings do the grouping job.</td></tr>
+<tr><td>Workspace</td><td>Project(s) plus a UI (BigQuery Studio, Colab Enterprise)</td><td>A workspace is a UI and compute boundary. A project is a resource, billing, and IAM boundary. The mapping is loose.</td></tr>
+<tr><td>UC metastore (per region)</td><td>No direct equivalent. BigQuery's catalog is built in, and Knowledge Catalog adds metadata across projects.</td><td>Google Cloud has no "attach metastore" step. Region is set per dataset.</td></tr>
+<tr><td>Catalog</td><td>Project (as a data container)</td><td>Common pattern: <code>prod_sales.orders.daily</code> becomes <code>prod-sales.orders.daily</code>.</td></tr>
+<tr><td>Schema</td><td>Dataset</td><td>A dataset has a fixed location. A schema inherits storage from its catalog or metastore.</td></tr>
+<tr><td>User, group, service principal</td><td>Google account or federated user, Google group, service account</td><td>Both can sync from Entra ID or Okta.</td></tr>
+<tr><td>GRANT on securables (SQL)</td><td>IAM role bindings (and BigQuery <code>GRANT</code> DCL)</td><td>Databricks grants privileges. Google Cloud grants roles (bundles of permissions).</td></tr>
+<tr><td>Private connectivity, IP access lists</td><td>Private Service Connect, VPC Service Controls access levels</td><td>VPC Service Controls has no direct Databricks equivalent. The closest are serverless egress controls and storage firewalls.</td></tr>
+<tr><td>System tables (audit, billing)</td><td>Cloud Audit Logs, BigQuery <code>INFORMATION_SCHEMA</code>, billing export</td><td>On Google Cloud, route audit logs to BigQuery to query them with SQL.</td></tr>
+</tbody></table>
+<div class="callout pain"><b class="t">Migration gotchas</b><ul><li><b>Databricks → Google Cloud:</b> decide the project layout and dataset <i>locations</i> before moving any data. Changing a location later means copying data. Map every <code>ALL PRIVILEGES</code> grant to a narrow predefined role.</li>
+<li><b>Google Cloud → Databricks:</b> one metastore per region means multi-region BigQuery setups split into several metastores plus OpenSharing. Remember that both Google Cloud IAM on buckets <i>and</i> Unity Catalog grants apply.</li></ul></div>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What is the difference between the control plane and the compute plane in Databricks?</summary><p>The control plane runs in Databricks' account and holds the web app, APIs, scheduler, and metadata. The compute plane is where data is processed: classic runs in the customer's cloud network, and serverless runs in Databricks' account in the same region inside a per-workspace network boundary. Your data and processing stay in the compute plane and your storage.</p></details><details class="qa"><summary>2. (Basic) Explain the Google Cloud resource hierarchy and why it matters.</summary><p>Organization → folders → projects → resources. Each resource has one parent, and IAM allow, deny, and org policies are inherited down the tree. It gives the company ownership of resources (not individual employees), lets you manage access centrally, and lets you delegate administration per business unit with folders.</p></details><details class="qa"><summary>3. (Intermediate) A user can see a table in Catalog Explorer but their job fails reading the files. Why?</summary><p>Usually because they're reading the <i>path</i> instead of the table, or the external location or storage credential lacks cloud permissions, so Unity Catalog and cloud IAM disagree. Have them read through the table name with Unity Catalog compute, and check the storage credential's IAM on the bucket. Also check that the compute access mode supports Unity Catalog.</p></details><details class="qa"><summary>4. (Intermediate) Who pays for a BigQuery query that reads data in project A but runs from project B?</summary><p>Project B, the project that runs the query, pays for compute (bytes scanned or slots). Project A pays for storage. Teams use this for chargeback by giving each team its own query project with <code>bigquery.jobUser</code>.</p></details><details class="qa"><summary>5. (Senior) Design environment isolation on both platforms for a regulated company in the US and EU.</summary><p><b>Databricks:</b> one metastore per region (US and EU), dev, stg, and prod workspaces per region, catalogs bound to their environment, prod run by service principals, private connectivity and customer-managed keys, and OpenSharing only for approved aggregates across regions. <b>Google Cloud:</b> folders per region and environment, a resource-location org policy per folder, VPC Service Controls perimeters around prod data projects, Shared VPC, CMEK, Data Access audit logs, and authorized views or sharing for aggregates. On both: groups synced from the identity provider, least privilege, and everything managed with Terraform.</p></details><details class="qa"><summary>6. (Senior) A customer has 40 Databricks workspaces and wants to cut admin overhead. What do you recommend?</summary><p>Audit why each workspace exists. Most exist for team isolation, which catalogs, bindings, and groups can now handle. Consolidate to a few environment workspaces per region on a shared metastore, move to account groups with SCIM, standardize compute policies, and use system tables to find idle workspaces. Keep separate workspaces only for hard requirements such as region, network isolation, or regulation.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2>
+<ol>
+<li>True or false: one Unity Catalog metastore can be attached to workspaces in different regions.</li>
+<li>In Google Cloud, a role granted on a folder applies to: (a) only the folder, (b) the folder and every project and resource below it, (c) only projects created after the grant.</li>
+<li>What is BigQuery's equivalent of a Unity Catalog <i>schema</i>?</li>
+<li>Which Databricks identity should production jobs run as?</li>
+<li>Why should you avoid granting <code>roles/editor</code> in production?</li>
+</ol>
+<details class="qa"><summary>Show answers</summary><ol><li><b>False.</b> You can link a metastore only to workspaces in the <i>same</i> region.</li><li><b>(b).</b> Policies are inherited down the hierarchy.</li><li>A <b>dataset</b>.</li><li>A <b>service principal</b>.</li><li>It's a broad <i>basic</i> role that can change most resources. Use least-privilege predefined roles instead.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<p>Related features mentioned but not covered in depth here:</p>
+<table><thead><tr><th>Feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Serverless vs classic compute, SQL warehouses, BigQuery slots</td><td>Both</td><td>Topic 4</td></tr>
+<tr><td>Databricks CLI and SDK, BigQuery Studio, Cloud Shell</td><td>Both</td><td>Topic 5</td></tr>
+<tr><td>Genie Code, Gemini Cloud Assist, Gemini in BigQuery</td><td>Both</td><td>Topic 6</td></tr>
+<tr><td>Managed vs external tables, Delta Lake, BigQuery storage, Lakehouse</td><td>Both</td><td>Topic 3</td></tr>
+<tr><td>Privileges, ABAC, row filters and column masks, VPC Service Controls, policy tags</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td>OpenSharing, BigQuery sharing</td><td>Both</td><td>Topic 16</td></tr>
+<tr><td>Terraform for accounts and landing zones</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>System tables, Cloud Audit Logs</td><td>Both</td><td>Topic 24</td></tr>
+<tr><td>Budgets, billing export, budget policies</td><td>Both</td><td>Topic 25</td></tr>
+<tr><td><b>Gap found:</b> Google Cloud Assured Workloads and Access Transparency (regulated landing zones)</td><td>Google Cloud</td><td>Not in the curriculum. I propose adding it to Topic 15 (governance and security).</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<p>All official docs were checked on <b>2026-12-22</b>. The full list is in <a href="sources.html#topic-01">sources.html</a>.</p>
+<ol>
+<li id="t01-1">Databricks: High-level architecture (AWS and Google Cloud editions; last updated Oct 29, 2026)</li>
+<li id="t01-2">Databricks: What is Unity Catalog? (last updated Dec 13, 2026)</li>
+<li id="t01-3">Databricks on Google Cloud: High-level architecture (three workspace buckets for classic workspaces)</li>
+<li id="t01-4">Databricks: Manage users, service principals, and groups (last updated Nov 19, 2026)</li>
+<li id="t01-5">Google Cloud: Resource hierarchy</li>
+<li id="t01-6">Google Cloud: IAM overview</li>
+<li id="t01-7">Google Cloud: Cloud Billing concepts</li>
+<li id="t01-8">Google Cloud: Products at a glance (Gemini Cloud Assist listing)</li>
+<li id="t01-9">Pricing pages (Databricks, BigQuery) plus third-party summaries of BigQuery on-demand pricing; re-check before relying on them</li>
+<li id="t01-10">Databricks: Workspace-catalog binding (ISOLATED mode, read-only bindings)</li>
+<li id="t01-11">Databricks: What is OpenSharing? (formerly Delta Sharing; last updated Dec 18, 2026). Rename confirmed in Renamed and deprecated Databricks product names (Dec 15, 2026)</li>
+</ol>
+<div class="callout preview"><b class="t">O'Reilly status for this topic</b><p>I tried to open O'Reilly in your signed-in Edge session, but the page rendered blank while Edge was in the background, and the O'Reilly API returned 401 without a browser session. <b>I didn't read any chapters for this topic.</b> I found relevant titles from public catalog pages and listed them in sources.html as <i>to read</i>. No book content appears in this page.</p></div>
+<p><b>Confidence: high.</b> The structure, identity, and IAM content comes directly from current official docs. The cost example uses explicit assumptions. Practitioner and customer sources weren't needed for this foundational topic.</p>
+</section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2>
+<ul>
+<li>Databricks: <b>account → workspaces (one region each) + one metastore per region</b>. Data is named <code>catalog.schema.object</code>. The control plane runs in Databricks' account. Compute is either classic (your cloud) or serverless (Databricks' account).</li>
+<li>Google Cloud: <b>organization → folders → projects → resources</b>. Policies are inherited downward. BigQuery data is named <code>project.dataset.table</code>, and a dataset's location can't change.</li>
+<li>Grant to <b>groups</b>, run production as <b>service principals or service accounts</b>, and never use broad roles in production.</li>
+<li>Decide <b>regions and environments first</b>. Every later topic depends on this layout.</li>
+</ul>
+<h4>Further reading (official docs only)</h4>
+<ul>
+<li><a href="https://docs.databricks.com/aws/en/getting-started/high-level-architecture">Databricks high-level architecture</a> · <a href="https://docs.databricks.com/gcp/en/getting-started/high-level-architecture">on Google Cloud</a></li>
+<li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/">What is Unity Catalog?</a> · <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices">Unity Catalog best practices</a></li>
+<li><a href="https://docs.databricks.com/aws/en/admin/users-groups/">Manage users, service principals, and groups</a> · <a href="https://docs.databricks.com/aws/en/release-notes/">Databricks release notes</a></li>
+<li><a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Google Cloud resource hierarchy</a> · <a href="https://docs.cloud.google.com/iam/docs/overview">IAM overview</a></li>
+<li><a href="https://docs.cloud.google.com/billing/docs/concepts">Cloud Billing concepts</a> · <a href="https://docs.cloud.google.com/docs/enterprise/setup-checklist">Google Cloud setup checklist</a> · <a href="https://docs.cloud.google.com/release-notes">Google Cloud release notes</a></li>
+</ul>
+</section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
