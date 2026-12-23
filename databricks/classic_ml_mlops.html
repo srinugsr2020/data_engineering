@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 20 — Classic ML and MLOps</title><style>
+:root{--bg:#f7f8fa;--fg:#1d2330;--muted:#5b6475;--card:#fff;--border:#dde2ea;--accent:#2f6fde;
+--db:#ff3621;--gc:#1a73e8;--code:#0f1724;--codefg:#e6edf3;--pain:#fdecec;--painb:#d93025;--tip:#e8f5ec;--tipb:#1e8e3e;
+--cost:#fff6e0;--costb:#e8a100;--prev:#f1ebfd;--prevb:#7b3fe4;--info:#e8f0fe;--infob:#1a73e8}
+[data-theme=dark]{--bg:#0f131a;--fg:#e4e8ef;--muted:#9aa4b5;--card:#171c25;--border:#2a3240;--accent:#7aa7ff;
+--code:#0a0e14;--pain:#3a1d1d;--tip:#16301f;--cost:#3a2f12;--prev:#2a1f42;--info:#172a4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;
+background:var(--card);border-bottom:1px solid var(--border)}
+header.top .crumb{flex:1;font-weight:600}header.top .crumb a{text-decoration:none}
+button.btn{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;max-width:1400px;margin:0 auto;padding:20px}
+nav.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px;
+background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+nav.toc ol{padding-left:18px;margin:0}nav.toc li{margin:4px 0}nav.toc a{text-decoration:none;color:var(--fg)}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0}
+.hero{background:linear-gradient(120deg,rgba(255,54,33,.12),rgba(26,115,232,.14));border:1px solid var(--border);
+border-radius:16px;padding:22px 26px;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:4px 0;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px 24px 18px;margin:0 0 22px}
+section.card>h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+h3{margin-top:22px}h4{margin-bottom:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.b-db{background:var(--db)}.b-gc{background:var(--gc)}.b-lvl{background:#59636e}.b-ok{background:#1e8e3e}
+.b-beta{background:var(--prevb)}.b-unk{background:#8a8f98}
+.callout{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:12px 0}
+.callout b.t{display:block;margin-bottom:2px}
+.pain{background:var(--pain);border-color:var(--painb)}.tip{background:var(--tip);border-color:var(--tipb)}
+.cost{background:var(--cost);border-color:var(--costb)}.preview{background:var(--prev);border-color:var(--prevb)}
+.info{background:var(--info);border-color:var(--infob)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:rgba(127,127,127,.09)}
+table.vs th.db{border-top:3px solid var(--db)}table.vs th.gc{border-top:3px solid var(--gc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{border:1px solid var(--border);border-radius:10px;padding:4px 14px}
+.col.db{border-top:4px solid var(--db)}.col.gc{border-top:4px solid var(--gc)}
+.codewrap{position:relative;margin:10px 0}
+.codewrap .lang{position:absolute;top:6px;left:12px;font-size:11px;color:#8b96a8;text-transform:uppercase}
+.codewrap button.copy{position:absolute;top:6px;right:8px;font-size:12px;padding:3px 8px;border-radius:6px;
+border:1px solid #3a4456;background:#1b2330;color:#cfd8e3;cursor:pointer}
+pre.code{background:var(--code);color:var(--codefg);border-radius:10px;padding:30px 14px 14px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Code",monospace;margin:0}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}.f{color:#d2a8ff}
+code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.diagram .cap{font-size:13px;color:#5b6475;margin-bottom:6px;font-weight:600}
+.diagram details{margin-top:8px;color:#333}.diagram details pre{background:#f3f4f6;color:#222;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+details.qa{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:rgba(127,127,127,.04)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa[open] summary{margin-bottom:6px}
+.cite{font-size:12px;vertical-align:super;text-decoration:none}
+.small{font-size:13.5px;color:var(--muted)}
+input.search{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--card);text-decoration:none;color:var(--fg);display:block}
+.tile.done{border-left:5px solid #1e8e3e}.tile.todo{opacity:.72;border-left:5px solid #8a8f98}
+.tile .num{font-size:12px;color:var(--muted)}
+footer{max-width:1400px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.cols{grid-template-columns:1fr}}
+@media print{header.top,nav.toc,button{display:none!important}.layout{display:block;padding:0}
+section.card{break-inside:auto;border:none}body{background:#fff;color:#000}pre.code{white-space:pre-wrap;background:#f4f4f4;color:#000}}
+</style><script>
+(function(){
+ const root=document.documentElement;
+ const saved=localStorage.getItem('dgm-theme');
+ if(saved) root.setAttribute('data-theme',saved);
+ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+ window.toggleTheme=function(){const t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+   root.setAttribute('data-theme',t);localStorage.setItem('dgm-theme',t);};
+ document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){
+    const txt=b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400);});});});
+  const s=document.getElementById('filter');
+  if(s){s.addEventListener('input',function(){const q=s.value.toLowerCase();
+    document.querySelectorAll('table.filterable tbody tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().includes(q)?'':'none';});});}
+ });
+ window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.setAttribute('open','')});});
+})();
+</script></head>
+<body><header class="top"><div class="crumb"><a href="index.html">Databricks + GCP Mastery</a> › Topic 20</div>
+<button class="btn" onclick="toggleTheme()" title="Toggle light/dark">◐ Theme</button>
+<button class="btn" onclick="window.print()">Print</button></header>
+<div class="layout"><nav class="toc"><b>On this page</b><ol><li><a href="#why">1. Why it matters</a></li><li><a href="#databricks">2. Databricks: basic → advanced</a></li><li><a href="#gcp">3. Google Cloud: basic → advanced</a></li><li><a href="#agentic">4. Agentic and AI features</a></li><li><a href="#diagrams">5. Architecture diagrams</a></li><li><a href="#scenarios">6. Real-world scenarios</a></li><li><a href="#pains">7. Customer pain points</a></li><li><a href="#lab">8. Hands-on lab</a></li><li><a href="#cost">9. Cost and pricing comparison</a></li><li><a href="#migration">10. Migration notes</a></li><li><a href="#interview">11. Interview Q&amp;A</a></li><li><a href="#quiz">12. Quiz</a></li><li><a href="#coverage">13. Feature coverage check</a></li><li><a href="#sources">14. Sources and evidence</a></li><li><a href="#takeaways">15. Key takeaways and further reading</a></li></ol></nav><main><div class="hero"><span class="badge b-db">Databricks</span><span class="badge b-gc">Google Cloud</span>
+<h1>Topic 20 of 27 — Classic ML and MLOps</h1>
+<p>Training, tracking, feature engineering, registry, serving, batch inference, monitoring and CI/CD for models: MLflow 3, Models in Unity Catalog, feature engineering and online feature stores, Model Serving, deployment jobs, data profiling, AI Runtime and Ray vs Gemini platform (formerly Vertex AI) Managed training, Pipelines, Experiments, Feature store, Model registry, Inference, Model monitoring, BigQuery ML and Dataflow ML.</p>
+<p class="small">Docs checked: 2026-12-23 · Confidence: <b>medium-high</b> · O'Reilly: <b>not read</b>.</p></div><section class="card" id="why"><h2>1. Why it matters</h2>
+<p>Most ML projects fail after the notebook: the model works once, but nobody can say which data and code produced it, how to roll it back, or whether it still works next month.
+MLOps is the plumbing that fixes this: <b>track</b> every run, <b>register</b> versioned models with lineage, <b>promote</b> through gates, <b>serve</b> online or in batch, and <b>monitor</b> drift and quality.
+Both platforms give you every piece; they differ in where the pieces live. Databricks puts them on the lakehouse under Unity Catalog. Google Cloud spreads them across the Gemini platform, BigQuery and Dataflow.</p>
+<div class="callout info"><b class="t">Mental model</b><ul>
+<li><b>Databricks</b>: <b>MLflow</b> is the backbone. Runs and metrics go to MLflow experiments; models are registered in <b>Unity Catalog</b> as <code>catalog.schema.model</code> with versions and aliases (<code>@champion</code>);
+features are Delta tables or Feature Views in Unity Catalog; <b>Model Serving</b> hosts endpoints; <b>deployment jobs</b> automate evaluate → approve → deploy; <b>data profiling</b> watches inference tables.</li>
+<li><b>Google Cloud</b>: the <b>Gemini platform</b> (API still <code>aiplatform</code>) is the ML control plane: <b>Managed training</b> runs containers, <b>Experiments</b> tracks runs, <b>Model registry</b> versions models,
+<b>Endpoints</b> serve online, <b>Batch inference</b> scores files or tables, <b>Model monitoring</b> watches drift, and <b>Pipelines</b> (Kubeflow) glue it together. <b>BigQuery ML</b> trains and predicts in SQL; <b>Dataflow ML</b> does streaming inference.</li></ul></div>
+</section><section class="card" id="databricks"><h2>2. Databricks: basic → advanced</h2>
+<h3>Basic: MLflow tracking and Models in Unity Catalog <a class="cite" href="sources.html#t20-1">[1]</a></h3>
+<ul>
+<li><b>Databricks Runtime for ML</b> (classic) or <b>serverless notebooks</b> come with MLflow, scikit-learn, XGBoost, PyTorch and friends. Autologging (<code>mlflow.autolog()</code>) records parameters, metrics and the model for common libraries.</li>
+<li><b>MLflow experiments</b> store runs (params, metrics, artifacts). MLflow 3 adds <b>LoggedModel</b> objects so a model, its evaluations and its traces stay linked across runs.</li>
+<li><b>Models in Unity Catalog</b> <span class="badge b-lvl">no release label</span> is the registry. In MLflow 3 the default registry URI is <code>databricks-uc</code>. A model is a three-level object (<code>main.fraud.clf</code>) with numbered <b>versions</b> and named <b>aliases</b>
+(<code>@champion</code>, <code>@challenger</code>) instead of the old Staging/Production stages. You get UC permissions (<code>GRANT CREATE MODEL ON SCHEMA</code>, <code>EXECUTE</code> on the model), lineage to training tables, and cross-workspace access.
+The <b>workspace model registry</b> is legacy. Classic compute must use <b>Dedicated</b> access mode (or dedicated group access on DBR 15.4 LTS ML+).</li>
+<li><b>AutoML</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-7">[7]</a>: generates baseline notebooks for classification, regression and forecasting. <b>Change:</b> it is <b>not built into DBR 18.0 ML and later</b>; you install <code>databricks-automl-runtime</code> from PyPI, and it does not run on Standard access mode.</li>
+</ul>
+<h3>Intermediate: features, serving and batch inference <a class="cite" href="sources.html#t20-3">[3]</a><a class="cite" href="sources.html#t20-4">[4]</a><a class="cite" href="sources.html#t20-5">[5]</a></h3>
+<ul>
+<li><b>Feature engineering in Unity Catalog</b> <a class="cite" href="sources.html#t20-3">[3]</a>: any Delta table with a primary key is a <b>feature table</b>. The newer <b>Feature Views</b> are declarative: you describe features and Databricks manages the pipelines, including <b>stream feature views</b> on real-time mode.
+<code>FeatureEngineeringClient.create_training_set()</code> does point-in-time joins; models logged with <code>fe.log_model()</code> remember their feature lookups so serving and batch scoring fetch features automatically. The workspace feature store is deprecated.</li>
+<li><b>Online Feature Stores</b> <a class="cite" href="sources.html#t20-4">[4]</a>: low-latency feature serving backed by <b>Lakebase Autoscaling</b>. Create with <code>create_online_store(name=..., capacity="CU_2")</code> (CU_1/2/4/8), publish feature tables, and Model Serving looks them up at request time. Needs DBR 16.4 LTS ML+ or serverless and <code>databricks-feature-engineering&gt;=0.13.0</code>.</li>
+<li><b>Model Serving</b> <a class="cite" href="sources.html#t20-5">[5]</a> (formerly Mosaic AI Model Serving / Serverless Real-Time Inference): serverless REST endpoints for any MLflow model on CPU or GPU, with autoscaling and <b>scale to zero</b>, traffic splitting between versions, online feature lookup, inference tables (payload logging to Delta), and vLLM for custom LLMs. Endpoint metrics can be exported to Datadog or New Relic (December 2026).</li>
+<li><b>Batch inference</b>: load a model as a Spark UDF (<code>mlflow.pyfunc.spark_udf(spark, "models:/main.fraud.clf@champion")</code>) and score Delta tables in a job; or call endpoints from SQL with <code>ai_query()</code> (Topic 19).</li>
+</ul>
+<h3>Advanced: deployment jobs, monitoring, GPUs and distributed training <a class="cite" href="sources.html#t20-2">[2]</a><a class="cite" href="sources.html#t20-6">[6]</a><a class="cite" href="sources.html#t20-8">[8]</a><a class="cite" href="sources.html#t20-9">[9]</a></h3>
+<ul>
+<li><b>Deployment jobs</b> <span class="badge b-ok">GA</span> <a class="cite" href="sources.html#t20-2">[2]</a> (GA December 18, 2026): a Lakeflow Job linked to a UC model that <b>triggers on every new model version</b>. Typical tasks: <b>evaluation</b> (<code>mlflow.models.evaluate</code> or <code>mlflow.genai.evaluate</code>) → <b>approval</b> (a human sets a tag in the UI) → <b>deployment</b> to Model Serving. Required job parameters: <code>model_name</code>, <code>model_version</code>.
+The job runs as the model owner, so use a least-privilege service principal; set max concurrent runs to 1 and disable retries on the approval task.</li>
+<li><b>Data profiling</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-6">[6]</a> (formerly Lakehouse Monitoring): attach a profile to a table — <b>time series</b>, <b>inference</b> (for inference tables: prediction, label, model id columns) or <b>snapshot</b> (max 4 TB). It runs on serverless jobs and writes <b>profile metrics</b> and <b>drift metrics</b> tables plus a dashboard; you alert with SQL alerts. Needs <code>MANAGE</code> on the table.</li>
+<li><b>Managed warehouse for MLflow</b> <span class="badge b-beta">Public Preview</span> <a class="cite" href="sources.html#t20-10">[10]</a>: when traces and runs live in Unity Catalog, the MLflow UI needs SQL compute. It uses your SQL warehouse, else an <b>MLflow Managed Warehouse</b> (needs the Lakehouse//RT preview), else serverless. UI only; the SDK still needs a SQL warehouse. Billing shows in <code>system.billing.usage</code> with <code>usage_metadata.associated_product = 'MLFLOW'</code>.</li>
+<li><b>AI Runtime</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-8">[8]</a>: serverless GPU compute (A10, H100) for training, fine-tuning and batch inference, launched from notebooks, jobs, a CLI YAML (<code>num_accelerators</code>), Ray or SSH. <b>GPU pools</b> reserve capacity; use prebuilt environments or custom Docker images.</li>
+<li><b>Ray on Databricks</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-9">[9]</a>: start a Ray cluster on top of a Spark cluster (<code>ray.util.spark.setup_ray_cluster</code>) or on AI Runtime, for hyperparameter search, distributed PyTorch and Ray Data. Spark and Ray share the cluster, so size it for both.</li>
+<li><b>Databricks Model Training</b> <span class="badge b-unk">unknown — not verified</span> (formerly Mosaic AI Model Training) is the managed training brand in the rename table <a class="cite" href="sources.html#t20-11">[11]</a>; Foundation Model Fine-tuning is end-of-life. For new GPU training, start with AI Runtime.</li>
+</ul>
+<div class="callout tip"><b class="t">Aliases, not stages</b><p>Serve and score <code>models:/main.fraud.clf@champion</code>, never a hard-coded version. Promotion becomes one alias move (<code>set_registered_model_alias</code>), which deployment jobs and batch jobs pick up without code changes. Rollback is moving the alias back.</p></div>
+</section><section class="card" id="gcp"><h2>3. Google Cloud: basic → advanced</h2>
+<h3>Basic: BigQuery ML and Workbench <a class="cite" href="sources.html#t20-19">[19]</a></h3>
+<ul>
+<li><b>BigQuery ML</b> <span class="badge b-lvl">no release label</span>: <code>CREATE MODEL ... OPTIONS(model_type='logistic_reg', input_label_cols=['label']) AS SELECT ...</code> trains inside BigQuery; <code>ML.EVALUATE</code>, <code>ML.PREDICT</code>, <code>ML.EXPLAIN_PREDICT</code> score in SQL.
+Model types include linear/logistic regression, boosted trees, random forest, k-means, matrix factorization, DNN, AutoML, and <b>TimesFM / ARIMA_PLUS</b> for forecasting. Models live in datasets like tables.
+<b>Remote models</b> (<code>CREATE MODEL ... REMOTE WITH CONNECTION ...</code>) call Gemini platform endpoints or Gemini models from SQL; <b>imported models</b> load ONNX, TensorFlow or XGBoost files. The console model-building UI is <span class="badge b-beta">Preview</span>.</li>
+<li><b>Workbench in Gemini platform</b> and <b>Colab Enterprise</b> notebooks are where Python data scientists start (Topic 5). Training data usually comes from BigQuery via the Storage Read API or BigQuery DataFrames.</li>
+<li><b>Experiments in Gemini</b> <a class="cite" href="sources.html#t20-23">[23]</a>: track runs, parameters and metrics (<code>aiplatform.init(experiment=...)</code>, <code>aiplatform.start_run()</code>, <code>log_params</code>, <code>log_metrics</code>), backed by Vertex ML Metadata and a managed TensorBoard. MLflow is not the native tracker.</li>
+</ul>
+<h3>Intermediate: Managed training, Model registry, Feature store, Inference <a class="cite" href="sources.html#t20-14">[14]</a><a class="cite" href="sources.html#t20-22">[22]</a><a class="cite" href="sources.html#t20-16">[16]</a><a class="cite" href="sources.html#t20-17">[17]</a></h3>
+<ul>
+<li><b>Managed training</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-14">[14]</a> (formerly Vertex AI custom training): submit a <b>CustomJob</b> with a prebuilt container (PyTorch, TensorFlow, scikit-learn, XGBoost) or your own image; choose machine types, GPUs/TPUs, Spot VMs, worker pools, Reduction Server; <b>hyperparameter tuning jobs</b> run trials. Billed per machine time in 30-second increments <a class="cite" href="sources.html#t20-21">[21]</a>. Rename table also lists <b>Serverless training</b> and <b>Managed training clusters</b> <a class="cite" href="sources.html#t20-13">[13]</a>.</li>
+<li><b>Model registry</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-22">[22]</a>: versioned models with <b>aliases</b> (<code>default</code> plus custom ones), evaluations, and import from BigQuery ML (<code>model_registry='vertex_ai'</code> option on <code>CREATE MODEL</code>). Models need a serving container to deploy.</li>
+<li><b>Feature store</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-16">[16]</a>: the current design is a metadata layer over <b>BigQuery</b>. BigQuery tables or views are the offline store; you optionally register <b>feature groups</b>, then create an <b>online store</b> and <b>feature views</b> that sync from BigQuery and serve the latest values at low latency (Bigtable-backed or Optimized online serving). Feature monitoring detects drift.</li>
+<li><b>Inference in Gemini</b> <a class="cite" href="sources.html#t20-17">[17]</a>: <b>online inference</b> requires deploying a Model to an <b>Endpoint</b> (dedicated nodes, autoscaling min/max replicas, traffic split, private endpoints); <b>batch inference</b> runs a <code>BatchPredictionJob</code> on a Model from Cloud Storage or BigQuery with no endpoint.
+<b>No scale to zero</b> for online inference: you pay for each deployed node until you undeploy <a class="cite" href="sources.html#t20-21">[21]</a>. <code>LocalModel</code>/<code>LocalEndpoint</code> test containers locally. Co-hosting shares nodes between models.</li>
+</ul>
+<h3>Advanced: Pipelines, Model monitoring, Dataflow ML, Ray <a class="cite" href="sources.html#t20-15">[15]</a><a class="cite" href="sources.html#t20-18">[18]</a><a class="cite" href="sources.html#t20-20">[20]</a><a class="cite" href="sources.html#t20-24">[24]</a></h3>
+<ul>
+<li><b>Pipelines in Gemini</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-15">[15]</a>: serverless runs of <b>Kubeflow Pipelines</b> (KFP v2) or <b>TFX</b> definitions. Each component is a container; inputs, outputs and artifacts are tracked in ML Metadata for lineage, and runs can be added to experiments. Google Cloud Pipeline Components wrap training, batch inference, endpoint deployment and BigQuery ML steps. Google recommends Managed Service for Apache Airflow (formerly Cloud Composer) when the workflow spans many non-ML services (Topic 12).</li>
+<li><b>Model monitoring</b> <a class="cite" href="sources.html#t20-18">[18]</a>: <b>v2</b> <span class="badge b-beta">Preview</span> ties monitoring to a model version (any serving location) and checks input drift, output drift and feature attribution drift (SHAP), using L-infinity or Jensen-Shannon distance; <b>v1</b> <span class="badge b-ok">GA</span> monitors endpoints for training-serving skew and drift.</li>
+<li><b>Dataflow ML</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-20">[20]</a>: Apache Beam <code>RunInference</code> runs PyTorch, scikit-learn, TensorFlow or remote Gemini platform endpoint models in batch or <b>streaming</b> pipelines (keyed model handlers for many models); <code>MLTransform</code> does preprocessing and embeddings. This is the match for Spark Structured Streaming scoring on Databricks.</li>
+<li><b>Ray on Gemini platform</b> <span class="badge b-lvl">no release label</span> <a class="cite" href="sources.html#t20-24">[24]</a>: managed Ray clusters with the Ray client, integration with BigQuery and Model registry. Ray on GKE is the self-managed alternative.</li>
+</ul>
+<div class="callout pain"><b class="t">Two registries on Google Cloud</b><p>BigQuery ML models live in BigQuery datasets; Python models live in the Model registry. Register BigQuery ML models into the Model registry (<code>model_registry=&#39;vertex_ai&#39;</code>) if you want one place for versions, aliases, evaluation and deployment.</p></div>
+</section><section class="card" id="agentic"><h2>4. Agentic and AI features</h2>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li><b>Genie Code</b> (Topic 6) in notebooks writes training code, explains MLflow errors and can build AutoML-style baselines; Data Science agent features help with exploratory analysis.</li>
+<li><b>Deployment jobs</b> can run <code>mlflow.genai.evaluate</code> scorers, so the same gate pattern works for classic and GenAI models <a class="cite" href="sources.html#t20-2">[2]</a>.</li>
+<li><b>MCP servers</b> expose UC functions and models to external agents; every call is governed by UC permissions (Topic 21).</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li><b>Data Science Agent</b> in Colab Enterprise plans and runs feature engineering and model training (Topic 6).</li>
+<li><b>Gemini in BigQuery</b> generates <code>CREATE MODEL</code> and <code>ML.PREDICT</code> SQL; BigQuery ML remote models put Gemini behind SQL <a class="cite" href="sources.html#t20-19">[19]</a>.</li>
+<li><b>Evals</b> and model evaluation in Model registry compare versions before promotion (Topic 21).</li></ul></div></div>
+<div class="callout pain"><b class="t">Where assistants fail here</b><p>Generated training code often leaks the label into features, ignores time order (random splits on time series) or skips point-in-time joins. Treat generated pipelines as drafts: check the split, the feature timestamps and the evaluation metric before registering anything.</p></div>
+</section><section class="card" id="diagrams"><h2>5. Architecture diagrams</h2><div class="diagram"><div class="cap">Databricks: MLflow and Unity Catalog tie data, features, models and serving together</div><pre class="mermaid">flowchart LR
+  SRC[(&quot;Delta tables&lt;br/&gt;Unity Catalog&quot;)] --&gt; FE[&quot;Feature tables /&lt;br/&gt;Feature Views&quot;]
+  FE --&gt; TR[&quot;Training&lt;br/&gt;serverless, DBR ML,&lt;br/&gt;AI Runtime GPU, Ray&quot;]
+  TR -- &quot;log runs&quot; --&gt; EXP[&quot;MLflow experiments&quot;]
+  TR -- &quot;register version&quot; --&gt; UC[&quot;Models in Unity Catalog&lt;br/&gt;main.fraud.clf&quot;]
+  UC -- &quot;new version trigger&quot; --&gt; DJ[&quot;Deployment job&lt;br/&gt;evaluate, approve, deploy&quot;]
+  DJ -- &quot;set alias @champion&quot; --&gt; UC
+  DJ --&gt; MS[&quot;Model Serving endpoint&lt;br/&gt;scale to zero&quot;]
+  FE --&gt; OFS[&quot;Online Feature Store&lt;br/&gt;Lakebase&quot;] --&gt; MS
+  UC --&gt; BI[&quot;Batch inference job&lt;br/&gt;spark_udf&quot;]
+  MS --&gt; IT[(&quot;Inference table&quot;)] --&gt; DP[&quot;Data profiling&lt;br/&gt;drift metrics, alerts&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  SRC[(&quot;Delta tables&lt;br/&gt;Unity Catalog&quot;)] --&gt; FE[&quot;Feature tables /&lt;br/&gt;Feature Views&quot;]
+  FE --&gt; TR[&quot;Training&lt;br/&gt;serverless, DBR ML,&lt;br/&gt;AI Runtime GPU, Ray&quot;]
+  TR -- &quot;log runs&quot; --&gt; EXP[&quot;MLflow experiments&quot;]
+  TR -- &quot;register version&quot; --&gt; UC[&quot;Models in Unity Catalog&lt;br/&gt;main.fraud.clf&quot;]
+  UC -- &quot;new version trigger&quot; --&gt; DJ[&quot;Deployment job&lt;br/&gt;evaluate, approve, deploy&quot;]
+  DJ -- &quot;set alias @champion&quot; --&gt; UC
+  DJ --&gt; MS[&quot;Model Serving endpoint&lt;br/&gt;scale to zero&quot;]
+  FE --&gt; OFS[&quot;Online Feature Store&lt;br/&gt;Lakebase&quot;] --&gt; MS
+  UC --&gt; BI[&quot;Batch inference job&lt;br/&gt;spark_udf&quot;]
+  MS --&gt; IT[(&quot;Inference table&quot;)] --&gt; DP[&quot;Data profiling&lt;br/&gt;drift metrics, alerts&quot;]</pre></details></div><div class="diagram"><div class="cap">Google Cloud: Gemini platform services around BigQuery, with BigQuery ML and Dataflow ML as side doors</div><pre class="mermaid">flowchart LR
+  BQ[(&quot;BigQuery tables&quot;)] --&gt; FS[&quot;Feature store&lt;br/&gt;feature views over BigQuery&quot;]
+  BQ --&gt; BQML[&quot;BigQuery ML&lt;br/&gt;CREATE MODEL&quot;]
+  BQ --&gt; MT[&quot;Managed training&lt;br/&gt;CustomJob, HP tuning&quot;]
+  PL[&quot;Pipelines in Gemini&lt;br/&gt;Kubeflow / TFX&quot;] --&gt; MT
+  MT -- &quot;log&quot; --&gt; EX[&quot;Experiments&quot;]
+  MT --&gt; MR[&quot;Model registry&lt;br/&gt;versions, aliases&quot;]
+  BQML -- &quot;model_registry option&quot; --&gt; MR
+  MR --&gt; EP[&quot;Endpoint&lt;br/&gt;online inference, min 1 node&quot;]
+  MR --&gt; BP[&quot;Batch inference job&quot;]
+  FS --&gt; EP
+  MR --&gt; DF[&quot;Dataflow ML&lt;br/&gt;RunInference streaming&quot;]
+  EP --&gt; MM[&quot;Model monitoring&lt;br/&gt;drift, attribution&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart LR
+  BQ[(&quot;BigQuery tables&quot;)] --&gt; FS[&quot;Feature store&lt;br/&gt;feature views over BigQuery&quot;]
+  BQ --&gt; BQML[&quot;BigQuery ML&lt;br/&gt;CREATE MODEL&quot;]
+  BQ --&gt; MT[&quot;Managed training&lt;br/&gt;CustomJob, HP tuning&quot;]
+  PL[&quot;Pipelines in Gemini&lt;br/&gt;Kubeflow / TFX&quot;] --&gt; MT
+  MT -- &quot;log&quot; --&gt; EX[&quot;Experiments&quot;]
+  MT --&gt; MR[&quot;Model registry&lt;br/&gt;versions, aliases&quot;]
+  BQML -- &quot;model_registry option&quot; --&gt; MR
+  MR --&gt; EP[&quot;Endpoint&lt;br/&gt;online inference, min 1 node&quot;]
+  MR --&gt; BP[&quot;Batch inference job&quot;]
+  FS --&gt; EP
+  MR --&gt; DF[&quot;Dataflow ML&lt;br/&gt;RunInference streaming&quot;]
+  EP --&gt; MM[&quot;Model monitoring&lt;br/&gt;drift, attribution&quot;]</pre></details></div><div class="diagram"><div class="cap">Comparison: the same five MLOps stages</div><pre class="mermaid">flowchart TB
+  T[&quot;Track&quot;] --&gt; T1[&quot;MLflow experiments&quot;]
+  T --&gt; T2[&quot;Experiments in Gemini&quot;]
+  R[&quot;Register&quot;] --&gt; R1[&quot;Models in Unity Catalog&quot;]
+  R --&gt; R2[&quot;Model registry&quot;]
+  P[&quot;Promote&quot;] --&gt; P1[&quot;Deployment jobs + aliases&quot;]
+  P --&gt; P2[&quot;Pipelines + registry aliases&quot;]
+  SV[&quot;Serve&quot;] --&gt; SV1[&quot;Model Serving, scale to zero&quot;]
+  SV --&gt; SV2[&quot;Endpoints, no scale to zero&quot;]
+  M[&quot;Monitor&quot;] --&gt; M1[&quot;Data profiling on inference tables&quot;]
+  M --&gt; M2[&quot;Model monitoring v2 Preview / v1&quot;]</pre><details><summary>Mermaid source (fallback)</summary><pre>flowchart TB
+  T[&quot;Track&quot;] --&gt; T1[&quot;MLflow experiments&quot;]
+  T --&gt; T2[&quot;Experiments in Gemini&quot;]
+  R[&quot;Register&quot;] --&gt; R1[&quot;Models in Unity Catalog&quot;]
+  R --&gt; R2[&quot;Model registry&quot;]
+  P[&quot;Promote&quot;] --&gt; P1[&quot;Deployment jobs + aliases&quot;]
+  P --&gt; P2[&quot;Pipelines + registry aliases&quot;]
+  SV[&quot;Serve&quot;] --&gt; SV1[&quot;Model Serving, scale to zero&quot;]
+  SV --&gt; SV2[&quot;Endpoints, no scale to zero&quot;]
+  M[&quot;Monitor&quot;] --&gt; M1[&quot;Data profiling on inference tables&quot;]
+  M --&gt; M2[&quot;Model monitoring v2 Preview / v1&quot;]</pre></details></div></section><section class="card" id="scenarios"><h2>6. Real-world scenarios</h2>
+<h3>Scenario A: card-fraud model with 50 ms budget <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> a bank scores card transactions in real time, retrains weekly and must prove which data trained each model.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>Stream feature views compute rolling spend features; published to an Online Feature Store.</li>
+<li>Weekly job trains XGBoost, registers <code>main.fraud.clf</code>; a deployment job evaluates against <code>@champion</code>, waits for risk-team approval, then moves the alias and updates the endpoint.</li>
+<li>Inference table + inference profile; SQL alert on drift.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>Dataflow streaming computes features into BigQuery; Feature store online serving syncs them.</li>
+<li>Pipelines run Managed training weekly and register to Model registry; a pipeline step compares evaluations before deploying to an Endpoint with traffic split.</li>
+<li>Model monitoring v2 on the model version (Preview) or v1 on the endpoint.</li></ul></div></div>
+<h3>Scenario B: analyst-led churn model, nightly batch <span class="badge b-unk">made up for illustration</span></h3>
+<p><b>Situation:</b> SQL-first analytics team, no ML engineers, scores 5 million customers nightly.</p>
+<div class="cols"><div class="col db"><h4>Databricks</h4><ul>
+<li>AutoML (install <code>databricks-automl-runtime</code> on DBR 18 ML+) produces a baseline notebook; register the best model; nightly job uses <code>spark_udf</code> to score into a gold table. No endpoint, no idle cost.</li></ul></div>
+<div class="col gc"><h4>Google Cloud</h4><ul>
+<li>BigQuery ML <code>boosted_tree_classifier</code> trained in SQL; a scheduled query runs <code>ML.PREDICT</code> into a table. No Python and no endpoint.</li></ul></div></div>
+</section><section class="card" id="pains"><h2>7. Customer pain points</h2>
+<table><thead><tr><th>#</th><th>Pain point</th><th>How to detect it</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Training-serving skew</b>: features computed differently offline and online.</td><td>Offline AUC great, live precision poor; inference table features differ from training set.</td><td>One feature definition: UC feature tables/Feature Views with <code>fe.log_model</code>; Feature store views over the same BigQuery source.</td></tr>
+<tr><td>2</td><td><b>Idle online endpoints</b> burning money.</td><td>Endpoints with near-zero QPS in usage/billing data.</td><td>Databricks: scale to zero for non-critical endpoints. Google Cloud: undeploy, co-host models, or switch to batch inference (no scale to zero).</td></tr>
+<tr><td>3</td><td><b>Manual, untraceable promotion</b> (“who deployed v7?”).</td><td>No approval record; versions deployed by personal accounts.</td><td>Deployment jobs with approval task and service principal; Pipelines with a gated deploy step; aliases instead of hard-coded versions.</td></tr>
+<tr><td>4</td><td><b>AutoML breaks after runtime upgrade</b> to DBR 18 ML.</td><td><code>ImportError</code> for <code>databricks.automl</code>.</td><td>Install <code>databricks-automl-runtime</code>; use Dedicated access mode; or keep a pinned older ML runtime for the job.</td></tr>
+<tr><td>5</td><td><b>Silent drift</b>: model decays with no alert.</td><td>Business KPI drops before anyone checks the model.</td><td>Inference tables + data profiling drift metrics with SQL alerts; Model monitoring with alert thresholds; capture ground-truth labels.</td></tr>
+<tr><td>6</td><td><b>GPU capacity not available</b> when training starts.</td><td>Jobs pending or failing on stockouts.</td><td>AI Runtime GPU pools; Google Cloud reservations or Dynamic Workload Scheduler, Spot VMs with checkpointing.</td></tr>
+<tr><td>7</td><td><b>Registry permission errors</b> on classic clusters.</td><td>Errors registering to UC from Standard access mode clusters.</td><td>Dedicated access mode or serverless; <code>GRANT CREATE MODEL ON SCHEMA</code>; on Google Cloud grant <code>roles/aiplatform.user</code> to the training service account.</td></tr>
+</tbody></table>
+</section><section class="card" id="lab"><h2>8. Hands-on lab</h2>
+<p>Train, register, promote with an alias, and batch-score a model on both platforms. Optional paid steps create an online endpoint.</p>
+<h3>Databricks (serverless notebook or DBR ML with Dedicated access mode)</h3>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code>%pip install -U <span class="s">&quot;mlflow&gt;=3&quot;</span> scikit-learn
+dbutils.library.restartPython()</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 1. Setup: registry in Unity Catalog</span>
+<span class="k">import</span> mlflow, pandas <span class="k">as</span> pd
+<span class="k">from</span> mlflow <span class="k">import</span> MlflowClient
+<span class="k">from</span> sklearn.datasets <span class="k">import</span> load_wine
+<span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+
+mlflow.set_registry_uri(<span class="s">&quot;databricks-uc&quot;</span>)          <span class="c"># default in MLflow 3, explicit for clarity</span>
+CATALOG, SCHEMA = <span class="s">&quot;main&quot;</span>, <span class="s">&quot;t20_lab&quot;</span>                  <span class="c"># use a catalog where you have CREATE SCHEMA</span>
+spark.sql(f<span class="s">&quot;CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}&quot;</span>)
+MODEL = f<span class="s">&quot;{CATALOG}.{SCHEMA}.wine_clf&quot;</span>
+
+X, y = load_wine(return_X_y=<span class="k">True</span>, as_frame=<span class="k">True</span>)
+X.columns = [c.replace(<span class="s">&quot;/&quot;</span>, <span class="s">&quot;_&quot;</span>) <span class="k">for</span> c <span class="k">in</span> X.columns]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+<span class="c"># 2. Track and register</span>
+mlflow.set_experiment(f<span class="s">&quot;/Users/{spark.sql(&#x27;select current_user()&#x27;).first()[0]}/t20-wine&quot;</span>)
+<span class="k">with</span> mlflow.start_run() <span class="k">as</span> run:
+    clf = RandomForestClassifier(n_estimators=200, max_depth=5, random_state=42).fit(X_tr, y_tr)
+    mlflow.log_metric(<span class="s">&quot;accuracy&quot;</span>, clf.score(X_te, y_te))
+    info = mlflow.sklearn.log_model(clf, name=<span class="s">&quot;model&quot;</span>, input_example=X_tr.head(5),
+                                    registered_model_name=MODEL)
+<span class="k">print</span>(info.registered_model_version)
+
+<span class="c"># 3. Promote with an alias</span>
+client = MlflowClient()
+client.set_registered_model_alias(MODEL, <span class="s">&quot;champion&quot;</span>, info.registered_model_version)
+
+<span class="c"># 4. Batch inference with the alias</span>
+spark.createDataFrame(X_te).write.mode(<span class="s">&quot;overwrite&quot;</span>).saveAsTable(f<span class="s">&quot;{CATALOG}.{SCHEMA}.wine_to_score&quot;</span>)
+predict = mlflow.pyfunc.spark_udf(spark, f<span class="s">&quot;models:/{MODEL}@champion&quot;</span>, result_type=<span class="s">&quot;double&quot;</span>)
+df = spark.table(f<span class="s">&quot;{CATALOG}.{SCHEMA}.wine_to_score&quot;</span>)
+scored = df.withColumn(<span class="s">&quot;prediction&quot;</span>, predict(*df.columns))
+scored.write.mode(<span class="s">&quot;overwrite&quot;</span>).saveAsTable(f<span class="s">&quot;{CATALOG}.{SCHEMA}.wine_scored&quot;</span>)
+display(scored.groupBy(<span class="s">&quot;prediction&quot;</span>).count())</code></pre></div>
+<p><b>Expected:</b> accuracy around 0.95–1.0 in the run; version <code>1</code> registered under Catalog Explorer → <code>main.t20_lab.wine_clf</code> with alias <code>champion</code> and lineage to the run; <code>wine_scored</code> has three prediction classes.</p>
+<p><b>Optional, paid (Model Serving DBUs):</b> create a scale-to-zero endpoint and query it. Then add a deployment job from the model page (Deployment job → create) — verify against the current doc for the template notebooks.</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="k">from</span> mlflow.deployments <span class="k">import</span> get_deploy_client
+dc = get_deploy_client(<span class="s">&quot;databricks&quot;</span>)
+dc.create_endpoint(name=<span class="s">&quot;t20-wine&quot;</span>, config={<span class="s">&quot;served_entities&quot;</span>: [{
+    <span class="s">&quot;entity_name&quot;</span>: MODEL, <span class="s">&quot;entity_version&quot;</span>: str(info.registered_model_version),
+    <span class="s">&quot;workload_size&quot;</span>: <span class="s">&quot;Small&quot;</span>, <span class="s">&quot;scale_to_zero_enabled&quot;</span>: <span class="k">True</span>}]})
+<span class="c"># wait until READY in the Serving UI, then:</span>
+<span class="k">print</span>(dc.predict(endpoint=<span class="s">&quot;t20-wine&quot;</span>, inputs={<span class="s">&quot;dataframe_records&quot;</span>: X_te.head(2).to_dict(<span class="s">&quot;records&quot;</span>)}))</code></pre></div>
+<p><b>Cleanup:</b></p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># dc.delete_endpoint(&quot;t20-wine&quot;)          # if you created it</span>
+client.delete_registered_model(MODEL)
+spark.sql(f<span class="s">&quot;DROP SCHEMA IF EXISTS {CATALOG}.{SCHEMA} CASCADE&quot;</span>)</code></pre></div>
+<h3>Google Cloud (BigQuery ML + Model registry)</h3>
+<div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">gcloud</span> <span class="k">config</span> <span class="k">set</span> project &lt;PROJECT_ID&gt;
+<span class="k">gcloud</span> <span class="k">services</span> <span class="k">enable</span> bigquery.googleapis.com aiplatform.googleapis.com
+<span class="k">bq</span> <span class="n">--location</span>=US <span class="k">mk</span> <span class="n">--dataset</span> t20_lab</code></pre></div><div class="codewrap"><span class="lang">sql</span><button class="copy">Copy</button><pre class="code"><code><span class="c">-- 1. Train in SQL and register the model in the Gemini platform Model registry</span>
+<span class="k">CREATE</span> <span class="k">OR</span> REPLACE MODEL `t20_lab.penguins_clf`
+OPTIONS (model_type = <span class="s">&#x27;logistic_reg&#x27;</span>,
+         input_label_cols = [<span class="s">&#x27;species&#x27;</span>],
+         model_registry = <span class="s">&#x27;vertex_ai&#x27;</span>,            <span class="c">-- verify against the current doc: option value kept from Vertex AI naming</span>
+         vertex_ai_model_id = <span class="s">&#x27;t20_penguins&#x27;</span>) <span class="k">AS</span>
+<span class="k">SELECT</span> species, island, culmen_length_mm, culmen_depth_mm, flipper_length_mm, body_mass_g, sex
+<span class="k">FROM</span> `bigquery-public-data.ml_datasets.penguins`
+<span class="k">WHERE</span> species IS <span class="k">NOT</span> NULL <span class="k">AND</span> body_mass_g IS <span class="k">NOT</span> NULL;
+
+<span class="c">-- 2. Evaluate and predict</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> ML.EVALUATE(MODEL `t20_lab.penguins_clf`);
+
+<span class="k">SELECT</span> predicted_species, species
+<span class="k">FROM</span> ML.PREDICT(MODEL `t20_lab.penguins_clf`,
+  (<span class="k">SELECT</span> * <span class="k">FROM</span> `bigquery-public-data.ml_datasets.penguins` <span class="k">WHERE</span> body_mass_g IS <span class="k">NOT</span> NULL <span class="k">LIMIT</span> 10));</code></pre></div><div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># 3. See it in Model registry and set an alias (pip install google-cloud-aiplatform)</span>
+<span class="k">from</span> google.cloud <span class="k">import</span> aiplatform
+aiplatform.init(project=<span class="s">&quot;&lt;PROJECT_ID&gt;&quot;</span>, location=<span class="s">&quot;us-central1&quot;</span>)
+m = aiplatform.Model.list(filter=<span class="s">&#x27;display_name=&quot;t20_penguins&quot;&#x27;</span>)[0]
+<span class="k">print</span>(m.resource_name, m.version_id, m.version_aliases)
+m.versioning_registry.add_version_aliases([<span class="s">&quot;champion&quot;</span>], version=m.version_id)
+
+<span class="c"># 4. Optional, paid and billed per node-hour with NO scale to zero: online endpoint</span>
+<span class="c"># ep = m.deploy(machine_type=&quot;n1-standard-2&quot;, min_replica_count=1, max_replica_count=1)</span>
+<span class="c"># print(ep.predict(instances=[{&quot;island&quot;: &quot;Biscoe&quot;, &quot;culmen_length_mm&quot;: 45.1, &quot;culmen_depth_mm&quot;: 14.5,</span>
+<span class="c">#                              &quot;flipper_length_mm&quot;: 215, &quot;body_mass_g&quot;: 5000, &quot;sex&quot;: &quot;FEMALE&quot;}]))</span></code></pre></div>
+<p><b>Expected:</b> <code>ML.EVALUATE</code> returns precision, recall, accuracy (around 0.95+), log loss and ROC AUC; <code>ML.PREDICT</code> shows mostly matching species; the model appears in the Model registry with version <code>1</code>, aliases <code>default</code> and <code>champion</code>.</p>
+<div class="codewrap"><span class="lang">python</span><button class="copy">Copy</button><pre class="code"><code><span class="c"># Cleanup</span>
+<span class="c"># ep.undeploy_all(); ep.delete()     # if you deployed an endpoint</span>
+m.delete()                            <span class="c"># removes the registry entry</span></code></pre></div><div class="codewrap"><span class="lang">bash</span><button class="copy">Copy</button><pre class="code"><code><span class="k">bq</span> <span class="k">rm</span> <span class="n">-r</span> <span class="n">-f</span> <span class="n">-d</span> t20_lab</code></pre></div>
+<p class="small">Stretch: wrap the SQL in a Kubeflow pipeline with Google Cloud Pipeline Components and submit it to Pipelines in Gemini; on Databricks, add an inference profile (data profiling) to an inference table from the Catalog Explorer Quality tab.</p></section><section class="card" id="cost"><h2>9. Cost and pricing comparison</h2>
+<table class="vs"><thead><tr><th>Component</th><th class="db">Databricks</th><th class="gc">Google Cloud</th></tr></thead><tbody>
+<tr><td>Tracking and registry</td><td>MLflow and Models in UC: no separate fee; UI on UC data uses SQL compute (managed warehouse for MLflow billed as MLFLOW) <a class="cite" href="sources.html#t20-10">[10]</a></td><td>Experiments, Model registry: no separate fee; managed TensorBoard and metadata storage billed</td></tr>
+<tr><td>Training</td><td>Serverless or job compute DBUs (+ VMs on classic); AI Runtime GPU DBUs</td><td>Managed training: VM + accelerator time in 30-second increments; Spot discounts <a class="cite" href="sources.html#t20-21">[21]</a></td></tr>
+<tr><td>SQL ML</td><td>Warehouse DBUs while running <code>ai_query</code> or SQL scoring</td><td>BigQuery ML: on-demand bytes processed (higher rate for <code>CREATE MODEL</code>) or edition slots <a class="cite" href="sources.html#t20-19">[19]</a></td></tr>
+<tr><td>Online serving</td><td>Model Serving DBUs per provisioned concurrency; <b>scale to zero</b>; GPU e.g. 1×H100 = 100 DBU/h, 1×A10G = 20 DBU/h <a class="cite" href="sources.html#t20-12">[12]</a></td><td>Endpoint node-hours per deployed replica, <b>no scale to zero</b> <a class="cite" href="sources.html#t20-21">[21]</a></td></tr>
+<tr><td>Batch inference</td><td>Job compute DBUs</td><td>BatchPredictionJob node-hours, or BigQuery ML <code>ML.PREDICT</code> bytes, or Dataflow vCPU/GB hours</td></tr>
+<tr><td>Monitoring</td><td>Data profiling on serverless jobs DBUs</td><td>Model monitoring jobs + BigQuery storage/queries</td></tr>
+<tr><td>Online features</td><td>Online Feature Store: Lakebase capacity units (CU_1–CU_8)</td><td>Feature store online serving nodes (Bigtable or Optimized)</td></tr>
+</tbody></table>
+<div class="callout cost"><b class="t">Worked example — estimate, not a quote</b><p><b>Assumptions:</b> one CPU model, traffic only 10 hours/day on 22 workdays; weekly 1-hour retrain on 8 vCPUs; list prices assumed (verify on the pricing pages): Databricks Model Serving CPU small endpoint ≈ 4 DBU/hour at $0.07/DBU; serverless training job ≈ $3/hour all-in; Google Cloud n1-standard-4 prediction node ≈ $0.22/hour; n1-standard-8 training ≈ $0.45/hour.</p>
+<ul><li><b>Databricks:</b> serving 220 h × 4 DBU × $0.07 ≈ <b>$62</b> (scale to zero the rest of the month; always-on would be 720 h ≈ $202) + training 4 × $3 ≈ $12 → <b>≈ $74/month</b>.</li>
+<li><b>Google Cloud:</b> endpoint must stay deployed: 720 h × $0.22 ≈ <b>$158</b> + training 4 × $0.45 ≈ $2 → <b>≈ $160/month</b>. If scoring can be nightly batch instead, the endpoint disappears and the cost drops to a few dollars on either platform.</li></ul>
+<p>Lesson: for low, bursty traffic, scale-to-zero (or batch) matters more than unit price. At steady high QPS the gap narrows and committed-use or savings plans dominate.</p></div></section><section class="card" id="migration"><h2>10. Migration notes</h2>
+<table class="vs"><thead><tr><th>Need</th><th class="db">Databricks</th><th class="gc">Google Cloud</th><th>Gotcha</th></tr></thead><tbody>
+<tr><td>Experiment tracking</td><td>MLflow experiments</td><td>Experiments in Gemini</td><td>Different APIs; open-source MLflow can run on Google Cloud but loses managed lineage.</td></tr>
+<tr><td>Registry</td><td>Models in Unity Catalog (aliases)</td><td>Model registry (aliases)</td><td>MLflow pyfunc models need a custom serving container on Google Cloud; Google models need an MLflow wrapper on Databricks.</td></tr>
+<tr><td>SQL-only ML</td><td><code>ai_query</code>, AutoML, SQL on scored tables</td><td>BigQuery ML <code>CREATE MODEL</code></td><td>No full SQL <code>CREATE MODEL</code> equivalent on Databricks; port BigQuery ML models by retraining in Python or exporting.</td></tr>
+<tr><td>Feature store</td><td>UC feature tables, Feature Views, Online Feature Stores (Lakebase)</td><td>Feature store over BigQuery, online store</td><td>Point-in-time join semantics and timestamp columns differ; rebuild training sets and compare row counts.</td></tr>
+<tr><td>Online serving</td><td>Model Serving (scale to zero)</td><td>Endpoints (min 1 replica)</td><td>Request/response JSON formats differ (<code>dataframe_records</code> vs <code>instances</code>); clients must change.</td></tr>
+<tr><td>Orchestration</td><td>Lakeflow Jobs, deployment jobs</td><td>Pipelines in Gemini (KFP/TFX), Managed Airflow</td><td>KFP components are containers; Databricks tasks are notebooks/wheels. Rewrite, not lift.</td></tr>
+<tr><td>Streaming inference</td><td>Structured Streaming + <code>spark_udf</code></td><td>Dataflow ML <code>RunInference</code></td><td>Beam vs Spark programming model.</td></tr>
+<tr><td>Distributed training</td><td>AI Runtime, Ray on Databricks, TorchDistributor</td><td>Managed training worker pools, Ray on Gemini platform</td><td>Ray code ports best; cluster setup code does not.</td></tr>
+<tr><td>Monitoring</td><td>Data profiling on inference tables</td><td>Model monitoring v1/v2</td><td>v2 is Preview; metric definitions differ (Jensen-Shannon vs profile metrics).</td></tr>
+</tbody></table>
+<p><b>Google Cloud → Databricks:</b> export BigQuery ML or custom models (ONNX, joblib, SavedModel), wrap as MLflow models, register in UC, rebuild Feature store views as UC feature tables, then switch clients to the new endpoint. <b>Databricks → Google Cloud:</b> export the MLflow model artifacts, build a serving container (or use prebuilt sklearn/XGBoost containers), upload to Model registry, recreate deployment jobs as a Kubeflow pipeline, and plan for always-on endpoint cost.</p>
+</section><section class="card" id="interview"><h2>11. Interview Q&amp;A</h2><details class="qa"><summary>1. (Basic) What replaced registry stages in Models in Unity Catalog?</summary><p>Aliases such as <code>@champion</code> and <code>@challenger</code> that point to a version. Code loads <code>models:/catalog.schema.model@champion</code>, and promotion or rollback is moving the alias. The workspace model registry with stages is legacy.</p></details><details class="qa"><summary>2. (Basic) When would you choose BigQuery ML over Managed training?</summary><p>When data is in BigQuery, the model type is supported (regression, boosted trees, k-means, ARIMA_PLUS/TimesFM, AutoML) and the team is SQL-first. Choose Managed training for custom architectures, GPUs/TPUs, or Python frameworks.</p></details><details class="qa"><summary>3. (Intermediate) How do you avoid training-serving skew on each platform?</summary><p>Databricks: define features once in UC feature tables or Feature Views, build training sets with point-in-time joins, log the model with <code>fe.log_model</code> so serving and batch scoring look up the same features (online store for real-time). Google Cloud: keep features in BigQuery, serve via Feature store feature views from the same source, and use the same preprocessing in the serving container or Dataflow ML <code>MLTransform</code>.</p></details><details class="qa"><summary>4. (Intermediate) What does a Databricks deployment job do and what are its gotchas?</summary><p>It is a job linked to a UC model that triggers on each new version, typically running evaluation, a human approval task and deployment to Model Serving, with <code>model_name</code> and <code>model_version</code> parameters. Gotchas: it runs as the model owner (use a service principal), keep max concurrent runs at 1, and disable retries on the approval task. GA since December 2026.</p></details><details class="qa"><summary>5. (Senior) Design MLOps for 200 models across 3 environments on either platform.</summary><p>Databricks: one metastore, catalogs per environment (<code>dev</code>, <code>staging</code>, <code>prod</code>), models in <code>prod.ml.*</code>, code in Git deployed with bundles, deployment jobs per model with standard evaluation notebooks, inference tables and data profiling on every endpoint, cost by tags in system tables. Google Cloud: projects per environment, Pipelines templates in Artifact Registry, Model registry with aliases, Cloud Build/GitHub Actions with workload identity federation, Model monitoring on each model, batch where latency allows to avoid always-on endpoints.</p></details><details class="qa"><summary>6. (Senior) A low-traffic model costs more to serve on Google Cloud than on Databricks. Why, and what would you do?</summary><p>Gemini platform online inference has no scale to zero, so at least one node runs 24×7; Databricks Model Serving can scale to zero (with cold-start latency). Options: co-host several models on one endpoint, move to batch inference or BigQuery ML <code>ML.PREDICT</code>, use Cloud Run with a small container, or accept cold starts on Databricks.</p></details></section><section class="card" id="quiz"><h2>12. Quiz</h2><ol>
+<li>What must you install to use AutoML on DBR 18.0 ML?</li>
+<li>Which two Model monitoring versions exist on Google Cloud, and which is Preview?</li>
+<li>What storage powers Databricks Online Feature Stores?</li>
+<li>Which Apache Beam transform does Dataflow ML use for inference?</li>
+<li>True or false: Gemini platform online inference endpoints scale to zero when idle.</li></ol><details class="qa"><summary>Show answers</summary><ol><li><code>databricks-automl-runtime</code> from PyPI (Dedicated access mode).</li><li>v1 (GA, endpoint-based) and v2 (Preview, tied to model versions).</li><li>Lakebase Autoscaling.</li><li><code>RunInference</code> (with <code>MLTransform</code> for preprocessing).</li><li>False. You pay for deployed nodes until you undeploy.</li></ol></details></section><section class="card" id="coverage"><h2>13. Feature coverage check</h2>
+<table><thead><tr><th>Related feature</th><th>Platform</th><th>Covered in</th></tr></thead><tbody>
+<tr><td>Genie Code, Data Science Agent, MCP servers</td><td>Both</td><td>Topic 6</td></tr>
+<tr><td>Spark Structured Streaming, real-time mode, Dataflow streaming</td><td>Both</td><td>Topic 9</td></tr>
+<tr><td>Lakeflow Jobs, Managed Airflow orchestration</td><td>Both</td><td>Topic 12</td></tr>
+<tr><td>UC permissions on models, service principals, VPC Service Controls</td><td>Both</td><td>Topic 15</td></tr>
+<tr><td><code>ai_query</code>, AI Functions, BigQuery AI functions</td><td>Both</td><td>Topic 19</td></tr>
+<tr><td>Foundation models, fine-tuning, GenAI evaluation, agent serving</td><td>Both</td><td>Topic 21</td></tr>
+<tr><td>Lakebase (engine behind Online Feature Stores)</td><td>Databricks</td><td>Topic 22</td></tr>
+<tr><td>Bundles, Pipelines templates in CI/CD</td><td>Both</td><td>Topic 23</td></tr>
+<tr><td>GPU reservations, Dynamic Workload Scheduler, TPUs</td><td>Google Cloud</td><td><b>Not covered in depth.</b> Proposed: Topic 4 (compute) addendum.</td></tr>
+<tr><td>Forecasting in Gemini, TimesFM in BigQuery ML</td><td>Google Cloud</td><td><b>Only mentioned.</b> Proposed: Topic 20 addendum or Topic 18.</td></tr>
+</tbody></table>
+</section><section class="card" id="sources"><h2>14. Sources and evidence</h2>
+<ol>
+<li id="t20-1"><a href="https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle/">Databricks: Manage model lifecycle in Unity Catalog</a> (Nov 5, 2026)</li>
+<li id="t20-2"><a href="https://docs.databricks.com/aws/en/mlflow/deployment-job">Databricks: MLflow deployment jobs</a> (Dec 18, 2026; GA in December 2026 release notes)</li>
+<li id="t20-3"><a href="https://docs.databricks.com/aws/en/machine-learning/feature-store/">Databricks: Feature management</a> (Nov 16, 2026)</li>
+<li id="t20-4"><a href="https://docs.databricks.com/aws/en/machine-learning/feature-store/online-feature-store">Databricks: Online Feature Stores</a> (Dec 8, 2026)</li>
+<li id="t20-5"><a href="https://docs.databricks.com/aws/en/machine-learning/model-serving/">Databricks: Model Serving</a> (Dec 14, 2026)</li>
+<li id="t20-6"><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/data-profiling/">Databricks: Data profiling</a> (Sep 11, 2026)</li>
+<li id="t20-7"><a href="https://docs.databricks.com/aws/en/machine-learning/automl/">Databricks: AutoML</a> (Sep 11, 2026)</li>
+<li id="t20-8"><a href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/">Databricks: AI Runtime</a> (Dec 4, 2026)</li>
+<li id="t20-9"><a href="https://docs.databricks.com/aws/en/machine-learning/ray/">Databricks: Ray on Databricks</a> (Nov 5, 2026)</li>
+<li id="t20-10"><a href="https://docs.databricks.com/aws/en/mlflow3/genai/tracing/managed-warehouse">Databricks: Managed warehouse for MLflow</a> (Dec 22, 2026)</li>
+<li id="t20-11"><a href="https://docs.databricks.com/aws/en/resources/product-name-changes">Databricks: Product name changes</a> (Dec 15, 2026)</li>
+<li id="t20-12"><a href="https://www.databricks.com/product/pricing/model-serving">Databricks: Model Serving pricing (GPU DBU rates)</a></li>
+<li id="t20-13"><a href="https://docs.cloud.google.com/gemini/platform/name-changes">Google Cloud: Gemini platform name changes</a></li>
+<li id="t20-14"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview">Google Cloud: Managed training overview</a></li>
+<li id="t20-15"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction">Google Cloud: Introduction to Pipelines</a></li>
+<li id="t20-16"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/overview">Google Cloud: Feature store overview</a></li>
+<li id="t20-17"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions">Google Cloud: Inference overview (online and batch)</a></li>
+<li id="t20-18"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview">Google Cloud: Model monitoring overview</a></li>
+<li id="t20-19"><a href="https://docs.cloud.google.com/bigquery/docs/bqml-introduction">Google Cloud: Introduction to ML in BigQuery</a></li>
+<li id="t20-20"><a href="https://docs.cloud.google.com/dataflow/docs/machine-learning">Google Cloud: Dataflow ML</a></li>
+<li id="t20-21"><a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Google Cloud: Gemini platform pricing</a></li>
+<li id="t20-22"><a href="https://docs.cloud.google.com/vertex-ai/docs/model-registry/introduction">Google Cloud: Model registry introduction</a></li>
+<li id="t20-23"><a href="https://docs.cloud.google.com/vertex-ai/docs/experiments/intro-vertex-ai-experiments">Google Cloud: Experiments introduction</a></li>
+<li id="t20-24"><a href="https://docs.cloud.google.com/vertex-ai/docs/open-source/ray-on-vertex-ai/overview">Google Cloud: Ray on Gemini platform overview</a></li>
+</ol>
+<p>Statuses for Model registry, Experiments, Pipelines, Feature store and Ray on Gemini platform come from the Topic 2 verification (no pre-GA banner). The lab option <code>model_registry='vertex_ai'</code> and Ray setup function names should be checked against current docs.</p>
+<div class="callout preview"><b class="t">O'Reilly: not read</b><p>Relevant titles not opened this turn: <i>Designing Machine Learning Systems</i> (Chip Huyen), <i>Practical MLOps</i> (Noah Gift, Alfredo Deza), <i>Machine Learning Design Patterns</i> (Lakshmanan, Robinson, Munn).</p></div>
+<p><b>Blogs, talks, customer stories:</b> none used. Scenarios are <i>made up for illustration</i>. <b>Confidence: medium-high</b> — features and statuses from current official docs; prices in the cost example are assumptions; Databricks Model Training status could not be verified.</p></section><section class="card" id="takeaways"><h2>15. Key takeaways and further reading</h2><ul>
+<li>Databricks: MLflow + Unity Catalog is one system for runs, models, features, lineage and permissions; deployment jobs (GA) automate evaluate → approve → deploy.</li>
+<li>Google Cloud: the Gemini platform gives the same stages as separate services; BigQuery ML and Dataflow ML cover SQL-first and streaming cases.</li>
+<li>Use aliases, not version numbers, in serving and batch code on both platforms.</li>
+<li>Databricks Model Serving scales to zero; Gemini platform endpoints do not — prefer batch or co-hosting for low traffic.</li>
+<li>Track renames: AutoML leaves DBR 18 ML, Lakehouse Monitoring is now data profiling, Vertex AI is now the Gemini platform.</li></ul>
+<h4>Further reading (official docs)</h4><ul>
+<li><a href="https://docs.databricks.com/aws/en/mlflow/">Databricks: MLflow</a> · <a href="https://docs.databricks.com/aws/en/machine-learning/">Databricks: AI and machine learning</a> · <a href="https://docs.databricks.com/aws/en/machine-learning/model-inference/">Databricks: Model inference</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview">Managed training</a> · <a href="https://docs.cloud.google.com/bigquery/docs/e2e-journey">BigQuery ML end-to-end journey</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction">Pipelines in Gemini</a></li></ul></section></main></div>
+<footer>Databricks + Google Cloud Mastery · personal study guide · content checked against official docs on the dates shown in Sources.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true}});}
+else{document.querySelectorAll('pre.mermaid').forEach(function(p){p.style.whiteSpace='pre';p.style.fontFamily='monospace';});}
+</script>
+</body></html>
